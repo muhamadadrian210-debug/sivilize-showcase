@@ -3,17 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowRight,
-  Building,
-  CheckCircle2,
-  CheckSquare,
-  FileText,
-  Landmark,
-  MapPin,
-  ShieldCheck,
-  Square,
-} from 'lucide-react';
+import { ArrowRight, CheckSquare, MapPin, ShieldCheck, Square } from 'lucide-react';
 import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -71,16 +61,9 @@ const UNITS: HouseUnit[] = [
 ];
 
 const CLUSTERS = [
-  'Oebobo Residence & TDM II (Kota Kupang)',
-  'Liliba Residence & Bak Biru 2 (Kota Kupang)',
-  'Kelapa Lima & Sikumana Area (Kupang)',
-];
-
-const KPR_STEPS = [
-  { step: '01', title: 'Survei Lokasi & Pilih Kavling', desc: 'Tinjau unit siap huni maupun lahan progres langsung bersama tim pemasaran kantor.' },
-  { step: '02', title: 'Cek SLIK & Pemberkasan Awal', desc: 'Bantuan pengecekan riwayat kredit serta merapikan slip gaji atau rekening koran usaha.' },
-  { step: '03', title: 'Wawancara & SP3K Bank Mitra', desc: 'Pengajuan ke Bank BTN atau bank penyalur FLPP/komersial sampai terbit persetujuan kredit.' },
-  { step: '04', title: 'Akad Kredit & Serah Terima Kunci', desc: 'Penandatanganan akta notaris diikuti penyerahan Sertifikat Hak Milik pecah per kavling.' },
+  { area: 'Oebobo Residence & TDM II', status: 'Unit Siap Akad SHM Pecah' },
+  { area: 'Liliba Residence & Bak Biru 2', status: 'Kawasan Bebas Genangan Kota Kupang' },
+  { area: 'Kelapa Lima & Sikumana Residence', status: 'Akses Jalan Aspal & Sumur Bor Bersih' },
 ];
 
 const BUILDING_SPECS = [
@@ -149,8 +132,8 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F2F1EE] text-[#1B3B2B]">
-      {/* Architectural Real Estate Header */}
+    <div className="min-h-screen bg-[#F4F3EF] text-[#1B3B2B]">
+      {/* Architectural Limestone Property Header */}
       <header className="sticky top-0 z-40 border-b border-stone-300 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
@@ -159,7 +142,7 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
               <div className="font-merriweather text-base font-bold leading-tight text-[#1B3B2B]">
                 Perumahan Eza Jaya
               </div>
-              <div className="text-xs text-stone-600">PT Perumahan Eza Jaya | Kota Kupang</div>
+              <div className="text-xs text-stone-600">Jl. Gua Lordes No. 01, TDM, Kota Kupang</div>
             </div>
           </Link>
 
@@ -187,181 +170,137 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
 
       <main>
         {page === 'beranda' && (
-          <>
-            {/* Section 1: Full-Bleed Forest-Green Real Estate Hero */}
-            <section className="relative overflow-hidden bg-[#1B3B2B] text-white">
-              <img
-                src={DEMO_IMAGES.ezaHero}
-                alt="Klaster Hunian Perumahan Eza Jaya Kupang"
-                className="absolute inset-0 h-full w-full object-cover opacity-35"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#1B3B2B] via-[#1B3B2B]/90 to-[#1B3B2B]/40" />
-
-              <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24 grid grid-cols-1 gap-8 lg:grid-cols-12 items-end">
-                <div className="lg:col-span-8 space-y-5">
-                  <div className="inline-block border-l-4 border-[#9E7630] pl-3 text-xs font-bold text-[#E6D5B8]">
-                    Pengembang Rekanan Resmi Bank Penyalur KPR | Jl. Gua Lordes No. 1, TDM Kupang
+          <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-14">
+            {/* Property Brochure Two-Tone Spread (Forest Legal Sheet Left + Bright Cluster Photography Right) */}
+            <section className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
+              <div className="lg:col-span-5 rounded-xl bg-[#1B3B2B] text-[#F4F3EF] p-7 sm:p-9 flex flex-col justify-between space-y-6">
+                <div className="space-y-4">
+                  <div className="font-mono text-xs text-[#E6D5B8]">
+                    PT PERUMAHAN EZA JAYA / KOTA KUPANG
                   </div>
-                  <h1 className="font-merriweather text-3xl font-bold leading-tight sm:text-5xl text-balance">
-                    Membangun hunian keluarga bersertifikat SHM pecah di kawasan strategis Kota Kupang.
+                  <h1 className="font-merriweather text-3xl font-bold leading-snug sm:text-4xl text-balance">
+                    Hunian bersertifikat SHM pecah dengan cicilan KPR tetap hingga lunas.
                   </h1>
-                  <p className="text-base leading-relaxed text-stone-200 max-w-[58ch]">
-                    PT Perumahan Eza Jaya menghadirkan unit rumah subsidi FLPP berbunga ringan hingga
-                    klaster komersial tipe 45 dan 60 dengan pendampingan pengajuan kredit sampai akad bank.
+                  <p className="text-sm leading-relaxed text-stone-200">
+                    Rekanan resmi perbankan penyalur KPR FLPP subsidi dan klaster komersial di
+                    Oebobo, TDM, Liliba, dan Kelapa Lima, Kota Kupang.
                   </p>
+                </div>
+
+                <div className="space-y-4 border-t border-white/15 pt-5">
+                  <div className="text-xs text-[#E6D5B8] font-semibold">Kawasan Dikembangkan:</div>
+                  <ul className="space-y-2 text-xs text-stone-200">
+                    {CLUSTERS.map((cl) => (
+                      <li key={cl.area} className="flex items-start gap-2">
+                        <MapPin className="h-3.5 w-3.5 text-[#E6D5B8] shrink-0 mt-0.5" />
+                        <span>
+                          <strong className="text-white">{cl.area}</strong> ({cl.status})
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                   <div className="flex flex-wrap gap-3 pt-2">
                     <Link
                       href={`/demo/${SLUG}/layanan`}
-                      className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-[#9E7630] px-6 text-sm font-bold text-white hover:bg-[#826025] active:scale-[0.96] transition-transform duration-150 ease-out"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#9E7630] px-5 text-xs font-bold text-white hover:bg-[#826025] active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
-                      <span>Hitung Cicilan KPR Unit</span>
+                      <span>Kalkulator Cicilan KPR</span>
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                     <Link
                       href={`/demo/${SLUG}/galeri`}
-                      className="inline-flex min-h-[48px] items-center rounded-lg border border-white/45 bg-black/20 px-5 text-sm font-semibold text-white hover:border-white"
+                      className="inline-flex min-h-[44px] items-center rounded-lg border border-white/35 px-4 text-xs font-semibold text-white hover:border-white"
                     >
-                      Checklist Berkas KPR
+                      Cek Syarat Berkas
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 grid grid-cols-1 gap-4">
+                <div className="aspect-[16/9] overflow-hidden rounded-xl border border-stone-300 ring-1 ring-inset ring-black/10">
+                  <img
+                    src={DEMO_IMAGES.ezaHero}
+                    alt="Klaster Hunian Perumahan Eza Jaya Kupang"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center rounded-xl border border-stone-300 bg-white p-4">
+                  <div className="sm:col-span-5 aspect-[16/10] overflow-hidden rounded-lg ring-1 ring-inset ring-black/10">
+                    <img
+                      src={DEMO_IMAGES.ezaHouse2}
+                      alt="Unit Komersial Perumahan Eza Jaya Kupang"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="sm:col-span-7 space-y-2">
+                    <div className="text-xs font-bold text-[#9E7630]">Standar Konstruksi Kupang</div>
+                    <h2 className="font-merriweather text-lg font-bold">
+                      Pondasi batu karang Timor &amp; status PBG/SHM terbit sebelum akad.
+                    </h2>
+                    <Link
+                      href={`/demo/${SLUG}/tentang`}
+                      className="inline-block text-xs font-bold text-[#1B3B2B] underline underline-offset-4"
+                    >
+                      Bandingkan Spesifikasi Subsidi vs Komersial &rarr;
                     </Link>
                   </div>
                 </div>
               </div>
             </section>
 
-            {/* Section 2: Profil Pengembang & Sebaran Klaster Kupang */}
-            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
-              <div className="lg:col-span-6 aspect-[16/10] overflow-hidden rounded-xl border border-stone-300 ring-1 ring-inset ring-black/10">
-                <img
-                  src={DEMO_IMAGES.ezaHouse2}
-                  alt="Klaster Komersial Perumahan Eza Jaya Kupang"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div className="lg:col-span-6 space-y-4">
-                <div className="text-xs font-bold text-[#9E7630]">Profil Pengembang Resmi Kupang</div>
-                <h2 className="font-merriweather text-3xl font-bold leading-snug">
-                  Rekam jejak pengembangan berbagai kawasan hunian di Kota Kupang.
-                </h2>
-                <p className="text-sm leading-relaxed text-stone-700">
-                  Berpusat di Jalan Gua Lordes No. 01, Tuak Daun Merah (TDM), pengembang kami
-                  berfokus pada kualitas pondasi batu karang khas Timor, drainase anti genangan, serta
-                  kejelasan status tanah pecah per unit sebelum ditawarkan ke pembeli.
-                </p>
-                <div className="space-y-2 pt-1 text-xs font-semibold">
-                  {CLUSTERS.map((cl) => (
-                    <div key={cl} className="flex items-center gap-2 border border-stone-300 bg-white px-3.5 py-2.5 rounded-lg">
-                      <MapPin className="h-4 w-4 text-[#9E7630] shrink-0" />
-                      <span>{cl}</span>
-                    </div>
-                  ))}
+            {/* Side-by-Side Tabular Unit & KPR Matrix */}
+            <section className="space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-stone-300 pb-3">
+                <div>
+                  <div className="font-mono text-xs text-[#9E7630] font-bold">MATRIKS UNIT &amp; HARGA</div>
+                  <h2 className="font-merriweather text-2xl sm:text-3xl font-bold mt-1">
+                    Perbandingan Tipe Rumah Perumahan Eza Jaya
+                  </h2>
                 </div>
+                <Link href={`/demo/${SLUG}/kontak`} className="text-xs font-bold text-[#1B3B2B] underline underline-offset-4">
+                  Jadwalkan Survei Unit &rarr;
+                </Link>
               </div>
-            </section>
-
-            {/* Section 3: Koleksi Tipe Rumah */}
-            <section className="border-y border-stone-300 bg-white">
-              <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-8">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between border-b border-stone-200 pb-4">
-                  <div>
-                    <div className="text-xs font-bold text-[#9E7630]">Portofolio Unit</div>
-                    <h2 className="font-merriweather text-3xl font-bold">Pilihan Tipe Rumah Tersedia</h2>
-                  </div>
-                  <Link href={`/demo/${SLUG}/layanan`} className="text-xs font-bold text-[#1B3B2B] underline underline-offset-4">
-                    Bandingkan &amp; Hitung Cicilan &rarr;
-                  </Link>
-                </div>
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                  {UNITS.map((u) => (
-                    <article key={u.id} className="rounded-xl border border-stone-300 bg-[#F2F1EE] overflow-hidden flex flex-col">
-                      <div className="aspect-[16/10] overflow-hidden ring-1 ring-inset ring-black/10">
-                        <img src={u.image} alt={u.name} className="h-full w-full object-cover" />
-                      </div>
-                      <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                        <div>
-                          <div className="text-xs font-bold text-[#9E7630]">{u.cluster}</div>
-                          <h3 className="font-merriweather text-lg font-bold mt-1">{u.name}</h3>
-                          <p className="text-xs text-stone-600 mt-1">{u.typeSize}</p>
-                        </div>
-                        <div className="border-t border-stone-300 pt-3 flex items-center justify-between">
-                          <span className="font-mono text-base font-bold tabular-nums">{formatRp(u.price)}</span>
+              <div className="overflow-x-auto rounded-xl border border-stone-300 bg-white">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-stone-300 bg-stone-100 text-xs font-bold">
+                    <tr>
+                      <th className="px-5 py-3.5">Tipe &amp; Skema</th>
+                      <th className="px-5 py-3.5">Ukuran Bangunan &amp; Tanah</th>
+                      <th className="px-5 py-3.5">Harga Jual</th>
+                      <th className="px-5 py-3.5">DP &amp; Suku Bunga</th>
+                      <th className="px-5 py-3.5">Kalkulator KPR</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-stone-200">
+                    {UNITS.map((u) => (
+                      <tr key={u.id}>
+                        <td className="px-5 py-4">
+                          <div className="font-bold text-[#1B3B2B]">{u.name}</div>
+                          <div className="text-xs text-[#9E7630] font-semibold">{u.cluster}</div>
+                        </td>
+                        <td className="px-5 py-4 text-xs text-stone-700">{u.typeSize}</td>
+                        <td className="px-5 py-4 font-mono font-bold tabular-nums">{formatRp(u.price)}</td>
+                        <td className="px-5 py-4 font-mono text-xs">
+                          Min. {u.dpMinPercent}% / {u.rateAnnual}% thn
+                        </td>
+                        <td className="px-5 py-4">
                           <Link
                             href={`/demo/${SLUG}/layanan`}
                             onClick={() => setSelectedId(u.id)}
-                            className="text-xs font-bold text-[#1B3B2B] underline underline-offset-4"
+                            className="inline-flex min-h-[38px] items-center rounded-lg bg-[#1B3B2B] px-3 text-xs font-bold text-white hover:bg-[#9E7630]"
                           >
-                            Hitung KPR &rarr;
+                            Hitung KPR
                           </Link>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </section>
-
-            {/* Section 4 & 5: Alur Akad KPR & Jaminan Legalitas */}
-            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-10">
-              <div className="space-y-6">
-                <div>
-                  <div className="text-xs font-bold text-[#9E7630]">Pendampingan Pembeli Rumah Pertama</div>
-                  <h2 className="font-merriweather text-3xl font-bold mt-1">Alur Proses KPR Sampai Terima Kunci</h2>
-                </div>
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                  {KPR_STEPS.map((ks) => (
-                    <div key={ks.step} className="rounded-xl border border-stone-300 bg-white p-5 space-y-2">
-                      <div className="font-mono text-xs font-bold text-[#9E7630]">Tahap {ks.step}</div>
-                      <h3 className="font-merriweather text-base font-bold">{ks.title}</h3>
-                      <p className="text-xs leading-relaxed text-stone-700">{ks.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-3 border-t border-stone-300 pt-10">
-                <div className="rounded-xl border border-stone-300 bg-white p-5 space-y-2">
-                  <Landmark className="h-5 w-5 text-[#9E7630]" />
-                  <div className="font-bold text-sm">Rekanan Bank BTN &amp; Mandiri</div>
-                  <p className="text-xs text-stone-600">
-                    Terdaftar aktif pada sistem pengembang perbankan penyalur KPR bersubsidi dan komersial di NTT.
-                  </p>
-                </div>
-                <div className="rounded-xl border border-stone-300 bg-white p-5 space-y-2">
-                  <FileText className="h-5 w-5 text-[#9E7630]" />
-                  <div className="font-bold text-sm">Sertifikat SHM &amp; PBG Lengkap</div>
-                  <p className="text-xs text-stone-600">
-                    Legalitas bidang tanah sudah dipecah per nomor kavling siap balik nama di hadapan notaris/PPAT.
-                  </p>
-                </div>
-                <div className="rounded-xl border border-stone-300 bg-white p-5 space-y-2">
-                  <Building className="h-5 w-5 text-[#9E7630]" />
-                  <div className="font-bold text-sm">Garansi Pemeliharaan Awal</div>
-                  <p className="text-xs text-stone-600">
-                    Perbaikan kebocoran atap ringan dan saluran selama masa retensi setelah serah terima kunci.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* Section 6 & 7: CTA Survei */}
-            <section className="bg-[#1B3B2B] text-[#F2F1EE]">
-              <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-                <div className="space-y-1.5">
-                  <h2 className="font-merriweather text-2xl sm:text-3xl font-bold">
-                    Jadwalkan peninjauan unit contoh di lokasi bersama staf pemasaran kami.
-                  </h2>
-                  <p className="text-sm text-stone-300">
-                    Tersedia pengecekan awal SLIK OJK dan konsultasi kelengkapan slip gaji di kantor TDM.
-                  </p>
-                </div>
-                <Link
-                  href={`/demo/${SLUG}/kontak`}
-                  className="inline-flex min-h-[48px] shrink-0 items-center rounded-lg bg-[#9E7630] px-6 text-sm font-bold text-white hover:bg-[#826025]"
-                >
-                  Atur Jadwal Survei Lokasi
-                </Link>
-              </div>
-            </section>
-          </>
+          </div>
         )}
 
         {page === 'tentang' && (
@@ -650,49 +589,22 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
         )}
       </main>
 
-      {/* 4-Column Property Developer Footer */}
-      <footer className="border-t border-stone-300 bg-[#1B3B2B] text-[#F2F1EE]">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4 sm:px-6 text-xs">
-          <div className="space-y-3">
-            <BrandLogo slug={SLUG} size={34} />
-            <div className="font-merriweather text-base font-bold">PT Perumahan Eza Jaya</div>
-            <p className="leading-relaxed text-stone-300">
-              Pengembang perumahan keluarga subsidi FLPP dan klaster komersial bersertifikat SHM pecah di Kota Kupang.
-            </p>
+      {/* Limestone Developer Footer */}
+      <footer className="border-t border-stone-300 bg-[#EAE8E1] text-[#1B3B2B] text-xs">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <BrandLogo slug={SLUG} size={32} />
+            <div>
+              <div className="font-merriweather text-base font-bold">PT Perumahan Eza Jaya</div>
+              <div className="text-stone-600 mt-0.5">Jl. Gua Lordes No. 01 (TDM), Kota Kupang</div>
+            </div>
           </div>
-          <div>
-            <div className="font-bold text-white text-sm mb-3">Navigasi</div>
-            <ul className="space-y-2">
-              {navItems.map((n) => (
-                <li key={n.key}>
-                  <Link href={n.href} className="hover:underline underline-offset-4">
-                    {n.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <div className="font-bold text-white text-sm mb-3">Kawasan Pengembangan</div>
-            <ul className="space-y-2 text-stone-300">
-              <li>Oebobo &amp; Tuak Daun Merah (TDM)</li>
-              <li>Liliba Residence &amp; Bak Biru</li>
-              <li>Kelapa Lima Residence</li>
-              <li>Sikumana Residence</li>
-            </ul>
-          </div>
-          <div className="space-y-2">
-            <div className="font-bold text-white text-sm mb-3">Kantor Pemasaran</div>
-            <div className="text-stone-300">Jl. Gua Lordes No. 01, Kota Kupang</div>
-            <div className="text-stone-300">Setiap Hari, 08.30 - 17.00 WITA</div>
-            <a
-              href="https://wa.me/6281338219957"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block font-semibold text-[#E6D5B8] hover:underline pt-1"
-            >
-              WhatsApp +62 813-3821-9957
-            </a>
+          <div className="flex flex-wrap gap-5 font-medium">
+            {navItems.map((n) => (
+              <Link key={n.key} href={n.href} className="hover:text-[#9E7630] underline-offset-4 hover:underline">
+                {n.label}
+              </Link>
+            ))}
           </div>
         </div>
       </footer>

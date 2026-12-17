@@ -3,17 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowRight,
-  Coffee,
-  Flame,
-  Minus,
-  Package,
-  Plus,
-  ShoppingBag,
-  Users,
-  Wifi,
-} from 'lucide-react';
+import { ArrowRight, Flame, Minus, Package, Plus, ShoppingBag, Wifi } from 'lucide-react';
 import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -37,30 +27,6 @@ const MENU: MenuItem[] = [
   { id: 'oat-latte', cat: 'Espresso & Milk', name: 'Hot / Iced Double Oat Latte', price: 38000, desc: 'Racikan double ristretto dengan susu gandum gurih rendah manis.' },
   { id: 'se-toast', cat: 'Makanan', name: "Sourdough Toast Daging Se'i Asap", price: 48000, desc: "Roti panggang gandum tebal berisi irisan se'i sapi Kupang, telur orak-arik, dan sambal lu'at lembut." },
   { id: 'pisang-goreng', cat: 'Makanan', name: 'Pisang Goreng Kayu Manis & Karamel', price: 29000, desc: 'Teman duduk sore dengan taburan kayu manis Timor dan saus karamel rumahan.' },
-];
-
-const BUSINESS_PILLARS = [
-  {
-    icon: Flame,
-    title: 'In-House Roastery Kupang',
-    desc: 'Penyangraian mingguan biji arabika Flores Bajawa & Manggarai dalam batch kecil demi menjaga profil rasa konsisten.',
-  },
-  {
-    icon: Wifi,
-    title: 'Ruang Kerja & Rapat Tenang',
-    desc: 'Lantai dua dilengkapi jalur Wi-Fi terpisah, colokan di tiap sudut kursi, serta ruang diskusi tim kecil di Jl. Lalamentik.',
-  },
-  {
-    icon: Package,
-    title: 'Pemasok Biji Kopi B2B NTT',
-    desc: 'Menyuplai house blend 1 kg maupun kemasan drip bag khusus untuk hotel, kafe, dan pantry kantor pemerintahan di Kupang.',
-  },
-];
-
-const PARTNER_WORKFLOW = [
-  { step: '01', title: 'Pilih Profil Sangrai & Gilingan', desc: 'Tentukan kebutuhan espresso blend restoran atau single origin filter rumahan.' },
-  { step: '02', title: 'Uji Sampel & Kalibrasi Mesin', desc: 'Tim roastery membantu penyesuaian dosis gilingan agar ekstraksi di mesin kafe tetap stabil.' },
-  { step: '03', title: 'Pengiriman Rutin Mingguan Kupang', desc: 'Stok dikirim segar maksimal 7 hari sesudah tanggal sangrai di dapur Paradox.' },
 ];
 
 const PACKAGED_BEANS = [
@@ -126,7 +92,7 @@ export function ParadoxCoffeeRoasteryDemo({ page }: { page: DemoSubpage }) {
 
   return (
     <div className="min-h-screen bg-[#1A1411] text-[#F3ECE1]">
-      {/* Warm Espresso Craft Roastery Header */}
+      {/* Espresso Craft Roastery Header */}
       <header className="sticky top-0 z-40 border-b border-[#C67B30]/30 bg-[#1A1411]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
@@ -135,7 +101,7 @@ export function ParadoxCoffeeRoasteryDemo({ page }: { page: DemoSubpage }) {
               <div className="font-playfair text-xl font-bold leading-tight text-[#F3ECE1]">
                 PARADOX COFFEE
               </div>
-              <div className="text-xs text-[#C67B30]">Roastery &amp; Slow Bar | Lalamentik, Kupang</div>
+              <div className="text-xs text-[#C67B30]">Roastery &amp; Slow Bar, Jl. Lalamentik Kupang</div>
             </div>
           </Link>
 
@@ -164,156 +130,110 @@ export function ParadoxCoffeeRoasteryDemo({ page }: { page: DemoSubpage }) {
       <main>
         {page === 'beranda' && (
           <>
-            {/* Section 1: Atmospheric Roastery Craft Full-Bleed Hero */}
-            <section className="relative overflow-hidden bg-[#120D0B]">
-              <img
-                src={DEMO_IMAGES.paradoxHero}
-                alt="Ruang Roastery dan Bar Kopi Paradox Kupang"
-                className="absolute inset-0 h-full w-full object-cover opacity-45"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1A1411] via-[#1A1411]/70 to-[#1A1411]/35" />
-
-              <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24 grid grid-cols-1 gap-8 lg:grid-cols-12 items-end">
-                <div className="lg:col-span-8 space-y-5">
-                  <div className="inline-block border-l-4 border-[#C67B30] pl-3 text-xs font-bold text-[#DF9447]">
-                    Lahir di Kupang 2019 | Jl. W.J. Lalamentik No. 123, Oebobo
-                  </div>
-                  <h1 className="font-playfair text-4xl font-bold leading-tight text-[#F3ECE1] sm:text-6xl text-balance">
-                    Roastery lokal dan rumah kedua pekerja kreatif serta penikmat kopi NTT.
-                  </h1>
-                  <p className="text-base leading-relaxed text-[#F3ECE1]/85 max-w-[56ch]">
-                    Menyangrai biji kopi pilihan Flores setiap minggu sekaligus menyediakan ruang
-                    duduk produktif dan pasokan house blend bagi usaha kuliner Kota Kupang.
-                  </p>
-                  <div className="flex flex-wrap gap-3 pt-2">
-                    <Link
-                      href={`/demo/${SLUG}/layanan`}
-                      className="inline-flex min-h-[48px] items-center gap-2 bg-[#C67B30] px-6 text-sm font-bold text-[#1A1411] hover:bg-[#DF9447] active:scale-[0.96] transition-transform duration-150 ease-out"
-                    >
-                      <span>Pesan Menu &amp; Kunci Meja</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <Link
-                      href={`/demo/${SLUG}/galeri`}
-                      className="inline-flex min-h-[48px] items-center border border-[#F3ECE1]/40 bg-black/30 px-5 text-sm font-semibold text-[#F3ECE1] hover:border-[#C67B30]"
-                    >
-                      Lihat Biji Kemasan 250g
-                    </Link>
-                  </div>
+            {/* Asymmetric Print-Zine Two-Panel Hero (Zero text overlaid on photography) */}
+            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+              <div className="lg:col-span-6 space-y-5">
+                <div className="font-mono text-xs text-[#C67B30]">
+                  BORN IN KUPANG 2019 / JL. W.J. LALAMENTIK NO. 123
                 </div>
-              </div>
-            </section>
-
-            {/* Section 2: Brand Story & Coffee Drink Spread */}
-            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 grid grid-cols-1 gap-10 lg:grid-cols-12 items-center border-b border-[#C67B30]/20">
-              <div className="lg:col-span-5 aspect-[4/5] max-h-[420px] w-full overflow-hidden border border-[#C67B30]/35 ring-1 ring-inset ring-white/10">
-                <img
-                  src={DEMO_IMAGES.paradoxDrink}
-                  alt="Sajian Es Kopi Gula Lontar Paradox Coffee"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div className="lg:col-span-7 space-y-4">
-                <div className="text-xs font-bold text-[#C67B30]">Kisah Roastery Kami</div>
-                <h2 className="font-playfair text-3xl sm:text-4xl font-bold">
-                  Dari biji petani Flores hingga cangkir seduhan hangat di Oebobo.
-                </h2>
-                <p className="text-sm leading-relaxed text-[#F3ECE1]/80">
-                  Berdiri sejak 2019 di Kota Kupang, Paradox berawal dari keinginan menghadirkan cita
-                  rasa kopi Nusantara dan gula lontar Timor secara jujur tanpa sirup buatan berlebih.
-                  Kini dapur sangrai kami melayani baik tamu harian di slow bar maupun mitra kafe serta hotel.
+                <h1 className="font-playfair text-4xl font-bold leading-[1.1] text-[#F3ECE1] sm:text-6xl text-balance">
+                  Disangrai mingguan di Kupang untuk cangkir pagi dan meja kerja tenang.
+                </h1>
+                <p className="text-sm sm:text-base leading-relaxed text-[#F3ECE1]/80 max-w-[54ch]">
+                  Paradox menyangrai sendiri biji Flores Bajawa dan Manggarai dalam batch kecil,
+                  memadukan slow bar, pasokan kopi B2B bagi kafe lokal, serta ruang kerja lantai dua
+                  bercolokan penuh di Oebobo.
                 </p>
-                <div className="pt-2">
+                <div className="flex flex-wrap gap-3 pt-2">
                   <Link
-                    href={`/demo/${SLUG}/tentang`}
-                    className="inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-[#DF9447] hover:underline underline-offset-4"
+                    href={`/demo/${SLUG}/layanan`}
+                    className="inline-flex min-h-[46px] items-center gap-2 bg-[#C67B30] px-6 text-sm font-bold text-[#1A1411] hover:bg-[#DF9447] active:scale-[0.96] transition-transform duration-150 ease-out"
                   >
-                    <span>Baca Profil Perusahaan &amp; Visi Roastery</span>
+                    <span>Pesan Menu &amp; Kunci Meja</span>
                     <ArrowRight className="h-4 w-4" />
                   </Link>
-                </div>
-              </div>
-            </section>
-
-            {/* Section 3: 3 Pilar Bisnis */}
-            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-8">
-              <div className="border-b border-[#C67B30]/30 pb-4">
-                <div className="text-xs font-bold text-[#C67B30]">Lini Usaha</div>
-                <h2 className="font-playfair text-3xl font-bold mt-1">Tiga Divisi Layanan Paradox</h2>
-              </div>
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                {BUSINESS_PILLARS.map((bp) => {
-                  const Icon = bp.icon;
-                  return (
-                    <article key={bp.title} className="border border-[#C67B30]/30 bg-[#231B17] p-6 space-y-3">
-                      <Icon className="h-5 w-5 text-[#C67B30]" />
-                      <h3 className="font-playfair text-xl font-bold">{bp.title}</h3>
-                      <p className="text-xs leading-relaxed text-[#F3ECE1]/80">{bp.desc}</p>
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Section 4: Zine Menu Board on Parchment */}
-            <section className="border-y border-[#C67B30]/25 bg-[#F3ECE1] text-[#1A1411]">
-              <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 space-y-6">
-                <div className="flex items-end justify-between border-b-2 border-[#1A1411] pb-3">
-                  <h2 className="font-playfair text-3xl font-bold">Pilihan Papan Menu Bar</h2>
-                  <Link href={`/demo/${SLUG}/layanan`} className="text-xs font-bold text-[#9A5518] underline underline-offset-4">
-                    Pesan &amp; Tambah ke Keranjang &rarr;
+                  <Link
+                    href={`/demo/${SLUG}/galeri`}
+                    className="inline-flex min-h-[46px] items-center border border-[#F3ECE1]/40 px-5 text-sm font-semibold hover:border-[#C67B30]"
+                  >
+                    Biji Kemasan 250g
                   </Link>
                 </div>
+              </div>
 
-                <div className="grid grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-2">
-                  {MENU.map((item) => (
-                    <div key={item.id} className="border-b border-stone-400/70 pb-3">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="font-playfair text-lg font-bold">{item.name}</span>
-                        <span className="font-mono text-sm font-bold tabular-nums text-[#9A5518]">
-                          {formatRp(item.price)}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs text-stone-700">{item.desc}</p>
-                    </div>
-                  ))}
+              <div className="lg:col-span-6 grid grid-cols-12 gap-3">
+                <div className="col-span-7 aspect-[4/5] overflow-hidden border border-[#C67B30]/40 ring-1 ring-inset ring-white/10">
+                  <img
+                    src={DEMO_IMAGES.paradoxHero}
+                    alt="Bar Seduh Kopi Paradox Kupang"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="col-span-5 aspect-[4/5] overflow-hidden border border-[#C67B30]/40 ring-1 ring-inset ring-white/10">
+                  <img
+                    src={DEMO_IMAGES.paradoxDrink}
+                    alt="Es Kopi Gula Lontar Paradox Coffee"
+                    className="h-full w-full object-cover"
+                  />
                 </div>
               </div>
             </section>
 
-            {/* Section 5 & 6: Alur Pasokan B2B & Final CTA */}
-            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-12">
-              <div className="space-y-6">
-                <div>
-                  <div className="text-xs font-bold text-[#C67B30]">Kemitraan Biji Kopi Kafe &amp; Kantor</div>
-                  <h2 className="font-playfair text-3xl font-bold mt-1">Alur Kerja Sama Pasokan Biji Sangrai</h2>
-                </div>
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                  {PARTNER_WORKFLOW.map((pw) => (
-                    <div key={pw.step} className="border border-[#C67B30]/30 bg-[#231B17] p-6 space-y-2">
-                      <div className="font-mono text-xs font-bold text-[#C67B30]">Tahap {pw.step}</div>
-                      <h3 className="font-playfair text-lg font-bold">{pw.title}</h3>
-                      <p className="text-xs leading-relaxed text-[#F3ECE1]/80">{pw.desc}</p>
+            {/* Printed Parchment Menu Sheet & Roastery Ledger */}
+            <section className="border-y border-[#C67B30]/25 bg-[#F3ECE1] text-[#1A1411]">
+              <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-12">
+                <div className="space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b-2 border-[#1A1411] pb-3">
+                    <div>
+                      <div className="font-mono text-xs font-bold text-[#9A5518]">SLOW BAR &amp; DAPUR SANGRAI</div>
+                      <h2 className="font-playfair text-3xl font-bold mt-1">Papan Menu Utama</h2>
                     </div>
-                  ))}
-                </div>
-              </div>
+                    <Link href={`/demo/${SLUG}/layanan`} className="text-xs font-bold text-[#9A5518] underline underline-offset-4">
+                      Tambah ke Keranjang &amp; Pilih Meja &rarr;
+                    </Link>
+                  </div>
 
-              <div className="border border-[#C67B30]/40 bg-[#231B17] p-8 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-                <div className="space-y-1.5">
-                  <h2 className="font-playfair text-2xl sm:text-3xl font-bold">
-                    Kunci meja kerja lantai dua atau pesan stok biji kopi minggu ini.
-                  </h2>
-                  <p className="text-sm text-[#F3ECE1]/80">
-                    Tersedia pilihan penggilingan khusus V60, mesin espresso, maupun tubruk Kupang.
-                  </p>
+                  <div className="grid grid-cols-1 gap-x-12 gap-y-5 md:grid-cols-2">
+                    {MENU.map((item) => (
+                      <div key={item.id} className="border-b border-stone-400/70 pb-3.5">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="font-playfair text-lg font-bold">{item.name}</span>
+                          <span className="font-mono text-sm font-bold tabular-nums text-[#9A5518]">
+                            {formatRp(item.price)}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-stone-700">{item.desc}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <Link
-                  href={`/demo/${SLUG}/kontak`}
-                  className="inline-flex min-h-[48px] shrink-0 items-center bg-[#C67B30] px-6 text-sm font-bold text-[#1A1411] hover:bg-[#DF9447]"
-                >
-                  Reservasi &amp; Order Sekarang
-                </Link>
+
+                {/* Roasting Schedule & B2B Supply Split */}
+                <div className="grid grid-cols-1 gap-8 border-t-2 border-[#1A1411] pt-10 lg:grid-cols-12 items-start">
+                  <div className="lg:col-span-6 space-y-3">
+                    <div className="font-mono text-xs font-bold text-[#9A5518]">JADWAL PRODUKSI</div>
+                    <h3 className="font-playfair text-2xl font-bold">
+                      Penyangraian Batch Kecil Setiap Senin &amp; Kamis
+                    </h3>
+                    <p className="text-sm leading-relaxed text-stone-700">
+                      Menjamin aroma karamel dan tingkat keasaman seimbang di cangkir pengunjung maupun
+                      stok kemasan yang dibeli mitra kafe dan kantor di Kota Kupang.
+                    </p>
+                  </div>
+                  <div className="lg:col-span-6 border border-[#1A1411] bg-white p-5 space-y-3">
+                    <div className="font-mono text-xs font-bold text-[#9A5518]">STOK BIJI KEMASAN</div>
+                    <div className="divide-y divide-stone-200 text-sm">
+                      {PACKAGED_BEANS.map((b) => (
+                        <div key={b.id} className="py-2.5 flex items-center justify-between gap-3">
+                          <span className="font-medium">{b.name}</span>
+                          <span className="font-mono font-bold tabular-nums text-[#9A5518]">
+                            {formatRp(b.price)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
             </section>
           </>
@@ -584,49 +504,22 @@ export function ParadoxCoffeeRoasteryDemo({ page }: { page: DemoSubpage }) {
         )}
       </main>
 
-      {/* 4-Column Espresso Corporate Footer */}
-      <footer className="border-t border-[#C67B30]/25 bg-[#120D0B] text-[#F3ECE1]/80">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4 sm:px-6 text-xs">
-          <div className="space-y-3">
-            <BrandLogo slug={SLUG} size={34} />
-            <div className="font-playfair text-base font-bold text-[#F3ECE1]">Paradox Coffee &amp; Roastery</div>
-            <p className="leading-relaxed text-[#F3ECE1]/65">
-              Roastery kopi spesialti lokal NTT, slow bar, dan ruang kerja produktif di Oebobo sejak 2019.
-            </p>
+      {/* Print-Zine Roastery Colophon Footer */}
+      <footer className="border-t border-[#C67B30]/25 bg-[#120D0B] text-[#F3ECE1]/80 text-xs">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <BrandLogo slug={SLUG} size={32} />
+            <div>
+              <div className="font-playfair text-base font-bold text-[#F3ECE1]">Paradox Coffee &amp; Roastery</div>
+              <div className="text-[#F3ECE1]/65 mt-0.5">Jl. W.J. Lalamentik No. 123, Kupang &middot; 08.00 - 23.00 WITA</div>
+            </div>
           </div>
-          <div>
-            <div className="font-bold text-white text-sm mb-3">Navigasi</div>
-            <ul className="space-y-2">
-              {navItems.map((n) => (
-                <li key={n.key}>
-                  <Link href={n.href} className="hover:text-[#C67B30] underline-offset-4 hover:underline">
-                    {n.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <div className="font-bold text-white text-sm mb-3">Layanan Utama</div>
-            <ul className="space-y-2 text-[#F3ECE1]/70">
-              <li>Slow Bar &amp; Kopi Gula Lontar</li>
-              <li>Ruang Kerja &amp; Rapat Lantai 2</li>
-              <li>Biji Kopi Flores 250g &amp; 500g</li>
-              <li>Pasokan B2B Kafe &amp; Hotel</li>
-            </ul>
-          </div>
-          <div className="space-y-2">
-            <div className="font-bold text-white text-sm mb-3">Lokasi &amp; Jam Buka</div>
-            <div className="text-[#F3ECE1]/70">Jl. W.J. Lalamentik No. 123, Kupang</div>
-            <div className="text-[#F3ECE1]/70">Setiap Hari, 08.00 - 23.00 WITA</div>
-            <a
-              href="https://wa.me/6281338219957"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block font-semibold text-[#C67B30] hover:underline pt-1"
-            >
-              WhatsApp +62 813-3821-9957
-            </a>
+          <div className="flex flex-wrap gap-5">
+            {navItems.map((n) => (
+              <Link key={n.key} href={n.href} className="hover:text-[#C67B30] underline-offset-4 hover:underline">
+                {n.label}
+              </Link>
+            ))}
           </div>
         </div>
       </footer>

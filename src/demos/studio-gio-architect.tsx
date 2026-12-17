@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Building, Compass, DraftingCompass, Layers, Minus, Plus, Ruler } from 'lucide-react';
+import { ArrowRight, Layers, Minus, Plus, Ruler } from 'lucide-react';
 import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -35,26 +35,26 @@ const WORKFLOW_STEPS = [
   },
 ];
 
-const DIVISIONS = [
+const CAPABILITY_ROWS = [
   {
-    icon: Compass,
-    title: 'Perencanaan Arsitektur Tropis',
-    desc: 'Desain rumah tinggal, vila pesisir, maupun gedung perkantoran yang disesuaikan dengan iklim kering dan angin kencang Kupang.',
+    idx: '01',
+    scope: 'Perencanaan Arsitektur Tropis',
+    detail: 'Desain hunian tinggal, vila pesisir, dan fasilitas komersial yang beradaptasi dengan panas dan angin timur Kota Kupang.',
   },
   {
-    icon: DraftingCompass,
-    title: 'Gambar Kerja DED & Penyusunan RAB',
-    desc: 'Dokumen gambar detail teknik lengkap beserta rincian volume material dan upah agar pemilik terhindar dari pembengkakan biaya.',
+    idx: '02',
+    scope: 'Dokumen Gambar Kerja (DED) & RAB',
+    detail: 'Rincian struktur tulangan, plumbing, dan kelistrikan lengkap disertai rincian harga bahan dan upah lokal NTT.',
   },
   {
-    icon: Building,
-    title: 'Desain Interior Ruang Komersial',
-    desc: 'Penataan interior kafe, lobi klinik kesehatan, dan ruang kerja kantor yang memaksimalkan cahaya alami serta akustik nyaman.',
+    idx: '03',
+    scope: 'Desain Interior Klinik, Kantor & Komersial',
+    detail: 'Penataan pencahayaan alami, akustik ruang tunggu, serta pemilihan finishing interior berumur panjang.',
   },
   {
-    icon: Layers,
-    title: 'Kontrak Rancang Bangun (Design & Build)',
-    desc: 'Pelaksanaan konstruksi menyeluruh di bawah pengawasan langsung arsitek utama mulai dari penggalian pondasi hingga finishing.',
+    idx: '04',
+    scope: 'Kontrak Rancang Bangun (Design & Build)',
+    detail: 'Pelaksanaan pembangunan fisik menyeluruh dengan pengawasan rutin dari arsitek perencana hingga serah terima kunci.',
   },
 ];
 
@@ -89,21 +89,6 @@ const DESIGN_PACKAGES = [
   { id: 'desain', label: 'Paket Gambar Kerja & 3D Saja', ratePerM2: 185000 },
   { id: 'bangun-standar', label: 'Rancang & Bangun Spesifikasi Standar', ratePerM2: 4600000 },
   { id: 'bangun-premium', label: 'Rancang & Bangun Spesifikasi Arsitektural', ratePerM2: 6400000 },
-];
-
-const CLIENT_TYPES = [
-  {
-    sector: 'Hunian Keluarga & Villa Pribadi',
-    note: 'Memanfaatkan sirkulasi udara silang untuk memangkas ketergantungan AC di siang hari Kota Kupang.',
-  },
-  {
-    sector: 'Gedung Kantor, Klinik & Komersial',
-    note: 'Tata ruang fungsional dengan fasad tahan sinar UV serta parkir kendaraan yang terukur.',
-  },
-  {
-    sector: 'Lanskap & Renovasi Fasad Lama',
-    note: 'Penyegaran tampilan bangunan ruko dan rumah lama menjadi lebih terang, lega, dan berkarakter.',
-  },
 ];
 
 function formatRp(n: number) {
@@ -146,13 +131,13 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
 
   return (
     <div className="min-h-screen bg-white text-[#1C1917]">
-      {/* ArchDaily Pure White Monograph Header (0px) */}
+      {/* Pure Gallery Minimalist Header (0px) */}
       <header className="sticky top-0 z-40 border-b border-stone-300 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
-            <BrandLogo slug={SLUG} size={42} />
+            <BrandLogo slug={SLUG} size={40} />
             <span className="hidden md:inline text-xs text-stone-600 border-l border-stone-300 pl-3">
-              CV. Gio Architect | Arsitektur &amp; Desain Interior Kupang
+              CV. Gio Architect / Kota Kupang
             </span>
           </Link>
 
@@ -181,33 +166,32 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
       <main>
         {page === 'beranda' && (
           <>
-            {/* Section 1: Monograph Display Title + Panoramic Architectural Stage */}
-            <section className="mx-auto max-w-6xl px-4 pt-12 pb-10 sm:px-6 space-y-8 border-b border-stone-300">
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-                <div className="lg:col-span-8 space-y-4">
-                  <div className="text-xs font-semibold text-[#B45309]">
-                    Biro Arsitektur, Interior &amp; Rancang Bangun | Jl. Cak Doko No. 53, Kupang
-                  </div>
-                  <h1 className="font-cormorant text-4xl font-bold leading-[1.06] text-[#1C1917] sm:text-6xl text-balance">
-                    Arsitektur yang sejuk, jujur pada material Timor, dan terukur dari gambar hingga konstruksi.
+            {/* Agency Grid Minimalist Hero */}
+            <section className="mx-auto max-w-6xl px-4 pt-12 pb-12 sm:px-6 space-y-10 border-b border-stone-300">
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+                <div className="lg:col-span-8">
+                  <h1 className="font-cormorant text-4xl font-bold leading-[1.03] tracking-tight text-[#1C1917] sm:text-7xl text-balance">
+                    Arsitektur yang sejuk, jujur pada material Timor, dan siap bangun.
                   </h1>
                 </div>
-                <div className="lg:col-span-4 space-y-4 text-sm text-stone-700">
+                <div className="lg:col-span-4 space-y-4 text-xs sm:text-sm text-stone-700 border-l border-stone-300 pl-5">
+                  <div className="font-mono text-xs text-[#B45309]">
+                    JL. CAK DOKO NO. 53, OETETE, KOTA KUPANG
+                  </div>
                   <p className="leading-relaxed">
-                    Studio Gio Architect merancang rumah tinggal, kantor, serta ruang komersial dengan
-                    pendekatan penghawaan silang alami dan dokumen RAB siap bangun.
+                    Merancang hunian tropis, klinik, kantor, dan ruang komersial dengan dokumen gambar kerja DED &amp; RAB transparan.
                   </p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-3 pt-1">
                     <Link
                       href={`/demo/${SLUG}/layanan`}
-                      className="inline-flex min-h-[44px] items-center gap-2 bg-[#1C1917] px-5 text-xs font-bold text-white hover:bg-[#B45309] active:scale-[0.96] transition-transform duration-150 ease-out"
+                      className="inline-flex min-h-[42px] items-center gap-1.5 bg-[#1C1917] px-4 text-xs font-semibold text-white hover:bg-[#B45309] active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
-                      <span>Kalkulator Estimasi m2</span>
-                      <ArrowRight className="h-4 w-4" />
+                      <span>Kalkulator m2</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                     <Link
                       href={`/demo/${SLUG}/kontak`}
-                      className="inline-flex min-h-[44px] items-center border border-[#1C1917] px-4 text-xs font-bold text-[#1C1917] hover:bg-stone-100"
+                      className="inline-flex min-h-[42px] items-center border border-stone-400 px-4 text-xs font-semibold hover:border-[#1C1917]"
                     >
                       Konsultasi Tapak
                     </Link>
@@ -215,8 +199,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
                 </div>
               </div>
 
-              {/* Panoramic Architectural Plate */}
-              <div className="aspect-[16/8] w-full overflow-hidden border border-stone-300 ring-1 ring-inset ring-black/10">
+              <div className="aspect-[16/8] w-full overflow-hidden ring-1 ring-inset ring-black/10">
                 <img
                   src={DEMO_IMAGES.gioHero}
                   alt="Karya Hunian Tropis Studio Gio Architect Kupang"
@@ -225,137 +208,53 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
               </div>
             </section>
 
-            {/* Section 2: Filosofi Praktik & Studio Interior Plate */}
-            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 grid grid-cols-1 gap-10 lg:grid-cols-12 items-center border-b border-stone-300">
-              <div className="lg:col-span-6 space-y-4">
-                <div className="text-xs font-semibold text-[#B45309]">Profil Biro &amp; Filosofi Desain</div>
-                <h2 className="font-cormorant text-3xl sm:text-4xl font-bold leading-tight">
-                  Menjawab iklim panas Nusa Tenggara Timur dengan orientasi ruang yang tepat.
-                </h2>
-                <p className="text-sm leading-relaxed text-stone-700">
-                  Berbasis di Oetete, Kecamatan Oebobo, Kota Kupang, Studio Gio Architect memadukan
-                  pengetahuan material lokal seperti batu karang Timor, kayu solid, dan teritisan atap
-                  lebar agar bangunan tetap sejuk sekaligus tahan lama menghadapi musim kemarau maupun angin kencang.
-                </p>
-                <div className="pt-2">
-                  <Link
-                    href={`/demo/${SLUG}/tentang`}
-                    className="inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-[#B45309] hover:underline underline-offset-4"
-                  >
-                    <span>Lihat Visi Studio &amp; 4 Tahap Kerja</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              </div>
-              <div className="lg:col-span-6 aspect-[16/10] overflow-hidden border border-stone-300 ring-1 ring-inset ring-black/10">
-                <img
-                  src={DEMO_IMAGES.gioInterior}
-                  alt="Detail Interior Minimalis Studio Gio Architect Kupang"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            </section>
-
-            {/* Section 3: 4 Lingkup Layanan Studio */}
-            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-8 border-b border-stone-300">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                  <div className="text-xs font-semibold text-[#B45309]">Lingkup Layanan Profesional</div>
-                  <h2 className="font-cormorant text-3xl sm:text-4xl font-bold">
-                    Dari Konsep Awal Hingga Pengawasan Konstruksi
-                  </h2>
-                </div>
-                <Link href={`/demo/${SLUG}/layanan`} className="text-xs font-bold text-[#B45309] underline underline-offset-4">
-                  Simulasi Biaya Paket &rarr;
+            {/* Full-Width Hairline Horizontal Capability Index */}
+            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-6 border-b border-stone-300">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <h2 className="font-cormorant text-3xl sm:text-4xl font-bold">Lingkup Jasa Biro</h2>
+                <Link href={`/demo/${SLUG}/tentang`} className="text-xs font-semibold text-[#B45309] underline underline-offset-4">
+                  Lihat 4 Tahap Kerja Studio &rarr;
                 </Link>
               </div>
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-                {DIVISIONS.map((d) => {
-                  const Icon = d.icon;
-                  return (
-                    <article key={d.title} className="border border-stone-300 p-5 space-y-3">
-                      <Icon className="h-5 w-5 text-[#B45309]" />
-                      <h3 className="font-cormorant text-xl font-bold">{d.title}</h3>
-                      <p className="text-xs leading-relaxed text-stone-700">{d.desc}</p>
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Section 4: Karya & Material Pilihan */}
-            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-8 border-b border-stone-300">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                  <div className="text-xs font-semibold text-[#B45309]">Arsip Karya &amp; Material</div>
-                  <h2 className="font-cormorant text-3xl sm:text-4xl font-bold">Rekam Rancangan di Kupang</h2>
-                </div>
-                <Link href={`/demo/${SLUG}/galeri`} className="text-xs font-bold text-[#B45309] underline underline-offset-4">
-                  Lihat Galeri Material Lengkap &rarr;
-                </Link>
-              </div>
-              <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-                {MATERIAL_PLATES.map((plate) => (
-                  <article key={plate.id} className="space-y-3 border-t border-stone-300 pt-4">
-                    <div className="flex items-center justify-between text-xs text-stone-600">
-                      <span>{plate.category}</span>
-                      <span className="font-mono">{plate.area}</span>
-                    </div>
-                    <div className="aspect-[16/10] overflow-hidden ring-1 ring-inset ring-black/10">
-                      <img src={plate.image} alt={plate.title} className="h-full w-full object-cover" />
-                    </div>
-                    <h3 className="font-cormorant text-2xl font-bold">{plate.title}</h3>
-                    <p className="text-xs leading-relaxed text-stone-700">{plate.materials}</p>
-                  </article>
-                ))}
-              </div>
-            </section>
-
-            {/* Section 5 & 6: Alur Tahap Kerja 01-04 & Sektor Proyek */}
-            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-12">
-              <div className="space-y-6">
-                <div className="text-xs font-semibold text-[#B45309]">Proses Terstruktur</div>
-                <h2 className="font-cormorant text-3xl sm:text-4xl font-bold">
-                  Empat Tahap Pendampingan Proyek
-                </h2>
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                  {WORKFLOW_STEPS.map((w) => (
-                    <div key={w.step} className="border border-stone-300 p-5 space-y-2 bg-stone-50">
-                      <div className="font-mono text-xs font-bold text-[#B45309]">Tahap {w.step}</div>
-                      <h3 className="font-cormorant text-xl font-bold">{w.title}</h3>
-                      <p className="text-xs leading-relaxed text-stone-700">{w.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-3 border-t border-stone-300 pt-10">
-                {CLIENT_TYPES.map((ct) => (
-                  <div key={ct.sector} className="border-l-2 border-[#B45309] pl-4 space-y-1.5">
-                    <h3 className="font-cormorant text-xl font-bold">{ct.sector}</h3>
-                    <p className="text-xs leading-relaxed text-stone-700">{ct.note}</p>
+              <div className="divide-y divide-stone-300 border-t border-b border-stone-300">
+                {CAPABILITY_ROWS.map((row) => (
+                  <div key={row.idx} className="grid grid-cols-1 gap-3 py-5 sm:grid-cols-12 sm:items-baseline">
+                    <div className="sm:col-span-1 font-mono text-xs font-bold text-[#B45309]">{row.idx}</div>
+                    <div className="sm:col-span-4 font-cormorant text-2xl font-bold">{row.scope}</div>
+                    <div className="sm:col-span-7 text-sm leading-relaxed text-stone-700">{row.detail}</div>
                   </div>
                 ))}
               </div>
             </section>
 
-            {/* Section 7: Final Monograph CTA */}
-            <section className="bg-[#1C1917] text-white">
-              <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-                <div className="space-y-1.5">
-                  <h2 className="font-cormorant text-3xl font-bold">
-                    Bawa gambar ukuran lahan Anda dan diskusikan di studio kami.
-                  </h2>
-                  <p className="text-xs sm:text-sm text-stone-300">
-                    Konsultasi arah matahari, penataan ruang, dan perkiraan biaya bangun awal tidak dipungut biaya.
-                  </p>
+            {/* Asymmetric 8/4 Editorial Interior & Material Plates */}
+            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-10">
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+                <div className="lg:col-span-7 aspect-[16/10] overflow-hidden ring-1 ring-inset ring-black/10">
+                  <img
+                    src={DEMO_IMAGES.gioInterior}
+                    alt="Interior Minimalis Studio Gio Architect Kupang"
+                    className="h-full w-full object-cover"
+                  />
                 </div>
-                <Link
-                  href={`/demo/${SLUG}/kontak`}
-                  className="inline-flex min-h-[48px] shrink-0 items-center bg-[#B45309] px-6 text-sm font-bold text-white hover:bg-[#92400E] active:scale-[0.96] transition-transform duration-150 ease-out"
-                >
-                  Jadwalkan Konsultasi Lahan
-                </Link>
+                <div className="lg:col-span-5 space-y-4">
+                  <div className="font-mono text-xs text-[#B45309]">FILOSOFI MATERIAL</div>
+                  <h2 className="font-cormorant text-3xl font-bold leading-snug">
+                    Batu karang Timor, kayu lokal, dan penghawaan silang untuk iklim kering.
+                  </h2>
+                  <p className="text-sm leading-relaxed text-stone-700">
+                    Desain yang baik menekan biaya pendingin udara jangka panjang sekaligus tetap
+                    nyaman ditempati seluruh keluarga dan tim kerja sepanjang musim panas Kupang.
+                  </p>
+                  <div className="pt-2">
+                    <Link
+                      href={`/demo/${SLUG}/galeri`}
+                      className="inline-flex min-h-[42px] items-center border border-[#1C1917] px-5 text-xs font-semibold hover:bg-[#1C1917] hover:text-white transition-colors duration-150"
+                    >
+                      Telusuri Galeri Material Proyek
+                    </Link>
+                  </div>
+                </div>
               </div>
             </section>
           </>
@@ -611,49 +510,22 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
         )}
       </main>
 
-      {/* 4-Column Monograph Corporate Footer */}
-      <footer className="border-t border-stone-300 bg-[#F5F5F4] text-stone-800">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4 sm:px-6 text-xs">
-          <div className="space-y-3">
-            <BrandLogo slug={SLUG} size={34} />
-            <div className="font-cormorant text-lg font-bold text-[#1C1917]">Studio Gio Architect Kupang</div>
-            <p className="leading-relaxed text-stone-600">
-              Biro perencanaan arsitektur, interior, gambar kerja DED, dan rancang bangun di Kota Kupang, NTT.
-            </p>
+      {/* Pure Minimalist Colophon Footer */}
+      <footer className="border-t border-stone-300 bg-[#FAFAF9] text-stone-700 text-xs">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <BrandLogo slug={SLUG} size={32} />
+            <div>
+              <div className="font-cormorant text-lg font-bold text-[#1C1917]">Studio Gio Architect</div>
+              <div className="text-stone-600">Jl. Cak Doko No. 53, Oetete, Kota Kupang, NTT</div>
+            </div>
           </div>
-          <div>
-            <div className="font-bold text-[#1C1917] text-sm mb-3">Navigasi</div>
-            <ul className="space-y-2">
-              {navItems.map((n) => (
-                <li key={n.key}>
-                  <Link href={n.href} className="hover:text-[#B45309] underline-offset-4 hover:underline">
-                    {n.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <div className="font-bold text-[#1C1917] text-sm mb-3">Layanan Studio</div>
-            <ul className="space-y-2 text-stone-600">
-              <li>Arsitektur Hunian &amp; Villa</li>
-              <li>Interior Kantor &amp; Kafe</li>
-              <li>Gambar Kerja DED &amp; RAB</li>
-              <li>Kontrak Rancang Bangun</li>
-            </ul>
-          </div>
-          <div className="space-y-2">
-            <div className="font-bold text-[#1C1917] text-sm mb-3">Studio &amp; Jadwal</div>
-            <div className="text-stone-600">Jl. Cak Doko No. 53, Oetete, Kupang</div>
-            <div className="text-stone-600">Senin - Sabtu, 09.00 - 17.30 WITA</div>
-            <a
-              href="https://wa.me/6281338219957"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block font-semibold text-[#B45309] hover:underline pt-1"
-            >
-              WhatsApp +62 813-3821-9957
-            </a>
+          <div className="flex flex-wrap items-center gap-5 font-medium">
+            {navItems.map((n) => (
+              <Link key={n.key} href={n.href} className="hover:text-[#B45309] underline-offset-4 hover:underline">
+                {n.label}
+              </Link>
+            ))}
           </div>
         </div>
       </footer>

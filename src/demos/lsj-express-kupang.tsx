@@ -4,22 +4,17 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  Anchor,
   ArrowRight,
+  ArrowUpRight,
   Box,
-  Building2,
-  CheckCircle2,
   Clock,
   MapPin,
   Minus,
   PackageCheck,
   Phone,
-  Plane,
   Plus,
   Search,
   ShieldCheck,
-  Ship,
-  Truck,
 } from 'lucide-react';
 import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
@@ -35,67 +30,30 @@ const ROUTES = [
   { origin: 'Makassar', mode: 'Kargo Laut & Udara', ratePerKg: 6000, minKg: 30, eta: '3 - 5 Hari' },
 ];
 
-const DIVISIONS = [
+const FREIGHT_SCOPE_ROWS = [
   {
-    icon: Ship,
-    title: 'Kargo Kapal Laut Reguler (FCL & LCL)',
-    desc: 'Pengiriman muatan penuh kontainer maupun eceran konsolidasi dari pelabuhan Tanjung Priok dan Tanjung Perak langsung ke Pelabuhan Tenau, Kupang.',
+    code: '01',
+    name: 'Kargo Kapal Laut Reguler (FCL & LCL)',
+    detail: 'Pemuatan kontainer penuh maupun eceran konsolidasi mingguan dari Tanjung Priok dan Tanjung Perak langsung ke Pelabuhan Tenau, Kupang.',
+    unit: 'Min. 50 Kg',
   },
   {
-    icon: Plane,
-    title: 'Ekspedisi Kargo Udara Prioritas',
-    desc: 'Jalur udara harian melalui Bandara El Tari Kupang untuk dokumen kontrak, suku cadang mendesak, serta pasokan farmasi bernilai tinggi.',
+    code: '02',
+    name: 'Ekspedisi Udara Prioritas El Tari',
+    detail: 'Penanganan muatan bernilai tinggi, dokumen kontrak lelang, serta suku cadang mesin mendesak via kargo udara harian.',
+    unit: '1 - 2 Hari',
   },
   {
-    icon: Truck,
-    title: 'Pengiriman Motor & Kendaraan Niaga',
-    desc: 'Penanganan khusus unit sepeda motor bebek, skutik, hingga trail dilengkapi pelapis kardus tebal, bubble wrap penuh, dan catatan foto sebelum muat.',
+    code: '03',
+    name: 'Pengiriman Unit Sepeda Motor Antarpulau',
+    detail: 'Pelapisan kardus tebal dan bubble wrap penuh untuk unit matic, bebek, hingga motor trail lengkap dokumentasi foto muat.',
+    unit: 'Door to Door',
   },
   {
-    icon: Anchor,
-    title: 'Logistik Material Proyek & Konstruksi',
-    desc: 'Pengangkutan besi beton, genset, panel surya, dan alat berat ringan menuju gudang kontraktor atau lokasi pembangunan di daratan Timor.',
-  },
-];
-
-const WORKFLOW = [
-  {
-    step: '01',
-    title: 'Konsultasi Berat & Jadwal Kapal',
-    desc: 'Tim kami menghitung volume atau berat aktual barang serta memilih jadwal keberangkatan kapal terdekat dari Jakarta, Surabaya, atau Makassar.',
-  },
-  {
-    step: '02',
-    title: 'Penjemputan & Packing Gudang',
-    desc: 'Armada pick-up mengambil barang di supplier Anda (gratis >= 100 kg) lalu melakukan pengepakan kayu atau karung pelindung sesuai jenis barang.',
-  },
-  {
-    step: '03',
-    title: 'Pelayaran & Pelacakan Resi',
-    desc: 'Setiap koli diterbitkan nomor resi digital dan laporan serah terima muat kapal sehingga tim penerima di Kupang dapat memantau pergerakan kargo.',
-  },
-  {
-    step: '04',
-    title: 'Bongkar Tenau & Antar ke Alamat',
-    desc: 'Setelah kapal bersandar di Pelabuhan Tenau, tim Kupang melakukan sortir cepat dan mengantarkan langsung ke ruko, kantor, atau gudang tujuan.',
-  },
-];
-
-const CLIENT_SECTORS = [
-  {
-    sector: 'Toko Bangunan & Bahan Listrik',
-    quote: 'Pasokan keramik dan kabel dari Surabaya masuk tepat waktu tiap dua minggu tanpa peti yang pecah saat bongkar di Tenau.',
-    author: 'Toko Bahan Bangunan Sinar Timor, Oebobo',
-  },
-  {
-    sector: 'Kontraktor Infrastruktur & Pengadaan',
-    quote: 'Pengiriman genset dan perlengkapan proyek jalan ke Kupang terbantu oleh surat jalan lengkap dan tarif per kilogram yang jelas di awal.',
-    author: 'Divisi Logistik Proyek Infrastruktur NTT',
-  },
-  {
-    sector: 'Distributor Grosir & Ritel Kupang',
-    quote: 'Sistem resi dan layanan jemput gratis dari gudang supplier di Jakarta sangat memudahkan restok barang toko kami setiap bulan.',
-    author: 'Gudang Niaga Kelapa Lima, Kota Kupang',
+    code: '04',
+    name: 'Logistik Material Konstruksi & Grosir Toko',
+    detail: 'Pengiriman semen khusus, keramik, genset, besi, serta barang dagangan ruko dengan surat jalan perusahaan resmi.',
+    unit: 'Invoice B2B',
   },
 ];
 
@@ -218,39 +176,14 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F1F5F9] text-[#0B1120]">
-      {/* Corporate Top Operations Strip */}
-      <div className="bg-[#060A14] text-slate-300 text-xs border-b border-slate-800">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 text-[#EAB308]" />
-              Jalur Jakarta, Surabaya &amp; Makassar ke Pelabuhan Tenau, Kupang
-            </span>
-            <span className="hidden sm:inline-flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-[#EAB308]" />
-              Operasional Senin - Sabtu, 08.00 - 17.30 WITA
-            </span>
-          </div>
-          <a
-            href="https://wa.me/6281338219957"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 font-semibold text-[#EAB308] hover:text-white"
-          >
-            <Phone className="h-3 w-3" />
-            <span>Kantor Kupang +62 813-3821-9957</span>
-          </a>
-        </div>
-      </div>
-
-      {/* Maritime Navy Corporate Header */}
-      <header className="sticky top-0 z-40 bg-[#0B1120] text-white border-b-2 border-[#EAB308]">
+    <div className="min-h-screen bg-[#F5F7FA] text-[#0B1120]">
+      {/* Technical Rail Header */}
+      <header className="sticky top-0 z-40 bg-[#0B1120] text-white border-b border-slate-800">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
-            <BrandLogo slug={SLUG} size={40} />
-            <span className="hidden md:inline text-xs text-slate-300 border-l border-slate-700 pl-3">
-              PT Lintas Samudra Jaya Express | Cabang Kota Kupang
+            <BrandLogo slug={SLUG} size={38} />
+            <span className="hidden lg:inline font-mono text-xs text-slate-300 border-l border-slate-700 pl-3">
+              PT Lintas Samudra Jaya Express / Cabang Kupang
             </span>
           </Link>
 
@@ -262,7 +195,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                   key={item.key}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`inline-flex min-h-[44px] items-center rounded-sm px-3 text-xs sm:text-sm font-bold transition-colors duration-150 ${
+                  className={`inline-flex min-h-[44px] items-center px-3 text-xs sm:text-sm font-semibold transition-colors duration-150 ${
                     active
                       ? 'bg-[#EAB308] text-[#0B1120]'
                       : 'text-slate-200 hover:bg-white/10 hover:text-white'
@@ -279,264 +212,166 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
       <main>
         {page === 'beranda' && (
           <>
-            {/* Image-First Full-Bleed Port Hero */}
-            <section className="relative overflow-hidden bg-[#0B1120] text-white">
-              <img
-                src={DEMO_IMAGES.lsjPort}
-                alt="Armada Kapal Kontainer LSJ Express Menuju Pelabuhan Tenau Kupang"
-                className="absolute inset-0 h-full w-full object-cover opacity-40"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#0B1120] via-[#0B1120]/90 to-[#0B1120]/45" />
-
-              <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
-                <div className="lg:col-span-7 space-y-5">
-                  <div className="inline-flex items-center gap-2 border-l-4 border-[#EAB308] pl-3 text-xs font-bold text-[#EAB308]">
-                    Profil Resmi Perusahaan Ekspedisi Laut &amp; Udara NTT
+            {/* Split-Layout Technical Dual Panel Hero (White Left Spec Console / Navy Right Port Media + Schedule) */}
+            <section className="mx-auto max-w-7xl border-x border-b border-slate-300 bg-white">
+              <div className="grid grid-cols-1 lg:grid-cols-12">
+                {/* Left Technical Spec Panel */}
+                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-12 flex flex-col justify-between space-y-8 border-b lg:border-b-0 lg:border-r border-slate-300">
+                  <div className="flex items-center justify-between text-xs font-mono text-slate-600 border-b border-slate-200 pb-3">
+                    <span>JKT / SUB -&gt; KOE TENAU</span>
+                    <span className="text-[#2563EB] font-semibold">OPERASIONAL RUTIN</span>
                   </div>
-                  <h1 className="font-space text-4xl font-bold leading-tight sm:text-5xl text-balance">
-                    Jaringan logistik antarpulau terpercaya menghubungkan Jawa dan Kupang.
-                  </h1>
-                  <p className="text-base leading-relaxed text-slate-200 max-w-[58ch]">
-                    LSJ Express melayani pengiriman barang grosir, bahan bangunan, peralatan proyek,
-                    hingga sepeda motor dari gudang konsolidasi Jakarta dan Surabaya langsung ke
-                    Pelabuhan Tenau serta pengantaran pintu ke pintu di Kota Kupang.
-                  </p>
-                  <div className="flex flex-wrap gap-3 pt-2">
-                    <Link
-                      href={`/demo/${SLUG}/layanan`}
-                      className="inline-flex min-h-[48px] items-center gap-2 bg-[#2563EB] px-6 text-sm font-bold text-white hover:bg-blue-700 active:scale-[0.96] transition-transform duration-150 ease-out"
-                    >
-                      <span>Hitung Ongkir Kargo / Kg</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <Link
-                      href={`/demo/${SLUG}/tentang`}
-                      className="inline-flex min-h-[48px] items-center border border-white/40 bg-white/5 px-5 text-sm font-bold text-white hover:border-white active:scale-[0.96] transition-transform duration-150 ease-out"
-                    >
-                      Profil &amp; Fasilitas Gudang
-                    </Link>
+
+                  <div className="space-y-4">
+                    <h1 className="font-space text-3xl sm:text-5xl font-bold leading-[1.08] text-[#0B1120] text-balance">
+                      Ekspedisi kargo laut dan udara antarpulau menuju Kota Kupang.
+                    </h1>
+                    <p className="text-sm sm:text-base leading-relaxed text-slate-700 max-w-[54ch]">
+                      PT Lintas Samudra Jaya Express menghubungkan gudang konsolidasi di Jakarta,
+                      Surabaya, dan Makassar langsung ke Pelabuhan Tenau dengan pengawasan muatan
+                      hingga pengantaran pintu ke pintu di Nusa Tenggara Timur.
+                    </p>
+                    <div className="flex flex-wrap gap-3 pt-2">
+                      <Link
+                        href={`/demo/${SLUG}/layanan`}
+                        className="inline-flex min-h-[46px] items-center gap-2 bg-[#2563EB] px-5 text-xs sm:text-sm font-bold text-white hover:bg-blue-700 active:scale-[0.96] transition-transform duration-150 ease-out"
+                      >
+                        <span>Hitung Ongkir per Kilogram</span>
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                      <Link
+                        href={`/demo/${SLUG}/tentang`}
+                        className="inline-flex min-h-[46px] items-center border border-slate-400 px-4 text-xs sm:text-sm font-semibold text-[#0B1120] hover:border-[#0B1120]"
+                      >
+                        Profil Perusahaan
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* Embedded Resi Tracking Strip */}
+                  <div className="border-t border-slate-200 pt-5 space-y-2.5">
+                    <div className="font-mono text-xs font-semibold text-slate-700">
+                      Pelacak Resi Langsung (LSJ-2601 / LSJ-2602 / LSJ-2603)
+                    </div>
+                    <form onSubmit={handleQuickResiHome} className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        aria-label="Masukkan nomor resi LSJ"
+                        value={resiInput}
+                        onChange={(e) => setResiInput(e.target.value)}
+                        placeholder="Masukkan kode resi..."
+                        className="min-h-[44px] flex-1 border border-slate-400 bg-slate-50 px-3 font-mono text-sm"
+                      />
+                      <button
+                        type="submit"
+                        className="min-h-[44px] bg-[#0B1120] px-5 text-xs font-bold text-white hover:bg-[#2563EB] inline-flex items-center justify-center gap-1.5"
+                      >
+                        <Search className="h-3.5 w-3.5" />
+                        <span>Lacak Status</span>
+                      </button>
+                    </form>
                   </div>
                 </div>
 
-                {/* Anchored Resi Tracker Console */}
-                <div className="lg:col-span-5 border border-slate-700 bg-[#0B1120]/95 p-6 space-y-4">
-                  <div className="text-xs font-bold text-[#EAB308]">Lacak Status Pengiriman</div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    Masukkan nomor resi LSJ untuk memeriksa posisi muatan kapal atau status sortir di Gudang Kupang (contoh: LSJ-2601, LSJ-2602).
-                  </p>
-                  <form onSubmit={handleQuickResiHome} className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="text"
-                      aria-label="Masukkan nomor resi LSJ"
-                      value={resiInput}
-                      onChange={(e) => setResiInput(e.target.value)}
-                      placeholder="Contoh: LSJ-2601"
-                      className="min-h-[44px] flex-1 bg-slate-900 border border-slate-700 px-3 text-sm font-mono text-white placeholder:text-slate-500"
+                {/* Right Dark Technical Panel with Unwashed Port Image + Route Ledger */}
+                <div className="lg:col-span-6 bg-[#0B1120] text-white p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                  <div className="aspect-[16/10] w-full overflow-hidden border border-slate-700 ring-1 ring-inset ring-white/10">
+                    <img
+                      src={DEMO_IMAGES.lsjPort}
+                      alt="Kapal Kontainer LSJ Express Menuju Pelabuhan Tenau Kupang"
+                      className="h-full w-full object-cover"
                     />
-                    <button
-                      type="submit"
-                      className="min-h-[44px] bg-[#EAB308] px-5 text-xs font-bold text-[#0B1120] hover:bg-yellow-400 active:scale-[0.96] transition-transform duration-150 ease-out inline-flex items-center justify-center gap-1.5"
-                    >
-                      <Search className="h-4 w-4" />
-                      <span>Cek Resi</span>
-                    </button>
-                  </form>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-xs font-mono text-slate-400 border-b border-slate-800 pb-2">
+                      <span>KORIDOR MUATAN KE KUPANG</span>
+                      <span>TARIF DASAR</span>
+                    </div>
+                    <div className="divide-y divide-slate-800 text-sm">
+                      {ROUTES.map((r) => (
+                        <div key={r.origin} className="py-2.5 flex items-center justify-between gap-4">
+                          <div>
+                            <div className="font-semibold text-white">{r.origin} &rarr; Tenau Kupang</div>
+                            <div className="text-xs text-slate-400">{r.eta} / Min. {r.minKg} Kg</div>
+                          </div>
+                          <Link
+                            href={`/demo/${SLUG}/layanan`}
+                            onClick={() => setSelectedOrigin(r.origin)}
+                            className="font-mono text-sm font-bold tabular-nums text-[#EAB308] hover:underline"
+                          >
+                            {formatRp(r.ratePerKg)}/kg
+                          </Link>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
             </section>
 
-            {/* Section 2: Company Profile Narrative & Warehouse Visual */}
-            <section className="bg-white border-b border-slate-200">
-              <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 grid grid-cols-1 gap-10 lg:grid-cols-12 items-center">
-                <div className="lg:col-span-6 aspect-[16/10] overflow-hidden border border-slate-300 ring-1 ring-inset ring-black/10">
+            {/* Hairline Freight Capability Ledger (Zero uniform boxes) */}
+            <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-300 pb-4">
+                <div>
+                  <div className="font-mono text-xs text-[#2563EB] font-semibold">LINGKUP PENGOPERASIAN</div>
+                  <h2 className="font-space text-2xl sm:text-3xl font-bold mt-1">
+                    Layanan Logistik Korporat, Ritel &amp; Kirim Kendaraan
+                  </h2>
+                </div>
+                <Link href={`/demo/${SLUG}/galeri`} className="inline-flex items-center gap-1 text-xs font-bold text-[#2563EB] hover:underline underline-offset-4">
+                  <span>Lihat Tarif Kirim Sepeda Motor</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+
+              <div className="divide-y divide-slate-300 border-b border-slate-300 bg-white border-x">
+                {FREIGHT_SCOPE_ROWS.map((row) => (
+                  <div key={row.code} className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-12 sm:items-center">
+                    <div className="sm:col-span-1 font-mono text-sm font-bold text-[#2563EB]">{row.code}</div>
+                    <div className="sm:col-span-4 font-space text-base font-bold">{row.name}</div>
+                    <div className="sm:col-span-5 text-xs leading-relaxed text-slate-700">{row.detail}</div>
+                    <div className="sm:col-span-2 font-mono text-xs font-bold sm:text-right text-[#0B1120]">
+                      {row.unit}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Asymmetric Warehouse Feature */}
+            <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+              <div className="grid grid-cols-1 gap-8 border border-slate-300 bg-white p-6 sm:p-8 lg:grid-cols-12 items-center">
+                <div className="lg:col-span-7 aspect-[16/9] overflow-hidden border border-slate-200 ring-1 ring-inset ring-black/10">
                   <img
                     src={DEMO_IMAGES.lsjWarehouse}
                     alt="Gudang Sortir dan Konsolidasi Kargo LSJ Express Kupang"
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <div className="lg:col-span-6 space-y-4">
-                  <div className="text-xs font-bold text-[#2563EB]">Tentang Perusahaan</div>
-                  <h2 className="font-space text-3xl font-bold leading-snug">
-                    Gudang konsolidasi mandiri dengan kendali penuh dari hulu hingga bongkar Tenau.
+                <div className="lg:col-span-5 space-y-4">
+                  <div className="font-mono text-xs font-semibold text-[#2563EB]">FASILITAS GUDANG</div>
+                  <h2 className="font-space text-2xl sm:text-3xl font-bold leading-snug">
+                    Gudang konsolidasi mandiri dengan penjemputan langsung ke toko Anda di Kupang.
                   </h2>
                   <p className="text-sm leading-relaxed text-slate-700">
-                    Kelancaran pengiriman barang ke Nusa Tenggara Timur bergantung pada ketepatan jadwal
-                    muat kapal dan keutuhan kemasan. LSJ Express mengelola gudang penerima tersendiri
-                    di Jakarta dan Surabaya serta armada bongkar muat khusus di Kota Kupang sehingga
-                    barang dagangan maupun muatan proyek tidak berpindah tangan tanpa pengawasan.
+                    Seluruh muatan ditimbang transparan, dipacking kayu apabila rawan benturan, lalu
+                    diserahkan langsung oleh kurir gudang cabang Kupang ke alamat penerima atau lokasi proyek.
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs font-semibold text-[#0B1120]">
-                    <div className="flex items-center gap-2 border border-slate-200 bg-slate-50 p-3">
-                      <CheckCircle2 className="h-4 w-4 text-[#2563EB] shrink-0" />
-                      <span>Jadwal kapal roro dan kontainer rutin mingguan</span>
-                    </div>
-                    <div className="flex items-center gap-2 border border-slate-200 bg-slate-50 p-3">
-                      <CheckCircle2 className="h-4 w-4 text-[#2563EB] shrink-0" />
-                      <span>Dukungan packing kayu, karung bal, &amp; asuransi kargo</span>
-                    </div>
-                  </div>
-                  <div className="pt-2">
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    <Link
+                      href={`/demo/${SLUG}/kontak`}
+                      className="inline-flex min-h-[44px] items-center bg-[#0B1120] px-5 text-xs font-bold text-white hover:bg-[#2563EB]"
+                    >
+                      Jadwalkan Jemput Kargo
+                    </Link>
                     <Link
                       href={`/demo/${SLUG}/tentang`}
-                      className="inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-[#2563EB] hover:underline underline-offset-4"
+                      className="inline-flex min-h-[44px] items-center border border-slate-400 px-4 text-xs font-semibold hover:border-[#0B1120]"
                     >
-                      <span>Pelajari Visi, Misi &amp; Fasilitas Gudang</span>
-                      <ArrowRight className="h-4 w-4" />
+                      Visi &amp; Misi Perusahaan
                     </Link>
                   </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Section 3: 4 Divisi Bisnis Perusahaan */}
-            <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 space-y-8">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-slate-300 pb-4">
-                <div>
-                  <div className="text-xs font-bold text-[#2563EB]">Bidang Usaha &amp; Divisi</div>
-                  <h2 className="font-space text-3xl font-bold mt-1">
-                    Empat Pilar Layanan Kargo Korporat &amp; Ritel
-                  </h2>
-                </div>
-                <Link
-                  href={`/demo/${SLUG}/layanan`}
-                  className="text-xs font-bold text-[#2563EB] hover:underline underline-offset-4"
-                >
-                  Buka Kalkulator Tarif &rarr;
-                </Link>
-              </div>
-
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-                {DIVISIONS.map((div) => {
-                  const Icon = div.icon;
-                  return (
-                    <article key={div.title} className="border border-slate-300 bg-white p-6 space-y-3">
-                      <div className="flex h-10 w-10 items-center justify-center bg-[#0B1120] text-[#EAB308]">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <h3 className="font-space text-lg font-bold leading-snug">{div.title}</h3>
-                      <p className="text-xs leading-relaxed text-slate-600">{div.desc}</p>
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* Section 4: Koridor Rute & Tarif Utama */}
-            <section className="bg-white border-y border-slate-200">
-              <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 space-y-6">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                  <div>
-                    <div className="text-xs font-bold text-[#2563EB]">Jalur Pengiriman Resmi</div>
-                    <h2 className="font-space text-3xl font-bold mt-1">
-                      Rute Utama &amp; Tarif Dasar Menuju Kota Kupang
-                    </h2>
-                  </div>
-                  <Link
-                    href={`/demo/${SLUG}/galeri`}
-                    className="text-xs font-bold text-[#2563EB] hover:underline underline-offset-4"
-                  >
-                    Lihat Tarif Kirim Sepeda Motor &rarr;
-                  </Link>
-                </div>
-
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                  {ROUTES.map((r) => (
-                    <article key={r.origin} className="border border-slate-300 bg-[#F8FAFC] p-6 space-y-3">
-                      <div className="text-xs font-bold text-[#2563EB]">{r.origin} &rarr; Kota Kupang</div>
-                      <h3 className="font-space text-xl font-bold">{r.mode}</h3>
-                      <div className="text-xs text-slate-600">
-                        Estimasi Tiba: {r.eta} | Minimal Muat {r.minKg} Kg
-                      </div>
-                      <div className="border-t border-slate-300 pt-3 flex items-center justify-between">
-                        <span className="font-mono text-xl font-bold tabular-nums text-[#0B1120]">
-                          {formatRp(r.ratePerKg)} / kg
-                        </span>
-                        <Link
-                          href={`/demo/${SLUG}/layanan`}
-                          onClick={() => setSelectedOrigin(r.origin)}
-                          className="min-h-[38px] inline-flex items-center bg-[#0B1120] px-3 text-xs font-bold text-white hover:bg-[#2563EB]"
-                        >
-                          Hitung Berat
-                        </Link>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* Section 5: 4-Step Corporate Shipping Workflow */}
-            <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 space-y-8">
-              <div className="border-b border-slate-300 pb-4">
-                <div className="text-xs font-bold text-[#2563EB]">Standar Operasional</div>
-                <h2 className="font-space text-3xl font-bold mt-1">
-                  Alur Penanganan Barang Dari Supplier Hingga Kupang
-                </h2>
-              </div>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {WORKFLOW.map((w) => (
-                  <div key={w.step} className="border-t-2 border-[#0B1120] bg-white p-5 space-y-2 border-x border-b border-slate-200">
-                    <div className="font-mono text-sm font-bold text-[#2563EB]">Tahap {w.step}</div>
-                    <h3 className="font-space text-base font-bold">{w.title}</h3>
-                    <p className="text-xs leading-relaxed text-slate-600">{w.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* Section 6: Mitra & Sektor Klien di NTT */}
-            <section className="bg-[#0B1120] text-white">
-              <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 space-y-8">
-                <div className="border-b border-slate-800 pb-4">
-                  <div className="text-xs font-bold text-[#EAB308]">Pengalaman Distribusi</div>
-                  <h2 className="font-space text-3xl font-bold mt-1">
-                    Sektor Usaha yang Mempercayakan Kargonya kepada Kami
-                  </h2>
-                </div>
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                  {CLIENT_SECTORS.map((c) => (
-                    <blockquote key={c.sector} className="border border-slate-800 bg-slate-900/70 p-6 flex flex-col justify-between space-y-4">
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2 text-xs font-bold text-[#EAB308]">
-                          <Building2 className="h-4 w-4" />
-                          <span>{c.sector}</span>
-                        </div>
-                        <p className="text-sm leading-relaxed text-slate-200">&ldquo;{c.quote}&rdquo;</p>
-                      </div>
-                      <footer className="text-xs text-slate-400 border-t border-slate-800 pt-3">
-                        {c.author}
-                      </footer>
-                    </blockquote>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* Section 7: Corporate CTA Banner */}
-            <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-              <div className="border-2 border-[#0B1120] bg-white p-8 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-                <div className="space-y-1.5 max-w-[60ch]">
-                  <h2 className="font-space text-2xl font-bold">
-                    Jadwalkan penjemputan barang dari supplier Anda minggu ini.
-                  </h2>
-                  <p className="text-sm text-slate-700">
-                    Konsultasikan rencana pengiriman rutin perusahaan atau kiriman proyek menuju Kota Kupang dan daratan Timor.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-3 shrink-0">
-                  <Link
-                    href={`/demo/${SLUG}/kontak`}
-                    className="inline-flex min-h-[48px] items-center bg-[#2563EB] px-6 text-sm font-bold text-white hover:bg-blue-700 active:scale-[0.96] transition-transform duration-150 ease-out"
-                  >
-                    Order Jemput Kargo
-                  </Link>
-                  <Link
-                    href={`/demo/${SLUG}/layanan`}
-                    className="inline-flex min-h-[48px] items-center border border-[#0B1120] px-5 text-sm font-bold text-[#0B1120] hover:bg-slate-100"
-                  >
-                    Simulasi Ongkir / Kg
-                  </Link>
                 </div>
               </div>
             </section>
@@ -547,15 +382,14 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
           <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-12">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center border-b border-slate-300 pb-10">
               <div className="lg:col-span-6 space-y-4">
-                <div className="text-xs font-bold text-[#2563EB]">Profil Resmi Perusahaan</div>
+                <div className="font-mono text-xs font-bold text-[#2563EB]">PROFIL PERUSAHAAN</div>
                 <h1 className="font-space text-3xl font-bold sm:text-4xl">
                   PT Lintas Samudra Jaya Express (LSJ Express Kupang)
                 </h1>
                 <p className="text-base leading-relaxed text-slate-700">
                   LSJ Express mengoperasikan gudang konsolidasi di Surabaya dan Jakarta dengan jalur
-                  bongkar langsung di Pelabuhan Tenau, Kupang. Kami dibangun untuk menjawab kebutuhan
-                  pelaku usaha NTT atas pengiriman kargo berat yang terjadwal, aman, dan memiliki
-                  kejelasan biaya per kilogram.
+                  bongkar langsung di Pelabuhan Tenau, Kupang. Kami menjawab kebutuhan pelaku usaha NTT
+                  atas pengiriman kargo berat yang terjadwal, aman, dan memiliki kejelasan tarif per kilogram.
                 </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-2 text-xs">
                   <div className="border border-slate-300 bg-white p-4 space-y-1">
@@ -569,7 +403,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                     <ShieldCheck className="h-5 w-5 text-[#2563EB]" />
                     <div className="font-bold text-sm">Kontrak Pengiriman B2B</div>
                     <p className="text-slate-600">
-                      Tersedia penerbitan faktur resmi perusahaan untuk instansi pemerintah, distributor, dan kontraktor.
+                      Penerbitan faktur resmi perusahaan untuk instansi pemerintah, distributor, dan kontraktor.
                     </p>
                   </div>
                 </div>
@@ -583,7 +417,6 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
               </div>
             </div>
 
-            {/* Visi & Misi Perusahaan */}
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               <div className="border border-slate-300 bg-white p-6 space-y-3">
                 <h2 className="font-space text-xl font-bold text-[#0B1120]">Visi Perusahaan</h2>
@@ -879,48 +712,39 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
         )}
       </main>
 
-      {/* 4-Column Maritime Corporate Footer */}
-      <footer className="border-t-2 border-[#EAB308] bg-[#0B1120] text-slate-300">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4 sm:px-6 text-xs">
-          <div className="space-y-3">
+      {/* Split Colophon Technical Footer */}
+      <footer className="border-t border-slate-800 bg-[#0B1120] text-slate-300 text-xs">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center gap-4">
             <BrandLogo slug={SLUG} size={34} />
-            <div className="font-space text-sm font-bold text-white">PT Lintas Samudra Jaya Express</div>
-            <p className="leading-relaxed text-slate-400">
-              Ekspedisi muatan kapal laut, udara, dan pengiriman unit motor tujuan Pelabuhan Tenau serta Kota Kupang, NTT.
-            </p>
+            <div>
+              <div className="font-space font-bold text-white text-sm">PT Lintas Samudra Jaya Express</div>
+              <div className="text-slate-400 mt-0.5 flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="h-3.5 w-3.5 text-[#EAB308]" />
+                  Kota Kupang, NTT (Rute Jakarta - Surabaya - Kupang)
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="h-3.5 w-3.5 text-[#EAB308]" />
+                  Senin - Sabtu 08.00 - 17.30 WITA
+                </span>
+              </div>
+            </div>
           </div>
-          <div>
-            <div className="font-bold text-white text-sm mb-3">Profil Perusahaan</div>
-            <ul className="space-y-2">
-              {navItems.map((n) => (
-                <li key={n.key}>
-                  <Link href={n.href} className="hover:text-white underline-offset-4 hover:underline">
-                    {n.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <div className="font-bold text-white text-sm mb-3">Koridor Utama</div>
-            <ul className="space-y-2 text-slate-400">
-              <li>Jakarta (Tj. Priok) &rarr; Kupang</li>
-              <li>Surabaya (Tj. Perak) &rarr; Kupang</li>
-              <li>Makassar &rarr; Kupang</li>
-              <li>Pengiriman Sepeda Motor Antarpulau</li>
-            </ul>
-          </div>
-          <div className="space-y-2">
-            <div className="font-bold text-white text-sm mb-3">Kantor &amp; Jam Layanan</div>
-            <div className="text-slate-400">{showcase.address}</div>
-            <div className="text-slate-400">Senin - Sabtu, 08.00 - 17.30 WITA</div>
+          <div className="flex flex-wrap items-center gap-4">
+            {navItems.map((n) => (
+              <Link key={n.key} href={n.href} className="hover:text-white underline-offset-4 hover:underline">
+                {n.label}
+              </Link>
+            ))}
             <a
               href="https://wa.me/6281338219957"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block font-semibold text-[#EAB308] hover:underline pt-1"
+              className="inline-flex items-center gap-1 font-bold text-[#EAB308]"
             >
-              WhatsApp +62 813-3821-9957
+              <Phone className="h-3.5 w-3.5" />
+              +62 813-3821-9957
             </a>
           </div>
         </div>

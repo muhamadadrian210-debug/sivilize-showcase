@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Calendar, CheckCircle2, Clock, ExternalLink, MapPin, Phone, X } from 'lucide-react';
+import { Calendar, Check, Clock, ExternalLink, MapPin, Phone, X } from 'lucide-react';
 import {
   BookingDraft,
   ConfirmedOrder,
@@ -331,7 +331,7 @@ export function KontakBookingSection({
                     : 'border-emerald-700 bg-emerald-50 text-emerald-950'
                 }`}
               >
-                <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
+                <Check className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" />
                 <span>
                   Permintaan berhasil diterbitkan dengan nomor referensi{' '}
                   <strong className="font-mono">{justSubmittedCode}</strong>. Anda dapat mencetak,
