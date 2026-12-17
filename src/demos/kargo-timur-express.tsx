@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { PackageCheck, Plane, Search, Ship, Truck } from 'lucide-react';
+import { DEMO_IMAGES } from '@/data/demo-images';
 
 type ModeType = 'LAUT' | 'UDARA';
 
@@ -151,7 +152,7 @@ export function KargoTimurExpressDemo() {
       {/* Hero Logistik */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-6">
             <span className="inline-flex items-center gap-2 rounded bg-slate-800 border border-slate-700 px-3 py-1 font-mono text-xs text-[#EAB308] mb-4">
               <Truck className="h-4 w-4" />
               <span>KORIDOR LOGISTIK NUSA TENGGARA TIMUR</span>
@@ -165,21 +166,48 @@ export function KargoTimurExpressDemo() {
             </p>
           </div>
 
-          <div className="lg:col-span-5 grid grid-cols-2 gap-3 font-mono tabular-nums">
-            {[
-              { label: 'DEPO UTAMA', value: 'Tenau, Kupang' },
-              { label: 'PEMBERANGKATAN', value: '3x / Pekan' },
-              { label: 'MIN. MUATAN LAUT', value: '10 Kg' },
-              { label: 'ASURANSI KARGO', value: 'Tersedia' },
-            ].map((s) => (
-              <div
-                key={s.label}
-                className="rounded-xl border border-slate-800 bg-slate-900/90 p-4"
-              >
-                <div className="text-[11px] text-slate-400">{s.label}</div>
-                <div className="text-base font-bold text-[#EAB308] mt-1">{s.value}</div>
+          <div className="lg:col-span-6 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-slate-800">
+                <img
+                  src={DEMO_IMAGES.kargoHero}
+                  alt="Kapal kontainer dan gantry crane di pelabuhan bongkar muat"
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
+                <span className="absolute bottom-2.5 left-3 font-mono text-[11px] font-bold text-[#EAB308]">
+                  TERMINAL KONTAINER LAUT
+                </span>
               </div>
-            ))}
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-slate-800">
+                <img
+                  src={DEMO_IMAGES.kargoWarehouse}
+                  alt="Gudang sortir palet kargo Kargo Timur Express"
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
+                <span className="absolute bottom-2.5 left-3 font-mono text-[11px] font-bold text-white">
+                  GUDANG SORTIR TENAU
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono tabular-nums">
+              {[
+                { label: 'DEPO UTAMA', value: 'Tenau' },
+                { label: 'BERANGKAT', value: '3x / Pekan' },
+                { label: 'MIN. LAUT', value: '10 Kg' },
+                { label: 'ASURANSI', value: 'Tersedia' },
+              ].map((s) => (
+                <div
+                  key={s.label}
+                  className="rounded-xl border border-slate-800 bg-slate-900/90 p-3.5"
+                >
+                  <div className="text-[10px] text-slate-400">{s.label}</div>
+                  <div className="text-sm font-bold text-[#EAB308] mt-1">{s.value}</div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

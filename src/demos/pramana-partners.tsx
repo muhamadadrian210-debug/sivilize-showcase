@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { BookOpenCheck, CheckCircle2, FileCheck2, Landmark, Scale } from 'lucide-react';
+import { DEMO_IMAGES } from '@/data/demo-images';
 
 interface PracticeArea {
   id: 'corporate' | 'agraria' | 'tax';
@@ -86,17 +87,35 @@ export function PramanaPartnersDemo() {
 
       {/* Hero Editorial Formal */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 py-14 border-b border-[#D8D4C9]">
-        <div className="max-w-3xl">
-          <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#7C2D36] mb-4">
-            Jalan El Tari, Kota Kupang | Anggota PERADI & IKPI
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7">
+            <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#7C2D36] mb-4">
+              Jalan El Tari, Kota Kupang | Anggota PERADI & IKPI
+            </div>
+            <h1 className="font-merriweather text-3xl sm:text-5xl font-bold leading-[1.18] text-[#0D1B2A]">
+              Kepastian hukum dan tata kelola pajak untuk ekspansi bisnis Anda.
+            </h1>
+            <p className="mt-5 text-base text-[#334155] leading-relaxed">
+              Kami mewakili perusahaan daerah, investor pariwisata, hingga pelaku UMKM yang naik
+              kelas menuju badan hukum PT agar kontrak, aset tanah, dan pajak tetap terlindungi.
+            </p>
           </div>
-          <h1 className="font-merriweather text-3xl sm:text-5xl font-bold leading-[1.18] text-[#0D1B2A]">
-            Kepastian hukum dan tata kelola pajak untuk ekspansi bisnis Anda.
-          </h1>
-          <p className="mt-5 text-base text-[#334155] leading-relaxed">
-            Kami mewakili perusahaan daerah, investor pariwisata, hingga pelaku UMKM yang naik
-            kelas menuju badan hukum PT agar kontrak, aset tanah, dan pajak tetap terlindungi.
-          </p>
+
+          <div className="lg:col-span-5">
+            <div className="border border-[#C9C3B6] bg-white p-2 shadow-sm">
+              <div className="relative aspect-[16/10] w-full overflow-hidden">
+                <img
+                  src={DEMO_IMAGES.pramanaHero}
+                  alt="Sesi pendampingan hukum dan telaah kontrak oleh tim Pramana & Partners"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="pt-2.5 pb-1 px-1 flex justify-between text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
+                <span>Ruang Konsultasi Tertutup</span>
+                <span className="text-[#7C2D36]">NDA Terjamin</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-[#D8D4C9] pt-8">

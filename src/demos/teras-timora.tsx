@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { BedDouble, Check, Coffee, PlaneLanding, Sun, Waves } from 'lucide-react';
+import { DEMO_IMAGES } from '@/data/demo-images';
 
 interface SuiteInfo {
   id: 'ocean' | 'cliff' | 'garden';
@@ -119,8 +120,22 @@ export function TerasTimoraDemo() {
           </div>
         </div>
 
+        {/* Foto Banner Resor Tepi Tebing */}
+        <div className="mt-8 relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden rounded-2xl border border-[#DFD8CA] shadow-md">
+          <img
+            src={DEMO_IMAGES.timoraHero}
+            alt="Kolam renang tanpa batas Teras Timora Resort menghadap laut"
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1C1B19]/70 via-transparent to-transparent" />
+          <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#F5F2EB]">
+            <span className="font-semibold tracking-wider uppercase">Pantai Lasiana, Kota Kupang</span>
+            <span>12 Paviliun Privat Menghadap Teluk</span>
+          </div>
+        </div>
+
         {/* Visual Band Minimal */}
-        <div className="mt-10 rounded-2xl border border-[#DFD8CA] bg-[#EBE5D8] p-6 sm:p-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="mt-6 rounded-2xl border border-[#DFD8CA] bg-[#EBE5D8] p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="flex items-start gap-3">
             <Sun className="h-5 w-5 text-[#9A7438] shrink-0 mt-0.5" />
             <div>
@@ -184,36 +199,45 @@ export function TerasTimoraDemo() {
               ))}
             </div>
 
-            <div className="border border-[#DFD8CA] bg-white p-6 sm:p-8">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#EFECE4] pb-4">
-                <div>
-                  <h3 className="font-cormorant text-3xl font-semibold">{activeSuite.name}</h3>
-                  <div className="text-xs text-[#575248] mt-1 flex items-center gap-3">
-                    <span className="inline-flex items-center gap-1">
-                      <BedDouble className="h-3.5 w-3.5" /> {activeSuite.size}
-                    </span>
-                    <span>|</span>
-                    <span>Kapasitas {activeSuite.capacity}</span>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="text-xl font-semibold text-[#83602B] tabular-nums">
-                    {formatIDR(activeSuite.rate)}
-                  </div>
-                  <div className="text-xs text-[#575248]">per malam</div>
-                </div>
+            <div className="border border-[#DFD8CA] bg-white overflow-hidden">
+              <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#DFD8CA]">
+                <img
+                  src={activeSuiteId === 'cliff' ? DEMO_IMAGES.timoraHero : DEMO_IMAGES.timoraSuite}
+                  alt={`Interior ${activeSuite.name} Teras Timora Resort`}
+                  className="h-full w-full object-cover"
+                />
               </div>
+              <div className="p-6 sm:p-8">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#EFECE4] pb-4">
+                  <div>
+                    <h3 className="font-cormorant text-3xl font-semibold">{activeSuite.name}</h3>
+                    <div className="text-xs text-[#575248] mt-1 flex items-center gap-3">
+                      <span className="inline-flex items-center gap-1">
+                        <BedDouble className="h-3.5 w-3.5" /> {activeSuite.size}
+                      </span>
+                      <span>|</span>
+                      <span>Kapasitas {activeSuite.capacity}</span>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-xl font-semibold text-[#83602B] tabular-nums">
+                      {formatIDR(activeSuite.rate)}
+                    </div>
+                    <div className="text-xs text-[#575248]">per malam</div>
+                  </div>
+                </div>
 
-              <p className="mt-4 text-sm text-[#4A463F] leading-relaxed">{activeSuite.summary}</p>
+                <p className="mt-4 text-sm text-[#4A463F] leading-relaxed">{activeSuite.summary}</p>
 
-              <ul className="mt-5 space-y-2">
-                {activeSuite.perks.map((perk) => (
-                  <li key={perk} className="flex items-center gap-2 text-sm text-[#1C1B19]">
-                    <Check className="h-4 w-4 text-[#9A7438] shrink-0" />
-                    <span>{perk}</span>
-                  </li>
-                ))}
-              </ul>
+                <ul className="mt-5 space-y-2">
+                  {activeSuite.perks.map((perk) => (
+                    <li key={perk} className="flex items-center gap-2 text-sm text-[#1C1B19]">
+                      <Check className="h-4 w-4 text-[#9A7438] shrink-0" />
+                      <span>{perk}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
 

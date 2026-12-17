@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { SHOWCASES, ShowcaseCategory, ShowcaseItem } from '@/data/showcases';
+import { HERO_BY_SLUG } from '@/data/demo-images';
 
 const CATEGORIES: ('Semua' | ShowcaseCategory)[] = [
   'Semua',
@@ -22,309 +23,31 @@ const CATEGORIES: ('Semua' | ShowcaseCategory)[] = [
 ];
 
 function MiniPreview({ item }: { item: ShowcaseItem }) {
-  const [bg, dark, accent] = item.palette;
+  const imageSrc = HERO_BY_SLUG[item.slug];
 
-  switch (item.slug) {
-    case 'savu-voyages':
-      return (
-        <div
-          className="relative h-44 w-full overflow-hidden p-5 flex flex-col justify-between border-b border-slate-200"
-          style={{ backgroundColor: bg, color: dark }}
-        >
-          <div className="flex items-center justify-between text-[11px] font-semibold tracking-wider uppercase">
-            <span>SAVU VOYAGES</span>
-            <span
-              className="px-2 py-0.5 rounded-full text-white"
-              style={{ backgroundColor: accent }}
-            >
-              NTT Bahari
-            </span>
-          </div>
-          <div className="my-auto">
-            <p className="font-playfair text-2xl font-semibold leading-tight">
-              Bajo, Sumba & Rote
-            </p>
-            <p className="text-xs mt-1 opacity-80">Estimator Trip Rombongan Live</p>
-          </div>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 300 40"
-            className="w-full h-7 opacity-80"
-            fill="none"
-          >
-            <path
-              d="M0 28 Q 50 10, 100 24 T 200 20 T 300 26"
-              stroke={dark}
-              strokeWidth="2"
-            />
-            <circle cx="245" cy="14" r="6" fill={accent} />
-          </svg>
+  return (
+    <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-slate-200 bg-slate-900">
+      <img
+        src={imageSrc}
+        alt={`Pratinjau visual ${item.brandName} - ${item.industryTag}`}
+        className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent" />
+      <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-2 text-white">
+        <div>
+          <span className="inline-block rounded bg-white/15 backdrop-blur-sm border border-white/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+            {item.industryTag}
+          </span>
+          <p className="mt-1 text-base font-bold leading-tight drop-shadow-sm">
+            {item.brandName}
+          </p>
         </div>
-      );
-
-    case 'teras-timora':
-      return (
-        <div
-          className="relative h-44 w-full overflow-hidden p-5 flex flex-col justify-between border-b border-slate-200"
-          style={{ backgroundColor: bg, color: dark }}
-        >
-          <div className="flex items-center justify-between text-[11px] tracking-[0.18em] uppercase">
-            <span>TERAS TIMORA</span>
-            <span style={{ color: accent }}>LASIANA</span>
-          </div>
-          <div className="border-l-2 pl-3.5 my-auto" style={{ borderColor: accent }}>
-            <p className="font-cormorant text-2xl font-semibold leading-snug">
-              Paviliun Tebing & Teluk Kupang
-            </p>
-            <p className="text-xs mt-1 opacity-75">Simulasi Menginap + Add-on</p>
-          </div>
-          <div className="flex gap-2">
-            {['Ocean', 'Cliff Villa', 'Garden'].map((t, i) => (
-              <span
-                key={t}
-                className="text-[10px] px-2.5 py-1 border"
-                style={{
-                  borderColor: i === 0 ? accent : '#D6CFC2',
-                  backgroundColor: i === 0 ? accent : 'transparent',
-                  color: i === 0 ? '#FFFFFF' : dark,
-                }}
-              >
-                {t}
-              </span>
-            ))}
-          </div>
-        </div>
-      );
-
-    case 'nusa-karya-mandiri':
-      return (
-        <div
-          className="relative h-44 w-full overflow-hidden p-5 flex flex-col justify-between border-b border-slate-200"
-          style={{
-            backgroundColor: bg,
-            color: dark,
-            backgroundImage:
-              'linear-gradient(to right, #E2E8F0 1px, transparent 1px), linear-gradient(to bottom, #E2E8F0 1px, transparent 1px)',
-            backgroundSize: '24px 24px',
-          }}
-        >
-          <div className="flex items-center justify-between font-mono text-[11px]">
-            <span className="bg-slate-900 text-white px-2 py-0.5">PT NKM // SBUJK</span>
-            <span className="font-semibold" style={{ color: accent }}>
-              SIAP TENDER
-            </span>
-          </div>
-          <div className="bg-white/95 border border-slate-900 p-3">
-            <p className="font-space text-lg font-bold tracking-tight">
-              Infrastruktur Jalan & Gedung
-            </p>
-            <div className="mt-1.5 flex items-center gap-3 font-mono text-[11px] text-slate-700 tabular-nums">
-              <span>18 Ruas</span>
-              <span>|</span>
-              <span>ISO 9001</span>
-              <span>|</span>
-              <span>RAB RFQ</span>
-            </div>
-          </div>
-        </div>
-      );
-
-    case 'senyum-oebobo':
-      return (
-        <div
-          className="relative h-44 w-full overflow-hidden p-5 flex flex-col justify-between border-b border-slate-200"
-          style={{ backgroundColor: bg, color: dark }}
-        >
-          <div className="flex items-center justify-between text-xs font-semibold">
-            <span>SENYUM OEBOBO</span>
-            <span
-              className="px-2.5 py-0.5 rounded-full text-white text-[11px]"
-              style={{ backgroundColor: accent }}
-            >
-              Buka s/d 20.30
-            </span>
-          </div>
-          <div className="bg-white rounded-xl p-3 border border-teal-100 shadow-sm my-auto">
-            <p className="text-base font-bold">Klinik Gigi & Ortodonti</p>
-            <div className="flex gap-1.5 mt-2">
-              {['09.00', '13.30', '17.00'].map((slot, i) => (
-                <span
-                  key={slot}
-                  className="text-[11px] px-2 py-0.5 rounded-md font-medium"
-                  style={{
-                    backgroundColor: i === 1 ? dark : '#E6F2EF',
-                    color: i === 1 ? '#FFFFFF' : dark,
-                  }}
-                >
-                  {slot}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      );
-
-    case 'kopi-pagi-flobamora':
-      return (
-        <div
-          className="relative h-44 w-full overflow-hidden p-5 flex flex-col justify-between border-b border-slate-200"
-          style={{ backgroundColor: bg, color: '#F3ECE1' }}
-        >
-          <div className="flex items-center justify-between text-[11px] tracking-wider uppercase">
-            <span style={{ color: accent }}>FLOBAMORA ROASTERY</span>
-            <span className="text-stone-300">Fatululi</span>
-          </div>
-          <div className="my-auto">
-            <p className="font-fraunces text-2xl font-semibold">
-              Single Origin Bajawa
-            </p>
-            <p className="text-xs text-stone-300 mt-1">
-              Menu Interaktif + Keranjang Pesan
-            </p>
-          </div>
-          <div className="flex items-center justify-between text-xs border-t border-stone-700 pt-2">
-            <span>V60 Flores Ruteng</span>
-            <span className="font-mono font-semibold" style={{ color: accent }}>
-              Rp 28.000
-            </span>
-          </div>
-        </div>
-      );
-
-    case 'griya-lontar':
-      return (
-        <div
-          className="relative h-44 w-full overflow-hidden p-5 flex flex-col justify-between border-b border-slate-200"
-          style={{ backgroundColor: bg, color: dark }}
-        >
-          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider">
-            <span>GRIYA LONTAR</span>
-            <span style={{ color: accent }}>SHM + IMB</span>
-          </div>
-          <div className="my-auto">
-            <p className="font-syne text-xl font-bold leading-snug">
-              Klaster Tropis Oebobo & Penfui
-            </p>
-            <p className="text-xs text-slate-700 mt-1">
-              Tipe 45 / 65 / 90 + Kalkulator KPR
-            </p>
-          </div>
-          <div className="h-2 w-full rounded-full bg-stone-300 overflow-hidden">
-            <div className="h-full w-2/3" style={{ backgroundColor: dark }} />
-          </div>
-        </div>
-      );
-
-    case 'pramana-partners':
-      return (
-        <div
-          className="relative h-44 w-full overflow-hidden p-5 flex flex-col justify-between border-b border-slate-200"
-          style={{ backgroundColor: bg, color: dark }}
-        >
-          <div className="flex items-center justify-between text-[11px] tracking-widest uppercase">
-            <span>PRAMANA & PARTNERS</span>
-            <span style={{ color: accent }}>ADVOKAT</span>
-          </div>
-          <div className="border-t border-b py-3 my-auto" style={{ borderColor: '#CBD5E1' }}>
-            <p className="font-merriweather text-lg font-bold leading-snug">
-              Hukum Korporasi, Agraria & Pajak
-            </p>
-          </div>
-          <div className="flex items-center justify-between text-[11px] text-slate-700">
-            <span>Jalan El Tari, Kupang</span>
-            <span className="font-semibold" style={{ color: accent }}>
-              Konsultasi Privat
-            </span>
-          </div>
-        </div>
-      );
-
-    case 'kargo-timur-express':
-      return (
-        <div
-          className="relative h-44 w-full overflow-hidden p-5 flex flex-col justify-between border-b border-slate-200"
-          style={{ backgroundColor: bg, color: '#FFFFFF' }}
-        >
-          <div className="flex items-center justify-between font-mono text-[11px]">
-            <span className="font-bold" style={{ color: '#EAB308' }}>
-              KARGO TIMUR EXPRESS
-            </span>
-            <span className="px-2 py-0.5 rounded bg-blue-600 text-white">KTE-2601</span>
-          </div>
-          <div className="grid grid-cols-3 gap-2 my-auto font-mono text-xs tabular-nums">
-            <div className="bg-slate-800/90 p-2 rounded border border-slate-700">
-              <div className="text-[10px] text-slate-400">RUTE</div>
-              <div className="font-semibold">SUB - KOE</div>
-            </div>
-            <div className="bg-slate-800/90 p-2 rounded border border-slate-700">
-              <div className="text-[10px] text-slate-400">MODA</div>
-              <div className="font-semibold">LAUT/UDARA</div>
-            </div>
-            <div className="bg-slate-800/90 p-2 rounded border border-slate-700">
-              <div className="text-[10px] text-slate-400">TARIF</div>
-              <div className="font-semibold text-yellow-400">LIVE</div>
-            </div>
-          </div>
-        </div>
-      );
-
-    case 'cendana-autorent':
-      return (
-        <div
-          className="relative h-44 w-full overflow-hidden p-5 flex flex-col justify-between border-b border-slate-200"
-          style={{ backgroundColor: bg, color: '#F4F4F5' }}
-        >
-          <div className="flex items-center justify-between text-[11px] font-bold tracking-wider uppercase">
-            <span>CENDANA AUTO RENT</span>
-            <span className="px-2 py-0.5 rounded text-white" style={{ backgroundColor: accent }}>
-              24 JAM EL TARI
-            </span>
-          </div>
-          <div className="my-auto">
-            <p className="font-space text-xl font-bold">
-              Innova Zenix, Fortuner 4x4 & Hiace
-            </p>
-            <p className="text-xs text-zinc-300 mt-1">
-              Toggle Lepas Kunci / Dengan Sopir
-            </p>
-          </div>
-          <div className="flex gap-2 text-[11px] font-mono text-zinc-300">
-            <span className="border border-zinc-700 px-2 py-0.5 rounded">MPV</span>
-            <span className="border border-zinc-700 px-2 py-0.5 rounded">4x4</span>
-            <span className="border border-zinc-700 px-2 py-0.5 rounded">Minibus</span>
-          </div>
-        </div>
-      );
-
-    default:
-      return (
-        <div
-          className="relative h-44 w-full overflow-hidden p-5 flex flex-col justify-between border-b border-slate-200"
-          style={{ backgroundColor: bg, color: '#18181B' }}
-        >
-          <div className="flex items-center justify-between text-[11px] uppercase tracking-widest text-zinc-600">
-            <span>RUANG TEDUH STUDIO</span>
-            <span style={{ color: accent }}>ARSITEKTUR</span>
-          </div>
-          <div className="my-auto flex items-end justify-between gap-3">
-            <div>
-              <p className="font-cormorant text-2xl font-semibold">
-                Hunian Tropis & Interior
-              </p>
-              <p className="text-xs text-zinc-600 mt-1">
-                Spek Material + Estimator Luas m2
-              </p>
-            </div>
-            <div className="w-12 h-12 border border-zinc-300 bg-stone-100 shrink-0 grid grid-cols-2 gap-0.5 p-1">
-              <span className="bg-zinc-800 block" />
-              <span className="bg-amber-700 block" />
-              <span className="bg-stone-300 block" />
-              <span className="bg-zinc-800 block" />
-            </div>
-          </div>
-        </div>
-      );
-  }
+        <span className="font-mono text-[11px] font-semibold text-slate-200 shrink-0">
+          {item.yearLabel}
+        </span>
+      </div>
+    </div>
+  );
 }
 
 export function CatalogClient() {

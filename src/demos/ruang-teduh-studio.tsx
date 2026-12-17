@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { CheckCircle2, Compass, Layers, Ruler } from 'lucide-react';
+import { DEMO_IMAGES } from '@/data/demo-images';
 
 interface ArchProject {
   id: string;
@@ -12,6 +13,7 @@ interface ArchProject {
   concept: string;
   materials: string[];
   floorplanNotes: string;
+  image: string;
 }
 
 const ARCH_WORKS: ArchProject[] = [
@@ -25,6 +27,7 @@ const ARCH_WORKS: ArchProject[] = [
       'Memecah massa bangunan menjadi dua sayap dengan lorong angin di tengah untuk meredam panas siang khas pesisir Timor.',
     materials: ['Batu alam karang lokal Kupang', 'Kusen kayu jati reklamasi', 'Atap pelana sirap bitumin'],
     floorplanNotes: '3 Kamar Tidur, ruang keluarga menyatu dengan teras taman kering, servis terpisah.',
+    image: DEMO_IMAGES.griyaT65,
   },
   {
     id: 'kantor-koperasi-sikka',
@@ -36,17 +39,19 @@ const ARCH_WORKS: ArchProject[] = [
       'Mengadopsi proporsi atap teduh rumah adat dengan roster bata ekspos sebagai penyaring cahaya matahari barat.',
     materials: ['Roster terakota cetak lokal', 'Lantai beton poles', 'Kisi aluminium anti-korosi laut'],
     floorplanNotes: 'Area layanan publik di lantai dasar bebas kolom, ruang rapat terbuka di lantai dua.',
+    image: DEMO_IMAGES.teduhHero,
   },
   {
     id: 'villa-savana-waingapu',
-    title: 'Rumah Libur Savana Timur',
+    title: 'Interior Ruang Teduh Waingapu',
     location: 'Waingapu, Sumba Timur',
     area: '185 m2',
-    type: 'Hospitality Privat',
+    type: 'Interior & Hunian',
     concept:
-      'Struktur panggung ringan menghindari penggalian tanah berlebih dan menjaga resapan air hujan musiman.',
-    materials: ['Kayu ulin & bambu laminasi', 'Plaster kapur alami', 'Batu sungai Waingapu'],
-    floorplanNotes: '2 Suite menghadap lembah savana, dek kayu mengelilingi sisi timur bangunan.',
+      'Bukaan jendela tinggi memaksimalkan pencahayaan alami pagi sekaligus menjaga sirkulasi silang sepanjang hari.',
+    materials: ['Lantai parket kayu jati', 'Plaster dinding kapur matte', 'Kabinet minimalis putih'],
+    floorplanNotes: 'Ruang keluarga tanpa sekat menuju teras timur dengan pencahayaan tidak langsung.',
+    image: DEMO_IMAGES.teduhInterior,
   },
 ];
 
@@ -100,17 +105,30 @@ export function RuangTeduhStudioDemo() {
       </header>
 
       {/* Hero Editorial Studio */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6 pt-14 pb-12 border-b border-stone-200">
-        <p className="text-xs font-space uppercase tracking-[0.22em] text-[#9A4206] mb-4">
-          Studio Arsitektur & Interior | Kota Kupang
-        </p>
-        <h1 className="font-cormorant text-5xl sm:text-7xl font-medium leading-[1.03] max-w-4xl">
-          Merancang ruang yang sejuk, jujur pada material, dan tahan iklim tropis timur.
-        </h1>
-        <p className="mt-5 text-base text-zinc-600 max-w-2xl leading-relaxed">
-          Setiap proyek di NTT menghadapi matahari terik, angin kering, dan ketersediaan tukang
-          lokal. Kami merancang detail bangunan yang masuk akal dibangun dan nyaman dihuni.
-        </p>
+      <section className="mx-auto max-w-6xl px-4 sm:px-6 pt-12 pb-12 border-b border-stone-200">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-space uppercase tracking-[0.22em] text-[#9A4206] mb-4">
+              Studio Arsitektur & Interior | Kota Kupang
+            </p>
+            <h1 className="font-cormorant text-5xl sm:text-6xl font-medium leading-[1.03]">
+              Merancang ruang yang sejuk, jujur pada material, dan tahan iklim tropis timur.
+            </h1>
+            <p className="mt-5 text-base text-zinc-600 max-w-2xl leading-relaxed">
+              Setiap proyek di NTT menghadapi matahari terik, angin kering, dan ketersediaan tukang
+              lokal. Kami merancang detail bangunan yang masuk akal dibangun dan nyaman dihuni.
+            </p>
+          </div>
+          <div className="lg:col-span-5">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-stone-200 shadow-sm">
+              <img
+                src={DEMO_IMAGES.teduhHero}
+                alt="Eksterior arsitektur karya Ruang Teduh Studio"
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* Galeri Karya dengan Pengalih Spek Material */}
@@ -140,29 +158,38 @@ export function RuangTeduhStudioDemo() {
           {ARCH_WORKS.map((work, idx) => (
             <article
               key={work.id}
-              className="rounded-2xl border border-stone-200 bg-stone-50 p-6 flex flex-col justify-between"
+              className="rounded-2xl border border-stone-200 bg-stone-50 overflow-hidden flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-center justify-between text-xs font-space text-zinc-500 mb-3">
-                  <span>0{idx + 1} / {work.area}</span>
-                  <span className="text-[#9A4206] font-semibold">{work.type}</span>
+                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-stone-200">
+                  <img
+                    src={work.image}
+                    alt={`${work.title} - ${work.location}`}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
-                <h3 className="font-cormorant text-2xl font-semibold">{work.title}</h3>
-                <p className="text-xs text-zinc-500 mt-1">{work.location}</p>
-                <p className="mt-3 text-sm text-zinc-700 leading-relaxed">{work.concept}</p>
-
-                {showSpecs && (
-                  <div className="mt-4 pt-4 border-t border-stone-200 space-y-2 text-xs">
-                    <div className="font-bold text-zinc-900">Material Utama:</div>
-                    <ul className="space-y-1 text-zinc-700">
-                      {work.materials.map((m) => (
-                        <li key={m}>- {m}</li>
-                      ))}
-                    </ul>
-                    <div className="font-bold text-zinc-900 pt-1">Catatan Denah:</div>
-                    <p className="text-zinc-700">{work.floorplanNotes}</p>
+                <div className="p-6">
+                  <div className="flex items-center justify-between text-xs font-space text-zinc-500 mb-3">
+                    <span>0{idx + 1} / {work.area}</span>
+                    <span className="text-[#9A4206] font-semibold">{work.type}</span>
                   </div>
-                )}
+                  <h3 className="font-cormorant text-2xl font-semibold">{work.title}</h3>
+                  <p className="text-xs text-zinc-500 mt-1">{work.location}</p>
+                  <p className="mt-3 text-sm text-zinc-700 leading-relaxed">{work.concept}</p>
+
+                  {showSpecs && (
+                    <div className="mt-4 pt-4 border-t border-stone-200 space-y-2 text-xs">
+                      <div className="font-bold text-zinc-900">Material Utama:</div>
+                      <ul className="space-y-1 text-zinc-700">
+                        {work.materials.map((m) => (
+                          <li key={m}>- {m}</li>
+                        ))}
+                      </ul>
+                      <div className="font-bold text-zinc-900 pt-1">Catatan Denah:</div>
+                      <p className="text-zinc-700">{work.floorplanNotes}</p>
+                    </div>
+                  )}
+                </div>
               </div>
             </article>
           ))}

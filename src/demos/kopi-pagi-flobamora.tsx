@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Coffee, Flame, Minus, Plus, ShoppingBag, UtensilsCrossed } from 'lucide-react';
+import { DEMO_IMAGES } from '@/data/demo-images';
 
 type MenuCategory = 'Semua' | 'Single Origin Flores' | 'Espresso Bar' | 'Roti & Kue';
 
@@ -150,28 +151,37 @@ export function KopiPagiFlobamoraDemo() {
             </p>
           </div>
 
-          <div className="lg:col-span-5 rounded-2xl bg-[#261D18] border border-[#3E3028] p-6 space-y-4">
-            <div className="flex items-center justify-between text-xs uppercase tracking-widest text-[#E69E52]">
-              <span>Profil Sangrai Pekan Ini</span>
-              <span>LOT #BJW-19</span>
+          <div className="lg:col-span-5 space-y-5">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#3E3028] shadow-lg">
+              <img
+                src={DEMO_IMAGES.kopiHero}
+                alt="Barista Kopi Pagi Flobamora menyeduh kopi spesialti Flores"
+                className="h-full w-full object-cover"
+              />
             </div>
-            <div className="font-fraunces text-2xl font-bold">Arabika Bajawa Wolo Bobo</div>
-            <div className="grid grid-cols-2 gap-3 text-xs pt-2 border-t border-[#3E3028]">
-              <div>
-                <div className="text-[#B8A48F]">Ketinggian</div>
-                <div className="font-semibold text-sm mt-0.5">1.450 mdpl</div>
+            <div className="rounded-2xl bg-[#261D18] border border-[#3E3028] p-6 space-y-4">
+              <div className="flex items-center justify-between text-xs uppercase tracking-widest text-[#E69E52]">
+                <span>Profil Sangrai Pekan Ini</span>
+                <span>LOT #BJW-19</span>
               </div>
-              <div>
-                <div className="text-[#B8A48F]">Proses Pasca Panen</div>
-                <div className="font-semibold text-sm mt-0.5">Full Washed</div>
-              </div>
-              <div>
-                <div className="text-[#B8A48F]">Level Sangrai</div>
-                <div className="font-semibold text-sm mt-0.5">Medium Light</div>
-              </div>
-              <div>
-                <div className="text-[#B8A48F]">Jam Buka</div>
-                <div className="font-semibold text-sm mt-0.5">07.00 - 22.00 WITA</div>
+              <div className="font-fraunces text-2xl font-bold">Arabika Bajawa Wolo Bobo</div>
+              <div className="grid grid-cols-2 gap-3 text-xs pt-2 border-t border-[#3E3028]">
+                <div>
+                  <div className="text-[#B8A48F]">Ketinggian</div>
+                  <div className="font-semibold text-sm mt-0.5">1.450 mdpl</div>
+                </div>
+                <div>
+                  <div className="text-[#B8A48F]">Proses Pasca Panen</div>
+                  <div className="font-semibold text-sm mt-0.5">Full Washed</div>
+                </div>
+                <div>
+                  <div className="text-[#B8A48F]">Level Sangrai</div>
+                  <div className="font-semibold text-sm mt-0.5">Medium Light</div>
+                </div>
+                <div>
+                  <div className="text-[#B8A48F]">Jam Buka</div>
+                  <div className="font-semibold text-sm mt-0.5">07.00 - 22.00 WITA</div>
+                </div>
               </div>
             </div>
           </div>
@@ -250,92 +260,101 @@ export function KopiPagiFlobamoraDemo() {
           </div>
 
           {/* Ringkasan Keranjang & Reservasi Meja */}
-          <div className="lg:col-span-5 rounded-3xl bg-[#F3ECE1] text-[#1A1411] p-6 sm:p-7 space-y-5">
-            <div className="flex items-center justify-between border-b border-[#D7CBB8] pb-3">
-              <div className="flex items-center gap-2 font-fraunces text-xl font-bold">
-                <ShoppingBag className="h-5 w-5 text-[#9C5718]" />
-                <span>Pesanan Anda</span>
-              </div>
-              <span className="text-xs font-semibold text-[#5C4938]">Ambil / Dine-in</span>
+          <div className="lg:col-span-5 rounded-3xl bg-[#F3ECE1] text-[#1A1411] overflow-hidden">
+            <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-[#D7CBB8]">
+              <img
+                src={DEMO_IMAGES.kopiDrink}
+                alt="Sajian Es Kopi Susu Gula Lontar Kopi Pagi Flobamora"
+                className="h-full w-full object-cover"
+              />
             </div>
-
-            {cartItems.length === 0 ? (
-              <p className="text-sm text-[#5C4938] py-4">
-                Belum ada item dipilih. Tambahkan kopi atau roti dari daftar menu di samping.
-              </p>
-            ) : (
-              <ul className="space-y-2.5 text-sm">
-                {cartItems.map((item) => (
-                  <li key={item.id} className="flex justify-between gap-2">
-                    <span>
-                      {item.qty}x {item.name}
-                    </span>
-                    <span className="font-mono font-semibold tabular-nums">
-                      {formatIDR(item.price * item.qty)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            <div className="border-t border-[#D7CBB8] pt-4 space-y-3">
-              <label className="flex min-h-[44px] items-center justify-between cursor-pointer text-sm font-medium">
-                <span className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={reserveTable}
-                    onChange={(e) => {
-                      setReserveTable(e.target.checked);
-                      setOrderSent(false);
-                    }}
-                    className="h-4 w-4 accent-[#9C5718]"
-                  />
-                  <UtensilsCrossed className="h-4 w-4 text-[#9C5718]" />
-                  <span>Sertakan Reservasi Meja Indoor</span>
-                </span>
-              </label>
-
-              {reserveTable && (
-                <div>
-                  <label htmlFor="coffee-time" className="block text-xs font-semibold mb-1">
-                    Perkiraan Jam Kedatangan
-                  </label>
-                  <select
-                    id="coffee-time"
-                    value={tableTime}
-                    onChange={(e) => setTableTime(e.target.value)}
-                    className="min-h-[44px] w-full rounded-xl border border-[#C6B8A1] bg-white px-3 text-sm"
-                  >
-                    <option>09.00 WITA</option>
-                    <option>13.00 WITA</option>
-                    <option>16.30 WITA</option>
-                    <option>19.30 WITA</option>
-                  </select>
+            <div className="p-6 sm:p-7 space-y-5">
+              <div className="flex items-center justify-between border-b border-[#D7CBB8] pb-3">
+                <div className="flex items-center gap-2 font-fraunces text-xl font-bold">
+                  <ShoppingBag className="h-5 w-5 text-[#9C5718]" />
+                  <span>Pesanan Anda</span>
                 </div>
-              )}
-
-              <div className="flex items-baseline justify-between pt-2">
-                <span className="text-sm font-semibold">Subtotal</span>
-                <span className="font-fraunces text-2xl font-bold tabular-nums">
-                  {formatIDR(subtotal)}
-                </span>
+                <span className="text-xs font-semibold text-[#5C4938]">Ambil / Dine-in</span>
               </div>
 
-              {orderSent ? (
-                <div className="rounded-xl bg-[#1A1411] text-[#F3ECE1] p-4 text-xs leading-relaxed">
-                  Pesanan diteruskan ke bar seduh Fatululi.
-                  {reserveTable ? ` Meja disiapkan untuk pukul ${tableTime}.` : ''}
-                </div>
+              {cartItems.length === 0 ? (
+                <p className="text-sm text-[#5C4938] py-4">
+                  Belum ada item dipilih. Tambahkan kopi atau roti dari daftar menu di samping.
+                </p>
               ) : (
-                <button
-                  type="button"
-                  disabled={cartItems.length === 0}
-                  onClick={() => setOrderSent(true)}
-                  className="w-full min-h-[48px] rounded-xl bg-[#1A1411] text-sm font-bold text-[#F3ECE1] hover:bg-[#9C5718] disabled:opacity-40 transition-colors"
-                >
-                  Kirim Pesanan ke Barista
-                </button>
+                <ul className="space-y-2.5 text-sm">
+                  {cartItems.map((item) => (
+                    <li key={item.id} className="flex justify-between gap-2">
+                      <span>
+                        {item.qty}x {item.name}
+                      </span>
+                      <span className="font-mono font-semibold tabular-nums">
+                        {formatIDR(item.price * item.qty)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               )}
+
+              <div className="border-t border-[#D7CBB8] pt-4 space-y-3">
+                <label className="flex min-h-[44px] items-center justify-between cursor-pointer text-sm font-medium">
+                  <span className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={reserveTable}
+                      onChange={(e) => {
+                        setReserveTable(e.target.checked);
+                        setOrderSent(false);
+                      }}
+                      className="h-4 w-4 accent-[#9C5718]"
+                    />
+                    <UtensilsCrossed className="h-4 w-4 text-[#9C5718]" />
+                    <span>Sertakan Reservasi Meja Indoor</span>
+                  </span>
+                </label>
+
+                {reserveTable && (
+                  <div>
+                    <label htmlFor="coffee-time" className="block text-xs font-semibold mb-1">
+                      Perkiraan Jam Kedatangan
+                    </label>
+                    <select
+                      id="coffee-time"
+                      value={tableTime}
+                      onChange={(e) => setTableTime(e.target.value)}
+                      className="min-h-[44px] w-full rounded-xl border border-[#C6B8A1] bg-white px-3 text-sm"
+                    >
+                      <option>09.00 WITA</option>
+                      <option>13.00 WITA</option>
+                      <option>16.30 WITA</option>
+                      <option>19.30 WITA</option>
+                    </select>
+                  </div>
+                )}
+
+                <div className="flex items-baseline justify-between pt-2">
+                  <span className="text-sm font-semibold">Subtotal</span>
+                  <span className="font-fraunces text-2xl font-bold tabular-nums">
+                    {formatIDR(subtotal)}
+                  </span>
+                </div>
+
+                {orderSent ? (
+                  <div className="rounded-xl bg-[#1A1411] text-[#F3ECE1] p-4 text-xs leading-relaxed">
+                    Pesanan diteruskan ke bar seduh Fatululi.
+                    {reserveTable ? ` Meja disiapkan untuk pukul ${tableTime}.` : ''}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={cartItems.length === 0}
+                    onClick={() => setOrderSent(true)}
+                    className="w-full min-h-[48px] rounded-xl bg-[#1A1411] text-sm font-bold text-[#F3ECE1] hover:bg-[#9C5718] disabled:opacity-40 transition-colors"
+                  >
+                    Kirim Pesanan ke Barista
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>

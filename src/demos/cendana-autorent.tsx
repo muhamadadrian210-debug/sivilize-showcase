@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Car, CheckCircle2, Fuel, Minus, Plus, ShieldCheck, Users } from 'lucide-react';
+import { DEMO_IMAGES } from '@/data/demo-images';
 
 type FleetCat = 'Semua' | 'MPV' | 'SUV 4x4' | 'Minibus Wisata';
 
@@ -13,6 +14,7 @@ interface CarUnit {
   transmission: string;
   selfDriveRate: number;
   withDriverRate: number;
+  image: string;
 }
 
 const FLEET: CarUnit[] = [
@@ -24,6 +26,7 @@ const FLEET: CarUnit[] = [
     transmission: 'CVT / Manual',
     selfDriveRate: 375000,
     withDriverRate: 575000,
+    image: DEMO_IMAGES.cendanaMpv,
   },
   {
     id: 'innova-zenix',
@@ -33,6 +36,7 @@ const FLEET: CarUnit[] = [
     transmission: 'Otomatis',
     selfDriveRate: 650000,
     withDriverRate: 850000,
+    image: DEMO_IMAGES.cendanaHero,
   },
   {
     id: 'fortuner-4x4',
@@ -42,6 +46,7 @@ const FLEET: CarUnit[] = [
     transmission: '4WD Otomatis',
     selfDriveRate: 1250000,
     withDriverRate: 1450000,
+    image: DEMO_IMAGES.cendanaSuv,
   },
   {
     id: 'hilux-dc',
@@ -51,6 +56,7 @@ const FLEET: CarUnit[] = [
     transmission: '4WD Manual',
     selfDriveRate: 1150000,
     withDriverRate: 1350000,
+    image: DEMO_IMAGES.cendanaSuv,
   },
   {
     id: 'hiace-premio',
@@ -60,6 +66,7 @@ const FLEET: CarUnit[] = [
     transmission: 'Manual (Wajib Sopir)',
     selfDriveRate: 1350000,
     withDriverRate: 1350000,
+    image: DEMO_IMAGES.cendanaHiace,
   },
 ];
 
@@ -105,25 +112,53 @@ export function CendanaAutoRentDemo() {
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12 border-b border-zinc-800">
-        <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 rounded bg-red-950/70 border border-red-800 px-3 py-1 text-xs font-bold text-red-200 mb-4">
-            <ShieldCheck className="h-4 w-4 text-[#DC2626]" />
-            <span>UNIT TAHUN 2023 - 2025 | ASURANSI ALL-RISK</span>
+      {/* Hero Showcase Armada (Referensi Rental Mobil Kupang) */}
+      <section className="border-b border-zinc-800 bg-gradient-to-br from-[#090A0C] via-[#111315] to-[#1D1214]">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-5">
+            <div className="inline-flex items-center gap-2 rounded bg-[#DC2626] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white mb-4">
+              <ShieldCheck className="h-4 w-4" />
+              <span>RENTAL MOBIL KUPANG NTT</span>
+            </div>
+            <h1 className="font-space text-4xl sm:text-5xl font-bold leading-[1.06] tracking-tight">
+              Armada lengkap untuk dinas, proyek 4x4, dan wisata Timor.
+            </h1>
+            <p className="mt-4 text-base text-zinc-300 leading-relaxed">
+              Pilihan unit tahun 2023 hingga 2025 terawat bersih dengan sopir lokal berpengalaman
+              rute Kupang, Soe, Kefa, Atambua, atau paket lepas kunci.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a
+                href="#katalog-armada"
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-[#DC2626] px-5 text-sm font-bold text-white hover:bg-red-500 transition-colors"
+              >
+                Pilih Unit & Hitung Tarif
+              </a>
+              <span className="inline-flex min-h-[44px] items-center rounded-xl border border-zinc-700 px-4 text-xs font-mono text-zinc-300">
+                ASURANSI ALL-RISK
+              </span>
+            </div>
           </div>
-          <h1 className="font-space text-4xl sm:text-5xl font-bold leading-[1.08]">
-            Armada dinas, proyek lapangan 4x4, dan wisata keliling Timor.
-          </h1>
-          <p className="mt-4 text-base text-zinc-300 leading-relaxed">
-            Atur mode sewa lepas kunci atau dengan sopir berpengalaman rute Kupang, Soe, Kefa,
-            dan Atambua, lalu hitung biaya total sesuai jumlah hari Anda.
-          </p>
+
+          <div className="lg:col-span-7">
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-zinc-700/80 shadow-2xl">
+              <img
+                src={DEMO_IMAGES.cendanaHero}
+                alt="Jajaran armada MPV dan SUV Cendana Auto Rent Kupang"
+                className="h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#111315]/70 via-transparent to-transparent" />
+              <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs font-mono text-zinc-100">
+                <span>AVANZA / INNOVA ZENIX / FORTUNER / XPANDER</span>
+                <span className="rounded bg-[#DC2626] px-2 py-0.5 font-bold">READY KUPANG</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* Kontrol Mode, Hari & Filter */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6 py-8">
+      <section id="katalog-armada" className="mx-auto max-w-6xl px-4 sm:px-6 py-8">
         <div className="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 mb-8">
           <div className="flex flex-wrap gap-2">
             {(['Semua', 'MPV', 'SUV 4x4', 'Minibus Wisata'] as FleetCat[]).map((cat) => (
@@ -197,30 +232,41 @@ export function CendanaAutoRentDemo() {
             return (
               <div
                 key={car.id}
-                className={`rounded-2xl border p-6 flex flex-col justify-between transition-colors ${
+                className={`rounded-2xl border overflow-hidden flex flex-col justify-between transition-colors ${
                   isSelected
                     ? 'bg-zinc-900 border-[#DC2626]'
                     : 'bg-zinc-900/70 border-zinc-800'
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between text-xs font-mono text-red-400 mb-2">
-                    <span>{car.category}</span>
-                    <span>{car.transmission}</span>
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-950 border-b border-zinc-800">
+                    <img
+                      src={car.image}
+                      alt={car.name}
+                      className="h-full w-full object-cover"
+                    />
+                    <span className="absolute top-3 left-3 rounded bg-zinc-950/85 border border-zinc-700 px-2.5 py-1 font-mono text-[11px] font-bold text-red-400">
+                      {car.category}
+                    </span>
                   </div>
-                  <h2 className="font-space text-xl font-bold text-white">{car.name}</h2>
+                  <div className="p-6 pb-0">
+                    <div className="text-xs font-mono text-zinc-400 mb-1">
+                      {car.transmission}
+                    </div>
+                    <h2 className="font-space text-xl font-bold text-white">{car.name}</h2>
 
-                  <div className="mt-3 flex items-center gap-4 text-xs text-zinc-300">
-                    <span className="inline-flex items-center gap-1">
-                      <Users className="h-3.5 w-3.5 text-zinc-400" /> {car.seats} Kursi
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Fuel className="h-3.5 w-3.5 text-zinc-400" /> Servis Rutin
-                    </span>
+                    <div className="mt-3 flex items-center gap-4 text-xs text-zinc-300">
+                      <span className="inline-flex items-center gap-1">
+                        <Users className="h-3.5 w-3.5 text-zinc-400" /> {car.seats} Kursi
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Fuel className="h-3.5 w-3.5 text-zinc-400" /> Servis Rutin
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-zinc-800 space-y-3">
+                <div className="p-6 pt-4 mt-5 border-t border-zinc-800 space-y-3">
                   <div className="flex items-baseline justify-between">
                     <span className="text-xs text-zinc-400">
                       Tarif / hari ({withDriver ? 'Sopir' : 'Lepas Kunci'})

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { CalendarDays, CheckCircle2, Clock, HeartPulse, Shield, Stethoscope } from 'lucide-react';
+import { DEMO_IMAGES } from '@/data/demo-images';
 
 interface DoctorItem {
   id: string;
@@ -111,31 +112,60 @@ export function SenyumOeboboDemo() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-3xl bg-[#0D4A42] text-white p-7 shadow-lg">
-            <h2 className="text-lg font-bold mb-4">Alur Kunjungan Tanpa Antre Lama</h2>
-            <ol className="space-y-4 text-sm">
-              {[
-                { n: '01', t: 'Pilih Layanan & Hari Praktik', d: 'Sesuaikan tindakan yang dibutuhkan.' },
-                { n: '02', t: 'Kunci Jam Dokter Spesialis', d: 'Lihat jam yang masih tersedia di bawah.' },
-                { n: '03', t: 'Datang 10 Menit Sebelumnya', d: 'Tunjukkan kode antrean di meja resepsionis.' },
-              ].map((step) => (
-                <li key={step.n} className="flex items-start gap-3">
-                  <span className="h-7 w-7 rounded-full bg-[#D95F43] text-white font-bold text-xs flex items-center justify-center shrink-0">
-                    {step.n}
-                  </span>
-                  <div>
-                    <div className="font-semibold">{step.t}</div>
-                    <div className="text-xs text-teal-100">{step.d}</div>
-                  </div>
-                </li>
-              ))}
-            </ol>
+          <div className="lg:col-span-5 space-y-5">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-[#CFE5DF] shadow-md">
+              <img
+                src={DEMO_IMAGES.senyumHero}
+                alt="Ruang perawatan modern Klinik Gigi Senyum Oebobo Kupang"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="rounded-3xl bg-[#0D4A42] text-white p-6 shadow-lg">
+              <h2 className="text-base font-bold mb-3">Alur Kunjungan Tanpa Antre Lama</h2>
+              <ol className="space-y-3 text-sm">
+                {[
+                  { n: '01', t: 'Pilih Layanan & Hari Praktik', d: 'Sesuaikan tindakan yang dibutuhkan.' },
+                  { n: '02', t: 'Kunci Jam Dokter Spesialis', d: 'Lihat jam yang masih tersedia di bawah.' },
+                  { n: '03', t: 'Datang 10 Menit Sebelumnya', d: 'Tunjukkan kode antrean di meja resepsionis.' },
+                ].map((step) => (
+                  <li key={step.n} className="flex items-start gap-3">
+                    <span className="h-7 w-7 rounded-full bg-[#D95F43] text-white font-bold text-xs flex items-center justify-center shrink-0">
+                      {step.n}
+                    </span>
+                    <div>
+                      <div className="font-semibold">{step.t}</div>
+                      <div className="text-xs text-teal-100">{step.d}</div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Filter Jadwal Dokter */}
+      {/* Filter Jadwal Dokter + Foto Tim */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 py-8 border-t border-[#CFE5DF]">
+        <div className="mb-8 rounded-2xl bg-white border border-[#CFE5DF] overflow-hidden grid grid-cols-1 md:grid-cols-12 items-center">
+          <div className="md:col-span-5 relative aspect-[16/10] w-full overflow-hidden">
+            <img
+              src={DEMO_IMAGES.senyumDoctor}
+              alt="Tim dokter gigi dan resepsionis Klinik Gigi Senyum Oebobo"
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <div className="md:col-span-7 p-6">
+            <div className="text-xs font-bold uppercase tracking-wider text-[#B54328]">
+              Tim Medis Berpengalaman
+            </div>
+            <h2 className="text-2xl font-bold mt-1">Ditangani Langsung Dokter Gigi & Spesialis</h2>
+            <p className="text-sm text-[#2B6860] mt-2 leading-relaxed">
+              Setiap pasien mendapatkan penjelasan kondisi foto rontgen maupun rencana biaya
+              perawatan secara terbuka sebelum tindakan dimulai.
+            </p>
+          </div>
+        </div>
+
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <h2 className="text-2xl font-bold">Jadwal Praktik Tim Dokter</h2>

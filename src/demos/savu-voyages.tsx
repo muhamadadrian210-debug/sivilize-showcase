@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Compass, Users, Calendar, Anchor, CheckCircle2, MapPin, ShieldCheck } from 'lucide-react';
+import { DEMO_IMAGES } from '@/data/demo-images';
 
 type DestId = 'all' | 'bajo' | 'sumba' | 'rote';
 
@@ -13,6 +14,7 @@ interface PackageItem {
   duration: string;
   pricePerPax: number;
   highlight: string;
+  image: string;
 }
 
 const PACKAGES: PackageItem[] = [
@@ -24,6 +26,7 @@ const PACKAGES: PackageItem[] = [
     duration: '3 Hari 2 Malam',
     pricePerPax: 3450000,
     highlight: 'Kabin AC, makan 7x, dokumentasi drone & snorkel set',
+    image: DEMO_IMAGES.savuHero,
   },
   {
     id: 'sumba-overland',
@@ -33,6 +36,7 @@ const PACKAGES: PackageItem[] = [
     duration: '4 Hari 3 Malam',
     pricePerPax: 4100000,
     highlight: 'Unit 4x4 terawat, penginapan tepi pantai, pemandu lokal',
+    image: DEMO_IMAGES.savuSumba,
   },
   {
     id: 'rote-nemberala',
@@ -42,6 +46,7 @@ const PACKAGES: PackageItem[] = [
     duration: '3 Hari 2 Malam',
     pricePerPax: 2650000,
     highlight: 'Tiket kapal cepat PP, villa laut, tur perahu Mulut Seribu',
+    image: DEMO_IMAGES.savuRote,
   },
 ];
 
@@ -154,44 +159,21 @@ export function SavuVoyagesDemo() {
             </div>
           </div>
 
-          {/* Kartu Ilustrasi Peta Laut */}
+          {/* Kartu Foto Phinisi Hero */}
           <div className="lg:col-span-5">
-            <div className="rounded-3xl bg-[#0F2A38] text-[#EFE9DC] p-6 sm:p-8 shadow-xl">
-              <div className="flex items-center justify-between text-xs uppercase tracking-widest text-[#E5C9A8]">
-                <span>Koridor Laut Savu</span>
-                <span>08°50&apos;S 119°53&apos;E</span>
+            <div className="rounded-3xl bg-[#0F2A38] text-[#EFE9DC] overflow-hidden shadow-xl border border-[#234759]">
+              <div className="relative aspect-[16/10] w-full overflow-hidden">
+                <img
+                  src={DEMO_IMAGES.savuHero}
+                  alt="Kapal Pinisi kayu berlayar di perairan Labuan Bajo NTT"
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0F2A38] via-transparent to-transparent" />
+                <div className="absolute top-3 left-4 rounded-full bg-[#0F2A38]/85 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#E5C9A8]">
+                  Koridor Laut Savu
+                </div>
               </div>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 320 190"
-                className="w-full h-44 my-4"
-                fill="none"
-              >
-                <path
-                  d="M20 140 Q 90 95, 160 120 T 300 75"
-                  stroke="#C85A32"
-                  strokeWidth="2.5"
-                  strokeDasharray="6 6"
-                />
-                <path
-                  d="M15 160 C 80 145, 140 175, 220 150 C 260 138, 290 155, 310 148"
-                  stroke="#3A6377"
-                  strokeWidth="1.5"
-                />
-                <circle cx="48" cy="130" r="7" fill="#C85A32" />
-                <text x="36" y="114" fill="#EFE9DC" fontSize="11" fontWeight="600">
-                  Labuan Bajo
-                </text>
-                <circle cx="165" cy="118" r="7" fill="#EFE9DC" />
-                <text x="148" y="102" fill="#EFE9DC" fontSize="11" fontWeight="600">
-                  Sumba
-                </text>
-                <circle cx="272" cy="82" r="7" fill="#C85A32" />
-                <text x="255" y="66" fill="#EFE9DC" fontSize="11" fontWeight="600">
-                  Pulau Rote
-                </text>
-              </svg>
-              <div className="grid grid-cols-3 gap-3 border-t border-[#234759] pt-4 text-center">
+              <div className="p-5 grid grid-cols-3 gap-3 text-center">
                 <div>
                   <div className="text-xl font-bold font-playfair">14</div>
                   <div className="text-[11px] text-[#CBD5E1]">Armada Mitra</div>
@@ -246,18 +228,27 @@ export function SavuVoyagesDemo() {
           {visiblePackages.map((pkg) => (
             <div
               key={pkg.id}
-              className="rounded-2xl border border-[#D7CEBA] bg-white p-6 flex flex-col justify-between shadow-sm"
+              className="rounded-2xl border border-[#D7CEBA] bg-white overflow-hidden flex flex-col justify-between shadow-sm"
             >
               <div>
-                <div className="flex items-center justify-between text-xs font-semibold text-[#A2401E] mb-2">
-                  <span>{pkg.duration}</span>
-                  <MapPin className="h-4 w-4" />
+                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#ECE4D4]">
+                  <img
+                    src={pkg.image}
+                    alt={pkg.title}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
-                <h3 className="font-playfair text-xl font-bold text-[#0F2A38]">{pkg.title}</h3>
-                <p className="mt-2 text-xs font-medium text-[#335262]">{pkg.route}</p>
-                <p className="mt-3 text-sm text-[#264352] leading-relaxed">{pkg.highlight}</p>
+                <div className="p-6 pb-0">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#A2401E] mb-2">
+                    <span>{pkg.duration}</span>
+                    <MapPin className="h-4 w-4" />
+                  </div>
+                  <h3 className="font-playfair text-xl font-bold text-[#0F2A38]">{pkg.title}</h3>
+                  <p className="mt-2 text-xs font-medium text-[#335262]">{pkg.route}</p>
+                  <p className="mt-3 text-sm text-[#264352] leading-relaxed">{pkg.highlight}</p>
+                </div>
               </div>
-              <div className="mt-6 pt-4 border-t border-[#ECE4D4] flex items-center justify-between">
+              <div className="p-6 pt-4 mt-5 border-t border-[#ECE4D4] flex items-center justify-between">
                 <div>
                   <div className="text-[11px] uppercase tracking-wider text-[#4B6675]">
                     Mulai dari

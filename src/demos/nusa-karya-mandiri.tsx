@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { CheckCircle2, FileText, HardHat, Ruler } from 'lucide-react';
+import { DEMO_IMAGES } from '@/data/demo-images';
 
 type Sector = 'Semua' | 'Jalan & Jembatan' | 'Gedung Instansi' | 'Sumber Daya Air';
 
@@ -113,7 +114,7 @@ export function NusaKaryaMandiriDemo() {
       {/* Hero Arsitektural */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12 border-b border-slate-300 bg-white/90">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-8">
+          <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 border border-slate-900 px-3 py-1 font-mono text-xs font-semibold mb-4">
               <HardHat className="h-4 w-4 text-[#EA580C]" />
               <span>SBUJK AKTIF | ISO 9001:2015 | SMK3</span>
@@ -125,27 +126,65 @@ export function NusaKaryaMandiriDemo() {
               PT Nusa Karya Mandiri menangani pembangunan jalan aspal hotmix, jembatan rangka
               baja, gedung bertingkat instansi pemerintah, dan jaringan irigasi sejak 2016.
             </p>
+            <div className="mt-6 border border-slate-900 bg-slate-950 text-white p-5 font-mono text-xs space-y-2.5">
+              <div className="text-[#FB923C] font-bold">DATA LEGALITAS PERUSAHAAN</div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                <div>
+                  <div className="text-slate-400">DOMISILI</div>
+                  <div>KELAPA LIMA, KUPANG</div>
+                </div>
+                <div>
+                  <div className="text-slate-400">SBUJK</div>
+                  <div>BG004 & SI003</div>
+                </div>
+                <div>
+                  <div className="text-slate-400">AMP & BATCHING</div>
+                  <div>KUPANG TIMUR</div>
+                </div>
+                <div>
+                  <div className="text-slate-400">ZERO ACCIDENT</div>
+                  <div>2021 - 2025</div>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="lg:col-span-4 border border-slate-900 bg-slate-950 text-white p-5 font-mono text-xs space-y-3">
-            <div className="text-[#FB923C] font-bold">DATA LEGALITAS PERUSAHAAN</div>
-            <div className="flex justify-between border-b border-slate-800 pb-2">
-              <span className="text-slate-400">DOMISILI</span>
-              <span>KELAPA LIMA, KUPANG</span>
-            </div>
-            <div className="flex justify-between border-b border-slate-800 pb-2">
-              <span className="text-slate-400">SBUJK</span>
-              <span>BG004 & SI003</span>
-            </div>
-            <div className="flex justify-between border-b border-slate-800 pb-2">
-              <span className="text-slate-400">AMP & BATCHING</span>
-              <span>KUPANG TIMUR</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">ZERO ACCIDENT</span>
-              <span>2021 - 2025</span>
+          <div className="lg:col-span-5">
+            <div className="border border-slate-900 bg-white overflow-hidden">
+              <div className="relative aspect-[16/10] w-full overflow-hidden">
+                <img
+                  src={DEMO_IMAGES.nkmHero}
+                  alt="Eksekusi pengaspalan jalan dan pengawasan lapangan PT Nusa Karya Mandiri"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="border-t border-slate-900 px-4 py-2.5 font-mono text-[11px] flex justify-between bg-slate-50">
+                <span>DOKUMENTASI LAPANGAN NTT</span>
+                <span className="font-bold text-[#C2410C]">K3 TERVERIFIKASI</span>
+              </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Strip Dokumentasi 3 Sektor */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-6 pt-10 bg-white">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            { src: DEMO_IMAGES.nkmHero, tag: 'SEKTOR 01', label: 'Jalan & Jembatan' },
+            { src: DEMO_IMAGES.nkmBuilding, tag: 'SEKTOR 02', label: 'Gedung Instansi' },
+            { src: DEMO_IMAGES.nkmWater, tag: 'SEKTOR 03', label: 'Bendung & Irigasi' },
+          ].map((sec) => (
+            <div key={sec.label} className="border border-slate-900 overflow-hidden bg-slate-50">
+              <div className="relative aspect-[16/10] w-full overflow-hidden">
+                <img src={sec.src} alt={sec.label} className="h-full w-full object-cover" />
+              </div>
+              <div className="p-3 border-t border-slate-900 flex items-center justify-between font-mono text-xs">
+                <span className="font-bold text-slate-900">{sec.label}</span>
+                <span className="text-[#C2410C] font-semibold">{sec.tag}</span>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 

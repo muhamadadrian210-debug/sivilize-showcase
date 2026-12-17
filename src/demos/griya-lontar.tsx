@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Calculator, CheckCircle2, Home, KeyRound, MapPin } from 'lucide-react';
+import { DEMO_IMAGES } from '@/data/demo-images';
 
 interface HousingUnit {
   id: 't45' | 't65' | 't90';
@@ -11,6 +12,7 @@ interface HousingUnit {
   buildArea: string;
   rooms: string;
   price: number;
+  image: string;
 }
 
 const UNITS: HousingUnit[] = [
@@ -22,6 +24,7 @@ const UNITS: HousingUnit[] = [
     buildArea: '45 m2',
     rooms: '2 KT | 1 KM | Carport',
     price: 525000000,
+    image: DEMO_IMAGES.griyaT45,
   },
   {
     id: 't65',
@@ -31,6 +34,7 @@ const UNITS: HousingUnit[] = [
     buildArea: '65 m2',
     rooms: '3 KT | 2 KM | Taman Belakang',
     price: 760000000,
+    image: DEMO_IMAGES.griyaT65,
   },
   {
     id: 't90',
@@ -40,6 +44,7 @@ const UNITS: HousingUnit[] = [
     buildArea: '90 m2',
     rooms: '3+1 KT | 3 KM | 2 Carport',
     price: 1180000000,
+    image: DEMO_IMAGES.griyaHero,
   },
 ];
 
@@ -112,8 +117,8 @@ export function GriyaLontarDemo() {
 
       {/* Hero Properti */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12 border-b border-[#DCD9D0]">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-          <div className="lg:col-span-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-6">
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#7F5D21] mb-4">
               <KeyRound className="h-4 w-4" />
               <span>SHM Pecah Per Kavling | Siap KPR Bank Mitra</span>
@@ -121,27 +126,34 @@ export function GriyaLontarDemo() {
             <h1 className="font-syne text-4xl sm:text-5xl font-bold leading-[1.1]">
               Hunian teduh dengan sirkulasi silang untuk iklim Kupang.
             </h1>
-            <p className="mt-4 text-base text-[#355344] max-w-2xl leading-relaxed">
+            <p className="mt-4 text-base text-[#355344] leading-relaxed">
               Dirancang dengan plafon tinggi 3,6 meter, tandon air bawah tanah 3.000 liter, dan
               keamanan satu gerbang di lokasi bebas banjir Oebobo dan Penfui.
             </p>
+            <div className="mt-6 rounded-2xl bg-[#1B3B2B] text-[#F2F1EE] p-5 grid grid-cols-3 gap-3 text-center">
+              <div>
+                <div className="text-xs text-[#D4B475]">El Tari</div>
+                <div className="font-mono font-bold text-sm mt-0.5">8 Menit</div>
+              </div>
+              <div>
+                <div className="text-xs text-[#D4B475]">Gubernur NTT</div>
+                <div className="font-mono font-bold text-sm mt-0.5">10 Menit</div>
+              </div>
+              <div>
+                <div className="text-xs text-[#D4B475]">RS & Mall</div>
+                <div className="font-mono font-bold text-sm mt-0.5">12 Menit</div>
+              </div>
+            </div>
           </div>
-          <div className="lg:col-span-4 rounded-2xl bg-[#1B3B2B] text-[#F2F1EE] p-6">
-            <div className="text-xs uppercase tracking-wider text-[#D4B475]">Akses Lokasi</div>
-            <ul className="mt-3 space-y-2 text-sm">
-              <li className="flex justify-between">
-                <span>Bandara El Tari</span>
-                <span className="font-mono font-bold">8 Menit</span>
-              </li>
-              <li className="flex justify-between">
-                <span>Kantor Gubernur NTT</span>
-                <span className="font-mono font-bold">10 Menit</span>
-              </li>
-              <li className="flex justify-between">
-                <span>RS Siloam & Lippo Plaza</span>
-                <span className="font-mono font-bold">12 Menit</span>
-              </li>
-            </ul>
+
+          <div className="lg:col-span-6">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#D4CFC2] shadow-lg">
+              <img
+                src={DEMO_IMAGES.griyaHero}
+                alt="Fasad rumah klaster modern dua lantai Griya Lontar Kupang"
+                className="h-full w-full object-cover"
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -177,23 +189,32 @@ export function GriyaLontarDemo() {
           {visibleUnits.map((unit) => (
             <div
               key={unit.id}
-              className="rounded-2xl bg-white border border-[#DCD9D0] p-6 flex flex-col justify-between shadow-sm"
+              className="rounded-2xl bg-white border border-[#DCD9D0] overflow-hidden flex flex-col justify-between shadow-sm"
             >
               <div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[#7F5D21]">
-                  <MapPin className="h-3.5 w-3.5" />
-                  <span>{unit.cluster}</span>
+                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#EAE7DF]">
+                  <img
+                    src={unit.image}
+                    alt={`${unit.name} - ${unit.cluster}`}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
-                <h3 className="font-syne text-xl font-bold mt-2">{unit.name}</h3>
-                <div className="mt-3 text-xs text-[#355344] space-y-1">
-                  <div>
-                    Luas Tanah {unit.landArea} | Bangunan {unit.buildArea}
+                <div className="p-6 pb-0">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#7F5D21]">
+                    <MapPin className="h-3.5 w-3.5" />
+                    <span>{unit.cluster}</span>
                   </div>
-                  <div className="font-medium">{unit.rooms}</div>
+                  <h3 className="font-syne text-xl font-bold mt-2">{unit.name}</h3>
+                  <div className="mt-3 text-xs text-[#355344] space-y-1">
+                    <div>
+                      Luas Tanah {unit.landArea} | Bangunan {unit.buildArea}
+                    </div>
+                    <div className="font-medium">{unit.rooms}</div>
+                  </div>
                 </div>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-[#EAE7DF] flex items-center justify-between">
+              <div className="p-6 pt-4 mt-5 border-t border-[#EAE7DF] flex items-center justify-between">
                 <div>
                   <div className="text-[11px] uppercase text-[#436152]">Harga Tunai</div>
                   <div className="font-bold text-lg tabular-nums">{formatIDR(unit.price)}</div>
