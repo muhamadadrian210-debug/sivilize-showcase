@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Kevin Transport and Tour Kupang Logo">
-  <title>Kevin Transport and Tour Kupang</title>
-  <rect x="0" y="0" width="512" height="512" rx="64" fill="#0F2A38" />
-  <path fill="#EFE9DC" d="M 122 104 L 182 104 L 182 328 L 122 328 Z" />
-  <polygon points="196,216 318,104 394,104 252,226" fill="#C85A32" />
-  <polygon points="212,240 264,200 394,328 312,328" fill="#EFE9DC" />
-  <path fill="#C85A32" d="M 76 376 Q 166 346 256 376 T 436 376 L 436 416 Q 346 386 256 416 T 76 416 Z" />
-</svg>

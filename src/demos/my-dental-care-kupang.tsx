@@ -99,13 +99,10 @@ export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
       <header className="sticky top-0 z-40 border-b border-[#0D4A42]/15 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
-            <BrandLogo slug={SLUG} size={42} />
-            <div>
-              <div className="text-base font-bold leading-tight text-[#0D4A42]">
-                My Dental Care Kupang
-              </div>
-              <div className="text-xs text-slate-600">Klinik Gigi Spesialis Fatululi</div>
-            </div>
+            <BrandLogo slug={SLUG} size={40} />
+            <span className="hidden md:inline text-xs font-medium text-slate-600 border-l border-slate-300 pl-3">
+              Klinik Gigi Spesialis Fatululi
+            </span>
           </Link>
 
           <nav aria-label="Navigasi My Dental Care" className="flex flex-wrap items-center gap-1 sm:gap-2">

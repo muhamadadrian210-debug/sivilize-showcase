@@ -112,13 +112,10 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
       <header className="sticky top-0 z-40 border-b border-stone-300 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
-            <BrandLogo slug={SLUG} size={40} />
-            <div>
-              <div className="font-cormorant text-2xl font-bold leading-none text-[#1C1917]">
-                Studio Gio Architect
-              </div>
-              <div className="text-[11px] text-stone-600 mt-1">Arsitektur &amp; Desain Interior | Kota Kupang</div>
-            </div>
+            <BrandLogo slug={SLUG} size={42} />
+            <span className="hidden md:inline text-xs text-stone-600 border-l border-stone-300 pl-3">
+              Arsitektur &amp; Desain Interior | Kota Kupang
+            </span>
           </Link>
 
           <nav aria-label="Navigasi Studio Gio" className="flex flex-wrap items-center gap-1 sm:gap-3">

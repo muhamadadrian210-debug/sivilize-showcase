@@ -42,7 +42,7 @@ export function CatalogClient() {
       <header className="sticky top-0 z-40 border-b border-stone-300 bg-[#F7F6F2]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-8">
           <div className="flex items-center gap-3">
-            <BrandLogo slug="sivilize-corp" size={40} className="ring-1 ring-stone-300" />
+            <BrandLogo slug="sivilize-corp" size={42} />
             <div>
               <div className="text-sm font-bold leading-tight text-[#111111]">
                 PT Sivilize Corp Indonesia
@@ -132,8 +132,8 @@ export function CatalogClient() {
                   <span>Karya Unggulan No. {featured.yearLabel}</span>
                   <span>{featured.industryTag}</span>
                 </div>
-                <div className="flex items-center gap-3">
-                  <BrandLogo slug={featured.slug} size={36} className="ring-1 ring-stone-200" />
+                <div className="flex flex-wrap items-center gap-3">
+                  <BrandLogo slug={featured.slug} size={36} />
                   <h2 className="font-serif text-2xl font-semibold text-[#111111]">
                     {featured.brandName}
                   </h2>
@@ -268,9 +268,9 @@ export function CatalogClient() {
                 </Link>
 
                 <div className="space-y-2">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <BrandLogo slug={item.slug} size={36} className="ring-1 ring-stone-200" />
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <BrandLogo slug={item.slug} size={36} />
                       <h2 className="font-serif text-2xl font-semibold text-[#111111] leading-snug">
                         <Link
                           href={`/demo/${item.slug}`}
@@ -343,7 +343,7 @@ export function CatalogClient() {
       <footer className="border-t border-stone-300 bg-[#EFECE6]">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8 text-sm text-stone-700">
           <div className="flex items-center gap-3">
-            <BrandLogo slug="sivilize-corp" size={32} className="ring-1 ring-stone-300" />
+            <BrandLogo slug="sivilize-corp" size={34} />
             <div>
               <div className="font-semibold text-[#111111]">PT Sivilize Corp Indonesia</div>
               <div className="text-xs text-stone-600 mt-0.5">

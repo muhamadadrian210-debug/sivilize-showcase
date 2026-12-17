@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Naka Hotel Kupang Logo">
-  <title>Naka Hotel Kupang</title>
-  <rect x="0" y="0" width="512" height="512" rx="48" fill="#1C1B19" />
-  <rect x="28" y="28" width="456" height="456" rx="30" fill="none" stroke="#9A7438" stroke-width="8" />
-  <path fill="none" stroke="#9A7438" stroke-width="14" stroke-linecap="round" d="M 116 396 L 116 232 C 116 150 176 96 256 96 C 336 96 396 150 396 232 L 396 396" />
-  <path fill="#F5F2EB" d="M 170 364 L 170 184 L 214 184 L 298 304 L 298 184 L 342 184 L 342 364 L 298 364 L 214 244 L 214 364 Z" />
-  <rect x="234" y="132" width="44" height="14" fill="#9A7438" />
-</svg>

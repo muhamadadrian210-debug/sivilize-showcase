@@ -142,11 +142,10 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
       <header className="sticky top-0 z-40 bg-[#0B1120] text-white border-b-2 border-[#EAB308]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
-            <BrandLogo slug={SLUG} size={42} />
-            <div>
-              <div className="font-space text-lg font-bold leading-tight">LSJ EXPRESS</div>
-              <div className="text-xs text-[#EAB308]">Kargo Laut &amp; Udara Jakarta - Surabaya - Kupang</div>
-            </div>
+            <BrandLogo slug={SLUG} size={40} />
+            <span className="hidden md:inline text-xs text-[#EAB308] border-l border-slate-700 pl-3">
+              Kargo Laut &amp; Udara Jakarta - Surabaya - Kupang
+            </span>
           </Link>
 
           <nav aria-label="Navigasi LSJ Express" className="flex flex-wrap items-center gap-1 sm:gap-2">
