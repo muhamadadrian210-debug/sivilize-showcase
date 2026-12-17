@@ -2,10 +2,13 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { BookOpenCheck, CheckCircle2, FileCheck2, Landmark, Scale } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { BookOpenCheck, FileCheck2, Landmark, Scale } from 'lucide-react';
 import { DemoSubpage } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
 import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
+import { saveDraft } from '@/lib/booking-store';
+import { KontakBookingSection } from '@/components/KontakBookingSection';
 
 interface PracticeArea {
   id: 'corporate' | 'agraria' | 'litigasi';
@@ -55,12 +58,20 @@ const PRACTICES: PracticeArea[] = [
 ];
 
 export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
+  const router = useRouter();
   const [activeId, setActiveId] = useState<PracticeArea['id']>('corporate');
-  const [company, setCompany] = useState('');
-  const [topic, setTopic] = useState('Telaah Kontrak Perusahaan');
-  const [refCode, setRefCode] = useState<string | null>(null);
 
   const activePractice = PRACTICES.find((p) => p.id === activeId) ?? PRACTICES[0];
+
+  const handleRequestConsultation = () => {
+    saveDraft('ph-fernandez-law', {
+      itemTitle: `Konsultasi: ${activePractice.title}`,
+      details: activePractice.lead,
+      estimatedTotal: 'Sesi Konsultasi Awal',
+      updatedAt: new Date().toISOString(),
+    });
+    router.push('/demo/ph-fernandez-law/kontak');
+  };
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#0D1B2A] flex flex-col">
@@ -69,6 +80,7 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
         brandName="Kantor Pengacara PH. Fernandez, SH."
         subtitle="Jl. El Tari II No. 3, Kota Kupang, NTT"
         serviceTabLabel="Bidang Praktik"
+        ctaLabel="Jadwal Konsultasi"
         page={page}
         logo={
           <div className="h-9 w-9 shrink-0 border border-[#0D1B2A] bg-[#0D1B2A] text-white flex items-center justify-center">
@@ -95,22 +107,22 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
                   Pendampingan hukum yang jelas, terstruktur, dan menjaga kepastian usaha Anda.
                 </h1>
                 <p className="mt-4 text-base text-[#334155] leading-relaxed max-w-[65ch] text-pretty">
-                  Konsep redesain Kantor Pengacara PH. Fernandez, SH. menyajikan struktur bidang
-                  praktik, alur konsultasi awal, dan formulir penerbitan nomor berkas tertutup bagi
-                  klien perorangan maupun badan usaha di Kupang.
+                  Kantor Pengacara PH. Fernandez, SH. menangani pendampingan perkara perdata,
+                  pertanahan, korporasi, serta tata usaha negara dengan jadwal pertemuan privat di
+                  kawasan El Tari Kupang.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
                     href="/demo/ph-fernandez-law/layanan"
                     className="inline-flex min-h-[44px] items-center bg-[#0D1B2A] px-5 text-sm font-semibold text-white hover:bg-[#7C2D36] active:scale-[0.96] transition-transform duration-150 ease-out"
                   >
-                    Pelajari Bidang Praktik & Konsultasi
+                    Pelajari Bidang Praktik
                   </Link>
                   <Link
                     href="/demo/ph-fernandez-law/kontak"
                     className="inline-flex min-h-[44px] items-center border border-[#0D1B2A] px-5 text-sm font-semibold text-[#0D1B2A] hover:bg-[#ECE8DD] active:scale-[0.96] transition-transform duration-150 ease-out"
                   >
-                    Alamat Kantor El Tari II
+                    Jadwalkan Pertemuan
                   </Link>
                 </div>
               </div>
@@ -169,122 +181,77 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
                   ))}
                 </div>
 
-                <div className="lg:col-span-8 bg-white border border-[#D8D4C9] p-6 sm:p-8">
-                  <div className="text-xs font-bold text-[#7C2D36]">Fokus Pendampingan</div>
-                  <h2 className="font-merriweather text-2xl font-bold mt-2">{activePractice.title}</h2>
-                  <p className="mt-2 text-sm font-semibold text-[#1E293B]">{activePractice.lead}</p>
-                  <p className="mt-3 text-sm text-[#475569] leading-relaxed">{activePractice.summary}</p>
-                  <ul className="mt-5 pt-4 border-t border-[#ECE9E1] space-y-2 text-sm">
-                    {activePractice.deliverables.map((d) => (
-                      <li key={d} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#7C2D36] shrink-0" />
-                        <span>{d}</span>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="lg:col-span-8 bg-white border border-[#D8D4C9] p-6 sm:p-8 flex flex-col justify-between gap-6">
+                  <div>
+                    <div className="text-xs font-bold text-[#7C2D36]">Fokus Pendampingan</div>
+                    <h2 className="font-merriweather text-2xl font-bold mt-2">
+                      {activePractice.title}
+                    </h2>
+                    <p className="mt-2 text-sm font-semibold text-[#1E293B]">
+                      {activePractice.lead}
+                    </p>
+                    <p className="mt-3 text-sm text-[#475569] leading-relaxed">
+                      {activePractice.summary}
+                    </p>
+                    <ul className="mt-5 pt-4 border-t border-[#ECE9E1] space-y-2 text-sm">
+                      {activePractice.deliverables.map((d) => (
+                        <li key={d} className="flex items-start gap-2">
+                          <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#7C2D36] shrink-0" />
+                          <span>{d}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <button
+                      type="button"
+                      onClick={handleRequestConsultation}
+                      className="min-h-[48px] bg-[#0D1B2A] px-6 text-sm font-semibold text-white hover:bg-[#7C2D36] active:scale-[0.96] transition-transform duration-150 ease-out"
+                    >
+                      Ajukan Konsultasi Bidang Ini
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="bg-[#0D1B2A] text-[#FAF9F6] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-5 space-y-3">
-                <h2 className="font-merriweather text-2xl sm:text-3xl font-bold">
-                  Pengajuan Jadwal Konsultasi Awal
-                </h2>
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  Terbitkan nomor registrasi berkas untuk menjadwalkan pertemuan tatap muka di
-                  Jalan El Tari II No. 3, Kupang.
-                </p>
-              </div>
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setRefCode('PHF-KOE-2026-418');
-                }}
-                className="lg:col-span-7 space-y-4"
-              >
-                <div>
-                  <label htmlFor="phf-company" className="block text-xs font-semibold mb-1.5">
-                    Nama Klien / Perusahaan
-                  </label>
-                  <input
-                    id="phf-company"
-                    type="text"
-                    required
-                    value={company}
-                    onChange={(e) => {
-                      setCompany(e.target.value);
-                      setRefCode(null);
-                    }}
-                    placeholder="Contoh: Bpk. Hendrik / PT Timor Karya"
-                    className="min-h-[44px] w-full bg-[#16283D] border border-slate-600 px-3.5 text-base sm:text-sm text-white"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="phf-topic" className="block text-xs font-semibold mb-1.5">
-                    Pokok Konsultasi
-                  </label>
-                  <select
-                    id="phf-topic"
-                    value={topic}
-                    onChange={(e) => setTopic(e.target.value)}
-                    className="min-h-[44px] w-full bg-[#16283D] border border-slate-600 px-3.5 text-base sm:text-sm text-white"
-                  >
-                    <option>Telaah Kontrak Perusahaan</option>
-                    <option>Pemeriksaan Sertifikat & Sengketa Tanah</option>
-                    <option>Pendampingan Perkara Perdata / PTUN</option>
-                  </select>
-                </div>
-                {refCode ? (
-                  <div className="border border-[#7C2D36] bg-[#16283D] p-4 text-sm flex items-start gap-2.5">
-                    <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
-                    <span>
-                      Simulasi registrasi atas nama <strong>{company}</strong> ({topic}) dicatat
-                      dengan kode <strong className="font-mono text-[#FCA5A5]">{refCode}</strong>.
-                    </span>
-                  </div>
-                ) : (
-                  <button
-                    type="submit"
-                    className="min-h-[48px] w-full bg-[#7C2D36] font-semibold text-sm text-white hover:bg-[#963843] active:scale-[0.96] transition-transform duration-150 ease-out"
-                  >
-                    Terbitkan Nomor Registrasi Simulasi
-                  </button>
-                )}
-              </form>
+            <div className="relative aspect-[21/9] w-full overflow-hidden border border-[#C9C3B6] ring-1 ring-inset ring-black/10">
+              <img
+                src={DEMO_IMAGES.fernandezOffice}
+                alt="Area kerja dan arsip berkas hukum kantor advokat"
+                className="h-full w-full object-cover"
+              />
             </div>
           </section>
         )}
 
         {page === 'kontak' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-6 space-y-4">
-              <h1 className="font-merriweather text-3xl sm:text-4xl font-bold">
-                Kantor & Alamat Jalan El Tari II
-              </h1>
-              <p className="text-sm text-[#334155] leading-relaxed max-w-[65ch]">
-                Berlokasi di kawasan perkantoran El Tari Kota Kupang, dekat Pengadilan Tinggi
-                maupun instansi layanan publik terkait.
-              </p>
-              <div className="bg-white border border-[#D8D4C9] p-6 space-y-2 text-sm">
-                <div>
-                  <strong>Alamat:</strong> Jl. El Tari II No. 3, Kota Kupang, NTT
-                </div>
-                <div>
-                  <strong>Penerimaan Tamu:</strong> Senin - Jumat, berdasarkan perjanjian waktu.
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6 relative aspect-[16/10] w-full overflow-hidden border border-[#C9C3B6] ring-1 ring-inset ring-black/10">
-              <img
-                src={DEMO_IMAGES.fernandezOffice}
-                alt="Area kerja dan arsip kantor hukum modern"
-                className="h-full w-full object-cover"
-              />
-            </div>
-          </section>
+          <KontakBookingSection
+            slug="ph-fernandez-law"
+            brandName="Kantor Pengacara PH. Fernandez, SH."
+            prefix="PHF"
+            theme="light"
+            accentBgClass="bg-[#0D1B2A] hover:bg-[#7C2D36]"
+            headingFontClass="font-merriweather"
+            address="Jl. El Tari II No. 3, Kota Kupang, Nusa Tenggara Timur"
+            hours="Senin - Jumat, 09.00 - 17.00 WITA (Dengan Perjanjian)"
+            mapsQuery="Kantor+Pengacara+PH+Fernandez+Kupang"
+            pageTitle="Lokasi Kantor & Pendaftaran Konsultasi"
+            pageIntro="Berlokasi di Jalan El Tari II No. 3 Kupang. Kirimkan ringkasan pokok perkara untuk menjadwalkan sesi pertemuan tertutup."
+            formTitle="Formulir Jadwal Konsultasi Hukum"
+            nameLabel="Nama Lengkap Klien / Badan Usaha"
+            namePlaceholder="Contoh: Bpk. Hendrik / PT Mitra Timur"
+            dateLabel="Usulan Tanggal Pertemuan"
+            notesPlaceholder="Pokok permasalahan singkat atau jenis berkas yang ingin ditelaah"
+            submitLabel="Daftarkan Berkas & Terbitkan Nomor Referensi"
+            defaultSummary="Konsultasi Hukum Perdata, Pertanahan & Korporasi"
+            defaultTotal="Pertemuan Tatap Muka"
+            highlights={[
+              'Lokasi dekat kawasan Pengadilan Tinggi dan perkantoran El Tari Kupang.',
+              'Seluruh informasi perkara awal dijaga kerahasiaannya.',
+            ]}
+          />
         )}
       </main>
 
@@ -292,6 +259,7 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
         slug="ph-fernandez-law"
         brandName="Kantor Pengacara PH. Fernandez, SH."
         address="Jl. El Tari II No. 3, Kota Kupang, Nusa Tenggara Timur"
+        hours="Senin - Jumat, 09.00 - 17.00 WITA"
         mapsQuery="Kantor+Pengacara+PH+Fernandez+Kupang"
         serviceTabLabel="Bidang Praktik"
         footerClassName="border-[#D8D4C9] bg-[#F2EFE8] text-[#0D1B2A]"

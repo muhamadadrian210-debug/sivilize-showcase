@@ -25,6 +25,19 @@ body {
   }
 }
 
+@media print {
+  header,
+  footer,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

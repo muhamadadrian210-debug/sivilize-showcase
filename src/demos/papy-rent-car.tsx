@@ -2,10 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Car, CheckCircle2, Fuel, MapPin, Minus, Plus, ShieldCheck, Users } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Car, Fuel, Minus, Plus, ShieldCheck, Users } from 'lucide-react';
 import { DemoSubpage } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
 import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
+import { saveDraft } from '@/lib/booking-store';
+import { KontakBookingSection } from '@/components/KontakBookingSection';
 
 type FleetCat = 'Semua' | 'MPV' | 'SUV 4x4' | 'Minibus Wisata';
 
@@ -72,18 +75,27 @@ function formatIDR(v: number) {
 }
 
 export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
+  const router = useRouter();
   const [category, setCategory] = useState<FleetCat>('Semua');
   const [withDriver, setWithDriver] = useState(true);
   const [days, setDays] = useState(3);
-  const [selectedCar, setSelectedCar] = useState<CarUnit | null>(null);
-  const [customerName, setCustomerName] = useState('');
-  const [pickupPoint, setPickupPoint] = useState('Bandara El Tari Kupang');
-  const [contactSent, setContactSent] = useState(false);
 
   const visibleFleet = useMemo(() => {
     if (category === 'Semua') return FLEET;
     return FLEET.filter((c) => c.category === category);
   }, [category]);
+
+  const handleBookUnit = (car: CarUnit) => {
+    const daily = withDriver ? car.withDriverRate : car.selfDriveRate;
+    const total = daily * days;
+    saveDraft('papy-rent-car', {
+      itemTitle: car.name,
+      details: `${days} hari · ${withDriver ? 'Dengan Sopir' : 'Lepas Kunci'} · ${car.transmission}`,
+      estimatedTotal: formatIDR(total),
+      updatedAt: new Date().toISOString(),
+    });
+    router.push('/demo/papy-rent-car/kontak');
+  };
 
   return (
     <div className="min-h-screen bg-[#111315] text-[#F4F4F5] flex flex-col">
@@ -92,6 +104,7 @@ export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
         brandName="Papy Rent Car Kupang"
         subtitle="Rental Mobil Harian, Dinas & Wisata Kupang"
         serviceTabLabel="Armada & Tarif"
+        ctaLabel="Pesan Unit"
         page={page}
         logo={
           <div className="h-9 w-9 shrink-0 rounded-lg bg-[#DC2626] text-white flex items-center justify-center">
@@ -128,7 +141,7 @@ export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
                       href="/demo/papy-rent-car/layanan"
                       className="inline-flex min-h-[44px] items-center rounded-xl bg-[#DC2626] px-5 text-sm font-bold text-white hover:bg-red-500 active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
-                      Lihat Semua Armada & Hitung Tarif
+                      Lihat Semua Armada & Tarif
                     </Link>
                     <Link
                       href="/demo/papy-rent-car/kontak"
@@ -159,16 +172,16 @@ export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
             <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
               <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
                 <div>
-                  <h2 className="font-space text-2xl sm:text-3xl font-bold">Unit Populer Minggu Ini</h2>
+                  <h2 className="font-space text-2xl sm:text-3xl font-bold">Unit Siap Pakai</h2>
                   <p className="text-sm text-zinc-400 mt-1">
-                    Seluruh unit menjalani inspeksi rem, ban, dan kebersihan kabin sebelum serah terima.
+                    Seluruh kendaraan diperiksa kondisi mesin, AC, dan ban sebelum penyerahan.
                   </p>
                 </div>
                 <Link
                   href="/demo/papy-rent-car/layanan"
                   className="inline-flex min-h-[44px] items-center rounded-lg border border-zinc-700 px-4 text-sm font-semibold text-white hover:bg-zinc-800"
                 >
-                  Simulasi Harga Lengkap
+                  Hitung Tarif Lengkap
                 </Link>
               </div>
 
@@ -193,12 +206,13 @@ export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
                         <span className="font-mono text-sm font-bold tabular-nums">
                           {formatIDR(car.selfDriveRate)} / hari
                         </span>
-                        <Link
-                          href="/demo/papy-rent-car/layanan"
-                          className="text-xs font-semibold text-red-400 hover:text-red-300"
+                        <button
+                          type="button"
+                          onClick={() => handleBookUnit(car)}
+                          className="min-h-[40px] rounded-lg bg-[#DC2626] px-3 text-xs font-semibold text-white hover:bg-red-500 active:scale-[0.96] transition-transform duration-150 ease-out"
                         >
                           Pesan Unit
-                        </Link>
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -215,8 +229,8 @@ export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
                 Daftar Armada & Kalkulator Sewa Harian
               </h1>
               <p className="mt-2 text-sm text-zinc-300 text-pretty">
-                Atur kategori kendaraan, pilihan lepas kunci atau sopir, serta jumlah hari sewa
-                untuk melihat perkiraan biaya secara langsung.
+                Pilih kelas kendaraan, layanan lepas kunci atau sopir, dan jumlah hari, lalu klik
+                Pesan Unit untuk mengisi jadwal pengambilan.
               </p>
             </div>
 
@@ -289,14 +303,11 @@ export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
               {visibleFleet.map((car) => {
                 const daily = withDriver ? car.withDriverRate : car.selfDriveRate;
                 const total = daily * days;
-                const isSelected = selectedCar?.id === car.id;
 
                 return (
                   <div
                     key={car.id}
-                    className={`rounded-2xl border overflow-hidden flex flex-col justify-between ${
-                      isSelected ? 'bg-zinc-900 border-[#DC2626]' : 'bg-zinc-900/70 border-zinc-800'
-                    }`}
+                    className="rounded-2xl border border-zinc-800 bg-zinc-900/70 overflow-hidden flex flex-col justify-between"
                   >
                     <div>
                       <div className="relative aspect-[16/10] w-full overflow-hidden ring-1 ring-inset ring-white/10">
@@ -333,124 +344,45 @@ export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
                       </div>
                       <button
                         type="button"
-                        onClick={() => setSelectedCar(car)}
+                        onClick={() => handleBookUnit(car)}
                         className="w-full min-h-[44px] rounded-xl bg-[#DC2626] text-sm font-bold text-white hover:bg-red-500 active:scale-[0.96] transition-transform duration-150 ease-out"
                       >
-                        Pilih Unit Ini
+                        Pesan Unit Ini
                       </button>
                     </div>
                   </div>
                 );
               })}
             </div>
-
-            {selectedCar && (
-              <div className="mt-8 rounded-2xl border border-emerald-600 bg-emerald-950/60 p-5 flex items-start gap-3 text-sm text-emerald-100">
-                <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
-                <div>
-                  Pilihan sementara: <strong>{selectedCar.name}</strong> selama{' '}
-                  <strong>{days} hari</strong> ({withDriver ? 'Dengan Sopir' : 'Lepas Kunci'}),
-                  estimasi total{' '}
-                  <strong className="font-mono tabular-nums">
-                    {formatIDR(
-                      (withDriver ? selectedCar.withDriverRate : selectedCar.selfDriveRate) * days
-                    )}
-                  </strong>
-                  . Lanjutkan konfirmasi jadwal di halaman{' '}
-                  <Link href="/demo/papy-rent-car/kontak" className="underline font-bold">
-                    Profil & Kontak
-                  </Link>
-                  .
-                </div>
-              </div>
-            )}
           </section>
         )}
 
         {page === 'kontak' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-6 space-y-6">
-              <div>
-                <h1 className="font-space text-3xl sm:text-4xl font-bold">
-                  Syarat Sewa & Lokasi Pengambilan
-                </h1>
-                <p className="mt-2 text-sm text-zinc-300 leading-relaxed max-w-[65ch]">
-                  Penyerahan unit dapat dilakukan langsung di garasi Kota Kupang maupun
-                  antar-jemput kedatangan di Bandara El Tari dan hotel area kota.
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-6 space-y-3 text-sm">
-                <h2 className="font-bold text-base">Ketentuan Lepas Kunci & Dinas</h2>
-                <ul className="space-y-2 text-zinc-300">
-                  <li>1. Menunjukkan KTP aktif, SIM A yang masih berlaku, dan bukti tiket PP/hotel.</li>
-                  <li>2. Pemakaian luar kota (Soe, Kefa, Atambua) disarankan paket dengan sopir.</li>
-                  <li>3. Harga sewa belum termasuk bahan bakar, parkir, dan makan sopir luar kota.</li>
-                </ul>
-                <div className="pt-3 flex items-center gap-2 text-xs text-red-400 font-semibold">
-                  <MapPin className="h-4 w-4" />
-                  <span>Area layanan utama: Kota Kupang & Pulau Timor</span>
-                </div>
-              </div>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setContactSent(true);
-              }}
-              className="lg:col-span-6 rounded-2xl border border-zinc-800 bg-zinc-900 p-6 sm:p-8 space-y-4"
-            >
-              <h2 className="font-space text-2xl font-bold">Form Cek Ketersediaan Unit</h2>
-              <div>
-                <label htmlFor="papy-name" className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                  Nama Pemesan / Instansi
-                </label>
-                <input
-                  id="papy-name"
-                  type="text"
-                  required
-                  value={customerName}
-                  onChange={(e) => {
-                    setCustomerName(e.target.value);
-                    setContactSent(false);
-                  }}
-                  placeholder="Contoh: Bpk. Andre / Dinas Kehutanan"
-                  className="min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 text-base sm:text-sm text-white"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="papy-pickup" className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                  Titik Antar Unit
-                </label>
-                <select
-                  id="papy-pickup"
-                  value={pickupPoint}
-                  onChange={(e) => setPickupPoint(e.target.value)}
-                  className="min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 text-base sm:text-sm text-white"
-                >
-                  <option>Bandara El Tari Kupang</option>
-                  <option>Hotel / Kantor Area Oebobo & Fatululi</option>
-                  <option>Ambil Langsung di Lokasi Garasi Kupang</option>
-                </select>
-              </div>
-
-              {contactSent ? (
-                <div className="rounded-xl border border-emerald-600 bg-emerald-950/60 p-4 text-sm text-emerald-100">
-                  Permintaan jadwal atas nama <strong>{customerName}</strong> (antar di{' '}
-                  <strong>{pickupPoint}</strong>) telah dicatat pada halaman demo.
-                </div>
-              ) : (
-                <button
-                  type="submit"
-                  className="min-h-[48px] w-full rounded-xl bg-[#DC2626] font-bold text-sm text-white hover:bg-red-500 active:scale-[0.96] transition-transform duration-150 ease-out"
-                >
-                  Kirim Permintaan Ketersediaan
-                </button>
-              )}
-            </form>
-          </section>
+          <KontakBookingSection
+            slug="papy-rent-car"
+            brandName="Papy Rent Car Kupang"
+            prefix="PRC"
+            theme="dark"
+            accentBgClass="bg-[#DC2626] hover:bg-red-500"
+            headingFontClass="font-space"
+            address="Kota Kupang, Nusa Tenggara Timur"
+            hours="Buka 24 Jam (Antar-Jemput Bandara El Tari)"
+            mapsQuery="Papy+Rent+Car+Kupang+NTT"
+            pageTitle="Lokasi Penjemputan & Konfirmasi Booking"
+            pageIntro="Serah terima armada tersedia langsung di garasi Kota Kupang, Bandara El Tari, maupun hotel tempat Anda menginap."
+            formTitle="Formulir Pemesanan Armada"
+            nameLabel="Nama Lengkap Pemesan / Instansi"
+            namePlaceholder="Contoh: Bpk. Andre / Dinas PUPR"
+            dateLabel="Tanggal Mulai Sewa"
+            notesPlaceholder="Titik jemput (misal: Bandara El Tari jam 09.30) atau rute luar kota"
+            submitLabel="Konfirmasi & Terbitkan Kode Booking"
+            defaultSummary="Sewa Mobil Harian Papy Rent Car Kupang (3 Hari · Dengan Sopir)"
+            defaultTotal="Mulai Rp 375.000 / hari"
+            highlights={[
+              'Syarat lepas kunci: KTP aktif, SIM A berlaku, dan verifikasi jadwal tinggal.',
+              'Layanan sopir menguasai rute Kota Kupang, Soe, Kefa, dan Atambua.',
+            ]}
+          />
         )}
       </main>
 
@@ -458,6 +390,7 @@ export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
         slug="papy-rent-car"
         brandName="Papy Rent Car Kupang"
         address="Kota Kupang, Nusa Tenggara Timur"
+        hours="Buka 24 Jam · Antar-Jemput Bandara El Tari"
         mapsQuery="Papy+Rent+Car+Kupang+NTT"
         serviceTabLabel="Armada & Tarif"
         footerClassName="border-zinc-800 bg-[#0B0C0E] text-zinc-200"

@@ -2,10 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { BedDouble, Check, CheckCircle2, Coffee, MapPin, PlaneLanding, Utensils } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { BedDouble, Check, Coffee, MapPin, PlaneLanding, Utensils } from 'lucide-react';
 import { DemoSubpage } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
 import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
+import { saveDraft } from '@/lib/booking-store';
+import { KontakBookingSection } from '@/components/KontakBookingSection';
 
 interface RoomType {
   id: 'deluxe' | 'executive' | 'family';
@@ -60,13 +63,11 @@ function formatIDR(v: number) {
 }
 
 export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
+  const router = useRouter();
   const [activeRoomId, setActiveRoomId] = useState<'deluxe' | 'executive' | 'family'>('deluxe');
   const [nights, setNights] = useState(2);
   const [addBreakfast, setAddBreakfast] = useState(true);
   const [addPickup, setAddPickup] = useState(false);
-  const [booked, setBooked] = useState(false);
-  const [guestName, setGuestName] = useState('');
-  const [inquirySent, setInquirySent] = useState(false);
 
   const activeRoom = useMemo(
     () => ROOMS.find((r) => r.id === activeRoomId) ?? ROOMS[0],
@@ -80,6 +81,20 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
     return { room, breakfast, pickup, grand: room + breakfast + pickup };
   }, [activeRoom, nights, addBreakfast, addPickup]);
 
+  const handleProceedReservation = () => {
+    const extras: string[] = [`${nights} malam`];
+    if (addBreakfast) extras.push('Sarapan 2 Tamu');
+    if (addPickup) extras.push('Jemput El Tari');
+
+    saveDraft('naka-hotel-kupang', {
+      itemTitle: activeRoom.name,
+      details: extras.join(' · '),
+      estimatedTotal: formatIDR(total.grand),
+      updatedAt: new Date().toISOString(),
+    });
+    router.push('/demo/naka-hotel-kupang/kontak');
+  };
+
   return (
     <div className="min-h-screen bg-[#F5F2EB] text-[#1C1B19] flex flex-col">
       <DemoHeader
@@ -87,6 +102,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
         brandName="Naka Hotel Kupang"
         subtitle="Jl. Frans Seda No. 21, Fatululi, Oebobo"
         serviceTabLabel="Kamar & Reservasi"
+        ctaLabel="Booking Kamar"
         page={page}
         logo={
           <div className="h-9 w-9 shrink-0 border border-[#1C1B19] bg-[#1C1B19] text-[#F5F2EB] flex items-center justify-center font-cormorant text-xl font-bold">
@@ -103,71 +119,69 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
 
       <main className="flex-1">
         {page === 'beranda' && (
-          <>
-            <section className="mx-auto max-w-6xl px-4 sm:px-6 pt-12 pb-12">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-                <div className="lg:col-span-8">
-                  <p className="text-sm font-semibold text-[#83602B] mb-3">
-                    Akomodasi Pusat Kota Kupang
-                  </p>
-                  <h1 className="font-cormorant text-4xl sm:text-6xl font-semibold leading-[1.06] text-balance break-words min-w-0">
-                    Istirahat nyaman di koridor bisnis Jalan Frans Seda, Fatululi.
-                  </h1>
-                </div>
-                <div className="lg:col-span-4 border-l-2 border-[#9A7438] pl-5">
-                  <p className="text-sm text-[#4A463F] leading-relaxed text-pretty">
-                    Berlokasi strategis dekat perkantoran pemerintahan, pusat perbelanjaan, dan
-                    hanya sekitar 15 menit menuju Bandara El Tari Kupang.
-                  </p>
-                </div>
+          <section className="mx-auto max-w-6xl px-4 sm:px-6 pt-12 pb-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+              <div className="lg:col-span-8">
+                <p className="text-sm font-semibold text-[#83602B] mb-3">
+                  Akomodasi Pusat Kota Kupang
+                </p>
+                <h1 className="font-cormorant text-4xl sm:text-6xl font-semibold leading-[1.06] text-balance break-words min-w-0">
+                  Istirahat nyaman di koridor bisnis Jalan Frans Seda, Fatululi.
+                </h1>
               </div>
+              <div className="lg:col-span-4 border-l-2 border-[#9A7438] pl-5">
+                <p className="text-sm text-[#4A463F] leading-relaxed text-pretty">
+                  Berlokasi strategis dekat perkantoran pemerintahan, pusat perbelanjaan, dan hanya
+                  sekitar 15 menit menuju Bandara El Tari Kupang.
+                </p>
+              </div>
+            </div>
 
-              <div className="mt-8 relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-black/10 shadow-md">
-                <img
-                  src={DEMO_IMAGES.nakaHero}
-                  alt="Area kolam dan suasana tenang konsep Naka Hotel Kupang"
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1C1B19]/75 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#F5F2EB]">
-                  <span className="font-semibold">Jl. Frans Seda No. 21, Fatululi, Kota Kupang</span>
-                  <Link
-                    href="/demo/naka-hotel-kupang/layanan"
-                    className="rounded-lg bg-[#9A7438] px-4 py-2 font-semibold text-white hover:bg-[#AD8442]"
-                  >
-                    Cek Tipe Kamar & Tarif
-                  </Link>
-                </div>
+            <div className="mt-8 relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-black/10 shadow-md">
+              <img
+                src={DEMO_IMAGES.nakaHero}
+                alt="Area kolam dan suasana tenang Naka Hotel Kupang"
+                className="h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1C1B19]/75 via-transparent to-transparent" />
+              <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#F5F2EB]">
+                <span className="font-semibold">Jl. Frans Seda No. 21, Fatululi, Kota Kupang</span>
+                <Link
+                  href="/demo/naka-hotel-kupang/layanan"
+                  className="rounded-lg bg-[#9A7438] px-4 py-2 font-semibold text-white hover:bg-[#AD8442]"
+                >
+                  Cek Tipe Kamar & Tarif
+                </Link>
               </div>
+            </div>
 
-              <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-                {[
-                  { icon: MapPin, t: 'Pusat Bisnis Oebobo', d: 'Dekat kantor dinas, perbankan, dan restoran di Jalan Frans Seda.' },
-                  { icon: Utensils, t: 'Restoran & Ruang Rapat', d: 'Tersedia paket sarapan dan aula pertemuan untuk kegiatan instansi.' },
-                  { icon: PlaneLanding, t: 'Akses Bandara El Tari', d: 'Mobilitas cepat sekitar 15 menit dari dan menuju bandara.' },
-                ].map((f) => {
-                  const Icon = f.icon;
-                  return (
-                    <div key={f.t} className="rounded-xl border border-[#DFD8CA] bg-white p-6">
-                      <Icon className="h-5 w-5 text-[#9A7438] mb-3" />
-                      <h2 className="font-bold text-base">{f.t}</h2>
-                      <p className="text-sm text-[#575248] mt-1 leading-relaxed">{f.d}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          </>
+            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+              {[
+                { icon: MapPin, t: 'Pusat Bisnis Oebobo', d: 'Dekat kantor dinas, perbankan, dan restoran di Jalan Frans Seda.' },
+                { icon: Utensils, t: 'Restoran & Ruang Rapat', d: 'Tersedia paket sarapan dan aula pertemuan untuk kegiatan instansi.' },
+                { icon: PlaneLanding, t: 'Akses Bandara El Tari', d: 'Mobilitas cepat sekitar 15 menit dari dan menuju bandara.' },
+              ].map((f) => {
+                const Icon = f.icon;
+                return (
+                  <div key={f.t} className="rounded-xl border border-[#DFD8CA] bg-white p-6">
+                    <Icon className="h-5 w-5 text-[#9A7438] mb-3" />
+                    <h2 className="font-bold text-base">{f.t}</h2>
+                    <p className="text-sm text-[#575248] mt-1 leading-relaxed">{f.d}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         )}
 
         {page === 'layanan' && (
           <section className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
             <div className="mb-8">
               <h1 className="font-cormorant text-3xl sm:text-5xl font-semibold text-balance">
-                Pilihan Kamar & Simulasi Menginap
+                Pilihan Kamar & Kalkulator Menginap
               </h1>
               <p className="text-sm text-[#575248] mt-1">
-                Pilih tipe kamar dan durasi malam untuk menghitung perkiraan biaya menginap Anda.
+                Pilih tipe kamar dan durasi malam lalu lanjutkan ke halaman konfirmasi reservasi.
               </p>
             </div>
 
@@ -178,10 +192,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                     <button
                       key={room.id}
                       type="button"
-                      onClick={() => {
-                        setActiveRoomId(room.id);
-                        setBooked(false);
-                      }}
+                      onClick={() => setActiveRoomId(room.id)}
                       className={`min-h-[44px] px-4 rounded-lg text-sm font-medium border active:scale-[0.96] transition-transform duration-150 ease-out ${
                         activeRoomId === room.id
                           ? 'bg-[#1C1B19] text-[#F5F2EB] border-[#1C1B19]'
@@ -235,7 +246,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
 
               <div className="lg:col-span-5 rounded-2xl bg-[#1C1B19] text-[#F5F2EB] p-6 sm:p-8 flex flex-col justify-between">
                 <div className="space-y-5">
-                  <div className="text-xs font-semibold text-[#D8B67C]">Rincian Simulasi</div>
+                  <div className="text-xs font-semibold text-[#D8B67C]">Rincian Tarif Kamar</div>
 
                   <div>
                     <div className="flex justify-between text-sm mb-2">
@@ -247,10 +258,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                         <button
                           key={n}
                           type="button"
-                          onClick={() => {
-                            setNights(n);
-                            setBooked(false);
-                          }}
+                          onClick={() => setNights(n)}
                           className={`min-h-[44px] rounded-lg border text-sm font-medium ${
                             nights === n
                               ? 'bg-[#9A7438] border-[#9A7438] text-white'
@@ -269,10 +277,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                         <input
                           type="checkbox"
                           checked={addBreakfast}
-                          onChange={(e) => {
-                            setAddBreakfast(e.target.checked);
-                            setBooked(false);
-                          }}
+                          onChange={(e) => setAddBreakfast(e.target.checked)}
                           className="h-4 w-4 accent-[#9A7438]"
                         />
                         <Coffee className="h-4 w-4 text-[#D8B67C]" />
@@ -286,10 +291,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                         <input
                           type="checkbox"
                           checked={addPickup}
-                          onChange={(e) => {
-                            setAddPickup(e.target.checked);
-                            setBooked(false);
-                          }}
+                          onChange={(e) => setAddPickup(e.target.checked)}
                           className="h-4 w-4 accent-[#9A7438]"
                         />
                         <PlaneLanding className="h-4 w-4 text-[#D8B67C]" />
@@ -317,7 +319,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                       </div>
                     )}
                     <div className="flex justify-between items-baseline pt-3 border-t border-[#34312C]">
-                      <span className="font-semibold">Total Perkiraan</span>
+                      <span className="font-semibold">Total Biaya</span>
                       <span className="font-cormorant text-3xl font-semibold text-[#E8C892] tabular-nums">
                         {formatIDR(total.grand)}
                       </span>
@@ -326,20 +328,13 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                 </div>
 
                 <div className="mt-6">
-                  {booked ? (
-                    <div className="rounded-lg border border-[#9A7438] bg-[#262420] p-4 text-xs leading-relaxed">
-                      Simulasi pemesanan <strong>{activeRoom.name}</strong> ({nights} malam)
-                      tersimpan pada demo ini.
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setBooked(true)}
-                      className="w-full min-h-[48px] rounded-lg bg-[#9A7438] text-sm font-semibold text-white hover:bg-[#AE8646] active:scale-[0.96] transition-transform duration-150 ease-out"
-                    >
-                      Kunci Simulasi Pemesanan
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={handleProceedReservation}
+                    className="w-full min-h-[48px] rounded-lg bg-[#9A7438] text-sm font-semibold text-white hover:bg-[#AE8646] active:scale-[0.96] transition-transform duration-150 ease-out"
+                  >
+                    Lanjutkan ke Data Tamu
+                  </button>
                 </div>
               </div>
             </div>
@@ -347,68 +342,31 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
         )}
 
         {page === 'kontak' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-6 space-y-5">
-              <h1 className="font-cormorant text-3xl sm:text-4xl font-semibold">
-                Lokasi & Kebijakan Check-In
-              </h1>
-              <p className="text-sm text-[#4A463F] leading-relaxed max-w-[65ch]">
-                Konsep redesain Naka Hotel Kupang memudahkan tamu rombongan maupun dinas memesan
-                kamar sekaligus menanyakan ketersediaan ruang rapat.
-              </p>
-              <div className="rounded-xl border border-[#DFD8CA] bg-white p-6 space-y-2.5 text-sm">
-                <div>
-                  <strong>Alamat:</strong> Jl. Frans Seda No. 21, Fatululi, Kec. Oebobo, Kota Kupang
-                </div>
-                <div>
-                  <strong>Check-in:</strong> 14.00 WITA | <strong>Check-out:</strong> 12.00 WITA
-                </div>
-                <div>
-                  <strong>Fasilitas Umum:</strong> Parkir luas, Wi-Fi area publik & kamar, ruang meeting.
-                </div>
-              </div>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setInquirySent(true);
-              }}
-              className="lg:col-span-6 rounded-2xl border border-[#DFD8CA] bg-white p-6 sm:p-8 space-y-4"
-            >
-              <h2 className="font-cormorant text-2xl font-semibold">Pertanyaan Kamar & Rombongan</h2>
-              <div>
-                <label htmlFor="naka-guest" className="block text-xs font-semibold mb-1.5">
-                  Nama Tamu / Penyelenggara
-                </label>
-                <input
-                  id="naka-guest"
-                  type="text"
-                  required
-                  value={guestName}
-                  onChange={(e) => {
-                    setGuestName(e.target.value);
-                    setInquirySent(false);
-                  }}
-                  placeholder="Contoh: Ibu Maria / Panitia Rakor Kupang"
-                  className="min-h-[44px] w-full rounded-lg border border-[#C9C0AF] px-3.5 text-base sm:text-sm"
-                />
-              </div>
-              {inquirySent ? (
-                <div className="rounded-lg bg-emerald-50 border border-emerald-700 p-4 text-sm text-emerald-950 flex items-start gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-emerald-700 shrink-0 mt-0.5" />
-                  <span>Pertanyaan atas nama {guestName} tercatat pada halaman demo.</span>
-                </div>
-              ) : (
-                <button
-                  type="submit"
-                  className="min-h-[48px] w-full rounded-lg bg-[#1C1B19] text-sm font-semibold text-white hover:bg-[#9A7438] active:scale-[0.96] transition-transform duration-150 ease-out"
-                >
-                  Kirim Permintaan Informasi
-                </button>
-              )}
-            </form>
-          </section>
+          <KontakBookingSection
+            slug="naka-hotel-kupang"
+            brandName="Naka Hotel Kupang"
+            prefix="NHK"
+            theme="light"
+            accentBgClass="bg-[#1C1B19] hover:bg-[#9A7438]"
+            headingFontClass="font-cormorant"
+            address="Jl. Frans Seda No. 21, Fatululi, Kec. Oebobo, Kota Kupang, NTT"
+            hours="Resepsionis 24 Jam · Check-in 14.00 / Check-out 12.00 WITA"
+            mapsQuery="Naka+Hotel+Kupang"
+            pageTitle="Lokasi Hotel & Reservasi Kamar"
+            pageIntro="Terletak di Jalan Frans Seda No. 21, Fatululi, dekat kawasan perkantoran dan akses Bandara El Tari Kupang."
+            formTitle="Formulir Reservasi Menginap"
+            nameLabel="Nama Tamu / Instansi"
+            namePlaceholder="Contoh: Ibu Maria / Panitia Rapat Kupang"
+            dateLabel="Tanggal Check-in"
+            notesPlaceholder="Permintaan kamar tenang, extra bed, atau jam kedatangan pesawat"
+            submitLabel="Konfirmasi & Terbitkan Kode Booking"
+            defaultSummary="Superior & Deluxe Room (2 Malam · Sarapan 2 Tamu)"
+            defaultTotal="Mulai Rp 620.000 / malam"
+            highlights={[
+              'Tersedia ruang pertemuan berkapasitas hingga 100 peserta rapat.',
+              'Gratis area parkir bagi tamu menginap dan kendaraan dinas.',
+            ]}
+          />
         )}
       </main>
 
@@ -416,6 +374,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
         slug="naka-hotel-kupang"
         brandName="Naka Hotel Kupang"
         address="Jl. Frans Seda No. 21, Fatululi, Kec. Oebobo, Kota Kupang, NTT"
+        hours="Resepsionis 24 Jam · Check-in 14.00 / Check-out 12.00 WITA"
         mapsQuery="Naka+Hotel+Kupang"
         serviceTabLabel="Kamar & Reservasi"
         footerClassName="border-[#DFD8CA] bg-[#EBE5D8] text-[#1C1B19]"

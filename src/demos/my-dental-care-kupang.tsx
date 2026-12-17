@@ -2,10 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { CalendarDays, CheckCircle2, Clock, HeartPulse, Shield, Stethoscope } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { CalendarDays, Clock, HeartPulse, Shield, Stethoscope } from 'lucide-react';
 import { DemoSubpage } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
 import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
+import { saveDraft } from '@/lib/booking-store';
+import { KontakBookingSection } from '@/components/KontakBookingSection';
 
 interface DoctorItem {
   id: string;
@@ -18,21 +21,21 @@ interface DoctorItem {
 const DOCTORS: DoctorItem[] = [
   {
     id: 'sp-ort',
-    name: 'Tim Spesialis Ortodonti (Behel)',
+    name: 'Poli Spesialis Ortodonti (Behel)',
     specialty: 'Ortodonti & Perapihan Gigi',
     days: ['Senin', 'Rabu', 'Sabtu'],
     slots: ['09.00', '11.00', '15.00', '17.30'],
   },
   {
     id: 'sp-kg',
-    name: 'Tim Spesialis Konservasi Gigi',
+    name: 'Poli Spesialis Konservasi Gigi',
     specialty: 'Perawatan Saluran Akar & Tambal Estetik',
     days: ['Senin', 'Rabu'],
     slots: ['09.30', '13.30', '16.00', '19.00'],
   },
   {
     id: 'sp-bm',
-    name: 'Tim Spesialis Bedah Mulut',
+    name: 'Poli Spesialis Bedah Mulut',
     specialty: 'Operasi Gigi Bungsu & Impaksi',
     days: ['Rabu', 'Sabtu'],
     slots: ['10.00', '14.00', '16.30'],
@@ -40,20 +43,18 @@ const DOCTORS: DoctorItem[] = [
 ];
 
 const SERVICES = [
-  'Scaling & Pemeriksaan Lengkap + Kamera Intraoral',
-  'Konsultasi Pemasangan Behel (Ortodonti)',
-  'Perawatan Saluran Akar (Endodontik Mikroskop)',
-  'Tindakan Gigi Bungsu Impaksi (Bedah Mulut)',
+  'Scaling & Pemeriksaan Lengkap + Kamera Intraoral (Rp 320.000)',
+  'Konsultasi Pemasangan Behel Ortodonti (Rp 200.000)',
+  'Perawatan Saluran Akar / Penambalan (Mulai Rp 450.000)',
+  'Tindakan Gigi Bungsu Impaksi (Mulai Rp 1.500.000)',
 ];
 
 export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
+  const router = useRouter();
   const [selectedDay, setSelectedDay] = useState<'Semua' | 'Senin' | 'Rabu' | 'Sabtu'>('Semua');
   const [service, setService] = useState(SERVICES[0]);
   const [doctorId, setDoctorId] = useState(DOCTORS[0].id);
   const [slot, setSlot] = useState(DOCTORS[0].slots[0]);
-  const [patientName, setPatientName] = useState('');
-  const [confirmedCode, setConfirmedCode] = useState<string | null>(null);
-  const [questionSent, setQuestionSent] = useState(false);
 
   const visibleDoctors = useMemo(() => {
     if (selectedDay === 'Semua') return DOCTORS;
@@ -65,6 +66,16 @@ export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
     [doctorId]
   );
 
+  const handleConfirmSlot = () => {
+    saveDraft('my-dental-care-kupang', {
+      itemTitle: activeDoctor.name,
+      details: `${service} · Jam pilih ${slot} WITA`,
+      estimatedTotal: `Slot ${slot} WITA`,
+      updatedAt: new Date().toISOString(),
+    });
+    router.push('/demo/my-dental-care-kupang/kontak');
+  };
+
   return (
     <div className="min-h-screen bg-[#F3F9F7] text-[#0D4A42] flex flex-col">
       <DemoHeader
@@ -72,6 +83,7 @@ export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
         brandName="My Dental Care Kupang"
         subtitle="Jl. Frans Seda, Fatululi, Kec. Oebobo, Kota Kupang"
         serviceTabLabel="Jadwal & Antrean"
+        ctaLabel="Buat Janji"
         page={page}
         logo={
           <div className="h-9 w-9 shrink-0 rounded-xl bg-[#0D4A42] text-white flex items-center justify-center">
@@ -99,22 +111,22 @@ export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
                   Perawatan gigi terukur dengan dukungan dokter gigi spesialis di Kota Kupang.
                 </h1>
                 <p className="mt-4 text-base text-[#235750] leading-relaxed max-w-[65ch] text-pretty">
-                  Konsep redesain My Dental Care Kupang menonjolkan transparansi jadwal poli
-                  spesialis (Ortodonti, Konservasi Gigi, Bedah Mulut, Periodonsia) dan sistem
-                  pendaftaran kunjungan online tanpa antre lama.
+                  My Dental Care Kupang melayani pemeriksaan umum hingga perawatan spesialis
+                  Ortodonti, Konservasi Gigi, Bedah Mulut, dan Periodonsia dengan reservasi jadwal
+                  yang tertata rapi.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
                     href="/demo/my-dental-care-kupang/layanan"
                     className="inline-flex min-h-[44px] items-center rounded-xl bg-[#D95F43] px-5 text-sm font-semibold text-white hover:bg-[#BF4B31] active:scale-[0.96] transition-transform duration-150 ease-out"
                   >
-                    Cek Jadwal & Ambil Antrean
+                    Cek Jadwal & Pilih Jam Kunjungan
                   </Link>
                   <Link
                     href="/demo/my-dental-care-kupang/kontak"
                     className="inline-flex min-h-[44px] items-center rounded-xl border border-[#0D4A42] px-5 text-sm font-semibold text-[#0D4A42] hover:bg-[#0D4A42] hover:text-white active:scale-[0.96] transition-transform duration-150 ease-out"
                   >
-                    Lokasi & Jam Buka
+                    Lokasi Klinik & Kontak
                   </Link>
                 </div>
               </div>
@@ -149,7 +161,7 @@ export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
                 <div>
                   <h1 className="text-3xl font-bold">Jadwal Poli Spesialis & Reservasi</h1>
                   <p className="text-sm text-[#2B6860] mt-1">
-                    Saring jadwal poli berdasarkan hari kunjungan Anda.
+                    Saring jadwal poli berdasarkan hari, lalu pilih jam kunjungan.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -190,7 +202,7 @@ export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
                       onClick={() => {
                         setDoctorId(doc.id);
                         setSlot(doc.slots[0]);
-                        setConfirmedCode(null);
+                        document.getElementById('slot-picker')?.scrollIntoView({ behavior: 'smooth' });
                       }}
                       className="mt-5 w-full min-h-[44px] rounded-xl border border-[#0D4A42] text-sm font-semibold text-[#0D4A42] hover:bg-[#0D4A42] hover:text-white active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
@@ -201,7 +213,10 @@ export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
               </div>
             </div>
 
-            <div className="rounded-3xl bg-white border border-[#CFE5DF] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div
+              id="slot-picker"
+              className="rounded-3xl bg-white border border-[#CFE5DF] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8"
+            >
               <div className="lg:col-span-7 space-y-5">
                 <div className="flex items-center gap-2 text-sm font-bold text-[#D95F43]">
                   <CalendarDays className="h-5 w-5" />
@@ -214,10 +229,7 @@ export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
                   <select
                     id="mdc-service"
                     value={service}
-                    onChange={(e) => {
-                      setService(e.target.value);
-                      setConfirmedCode(null);
-                    }}
+                    onChange={(e) => setService(e.target.value)}
                     className="min-h-[44px] w-full rounded-xl border border-[#B5D6CD] bg-[#F8FCFB] px-3.5 text-base sm:text-sm"
                   >
                     {SERVICES.map((s) => (
@@ -235,10 +247,7 @@ export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
                       <button
                         key={s}
                         type="button"
-                        onClick={() => {
-                          setSlot(s);
-                          setConfirmedCode(null);
-                        }}
+                        onClick={() => setSlot(s)}
                         className={`min-h-[44px] rounded-xl px-4 text-sm font-semibold border ${
                           slot === s
                             ? 'bg-[#0D4A42] text-white border-[#0D4A42]'
@@ -249,23 +258,6 @@ export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
                       </button>
                     ))}
                   </div>
-                </div>
-
-                <div>
-                  <label htmlFor="mdc-patient" className="block text-sm font-semibold mb-1.5">
-                    Nama Pasien
-                  </label>
-                  <input
-                    id="mdc-patient"
-                    type="text"
-                    value={patientName}
-                    onChange={(e) => {
-                      setPatientName(e.target.value);
-                      setConfirmedCode(null);
-                    }}
-                    placeholder="Masukkan nama lengkap pasien"
-                    className="min-h-[44px] w-full rounded-xl border border-[#B5D6CD] px-3.5 text-base sm:text-sm"
-                  />
                 </div>
               </div>
 
@@ -282,25 +274,13 @@ export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
                   <div className="font-semibold">{service}</div>
                   <div className="text-xs text-[#2B6860]">{activeDoctor.name}</div>
                   <div className="text-lg font-extrabold text-[#D95F43]">Pukul {slot} WITA</div>
-                  {confirmedCode ? (
-                    <div className="rounded-xl bg-[#0D4A42] text-white p-4 text-xs space-y-1">
-                      <div className="flex items-center gap-2 font-bold">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-300" />
-                        <span>Kode Simulasi: {confirmedCode}</span>
-                      </div>
-                      <p className="text-teal-100">
-                        Untuk {patientName || 'Pasien'}, jadwal pukul {slot} WITA dicatat pada demo.
-                      </p>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmedCode(`MDC-${slot.replace('.', '')}`)}
-                      className="w-full min-h-[48px] rounded-xl bg-[#D95F43] font-semibold text-white hover:bg-[#BF4B31] active:scale-[0.96] transition-transform duration-150 ease-out"
-                    >
-                      Terbitkan Nomor Antrean
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={handleConfirmSlot}
+                    className="w-full min-h-[48px] rounded-xl bg-[#D95F43] font-semibold text-white hover:bg-[#BF4B31] active:scale-[0.96] transition-transform duration-150 ease-out"
+                  >
+                    Lanjut ke Data Pasien
+                  </button>
                 </div>
               </div>
             </div>
@@ -308,57 +288,30 @@ export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
         )}
 
         {page === 'kontak' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-6 space-y-5">
-              <h1 className="text-3xl sm:text-4xl font-bold">Lokasi Klinik & Info Kunjungan</h1>
-              <p className="text-sm text-[#235750] leading-relaxed max-w-[65ch]">
-                Terletak di koridor Jalan Frans Seda, Fatululi, Kota Kupang, agar mudah dijangkau
-                oleh pasien keluarga dan pekerja kantor.
-              </p>
-              <div className="rounded-2xl bg-white border border-[#CFE5DF] p-6 space-y-2.5 text-sm">
-                <div>
-                  <strong>Alamat:</strong> Jl. Frans Seda, Fatululi, Kec. Oebobo, Kota Kupang
-                </div>
-                <div>
-                  <strong>Layanan Tersedia:</strong> Ortodonti, Konservasi Gigi, Bedah Mulut, Periodonsia.
-                </div>
-              </div>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setQuestionSent(true);
-              }}
-              className="lg:col-span-6 rounded-2xl bg-white border border-[#CFE5DF] p-6 sm:p-8 space-y-4"
-            >
-              <h2 className="text-2xl font-bold">Tanya Jadwal Dokter Spesialis</h2>
-              <div>
-                <label htmlFor="mdc-q-name" className="block text-xs font-semibold mb-1.5">
-                  Nama Pengirim
-                </label>
-                <input
-                  id="mdc-q-name"
-                  type="text"
-                  required
-                  placeholder="Nama lengkap Anda"
-                  className="min-h-[44px] w-full rounded-xl border border-[#B5D6CD] px-3.5 text-base sm:text-sm"
-                />
-              </div>
-              {questionSent ? (
-                <div className="rounded-xl bg-[#0D4A42] text-white p-4 text-sm">
-                  Pesan pertanyaan Anda telah dicatat pada halaman demo.
-                </div>
-              ) : (
-                <button
-                  type="submit"
-                  className="min-h-[48px] w-full rounded-xl bg-[#D95F43] font-semibold text-white hover:bg-[#BF4B31] active:scale-[0.96] transition-transform duration-150 ease-out"
-                >
-                  Kirim Pertanyaan
-                </button>
-              )}
-            </form>
-          </section>
+          <KontakBookingSection
+            slug="my-dental-care-kupang"
+            brandName="My Dental Care Kupang"
+            prefix="MDC"
+            theme="light"
+            accentBgClass="bg-[#D95F43] hover:bg-[#BF4B31]"
+            address="Jl. Frans Seda, Fatululi, Kec. Oebobo, Kota Kupang, NTT"
+            hours="Senin - Sabtu, 09.00 - 20.30 WITA"
+            mapsQuery="My+Dental+Care+Kupang"
+            pageTitle="Lokasi Klinik & Pendaftaran Pasien"
+            pageIntro="Berlokasi strategis di Jalan Frans Seda, Fatululi, untuk pemeriksaan keluarga dan tindakan spesialis terjadwal."
+            formTitle="Formulir Pendaftaran Pasien"
+            nameLabel="Nama Lengkap Pasien"
+            namePlaceholder="Masukkan nama lengkap pasien"
+            dateLabel="Tanggal Rencana Kunjungan"
+            notesPlaceholder="Keluhan singkat atau riwayat perawatan sebelumnya (opsional)"
+            submitLabel="Konfirmasi Jadwal & Terbitkan Nomor Antrean"
+            defaultSummary="Pemeriksaan & Konsultasi Dokter Gigi Spesialis"
+            defaultTotal="Slot Kunjungan Terjadwal"
+            highlights={[
+              'Tersedia poli Ortodonti, Konservasi Gigi, Bedah Mulut, dan Periodonsia.',
+              'Dilengkapi rontgen CBCT 3D, dental microscope, dan lab in-house.',
+            ]}
+          />
         )}
       </main>
 
@@ -366,6 +319,7 @@ export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
         slug="my-dental-care-kupang"
         brandName="My Dental Care Kupang"
         address="Jl. Frans Seda, Fatululi, Kec. Oebobo, Kota Kupang, NTT"
+        hours="Senin - Sabtu, 09.00 - 20.30 WITA"
         mapsQuery="My+Dental+Care+Kupang"
         serviceTabLabel="Jadwal & Antrean"
         footerClassName="border-[#CFE5DF] bg-white text-[#0D4A42]"

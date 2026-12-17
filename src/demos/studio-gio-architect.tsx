@@ -2,10 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Compass, Layers, Ruler } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Compass, Layers, Ruler } from 'lucide-react';
 import { DemoSubpage } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
 import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
+import { saveDraft } from '@/lib/booking-store';
+import { KontakBookingSection } from '@/components/KontakBookingSection';
 
 interface ArchWork {
   id: string;
@@ -60,17 +63,33 @@ function formatIDR(v: number) {
 }
 
 export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
+  const router = useRouter();
   const [showSpecs, setShowSpecs] = useState(false);
   const [areaM2, setAreaM2] = useState(140);
   const [pkg, setPkg] = useState<'arsitektur' | 'desain-interior' | 'design-build'>('desain-interior');
-  const [briefSaved, setBriefSaved] = useState(false);
-  const [briefSubmitted, setBriefSubmitted] = useState(false);
 
   const estimate = useMemo(() => {
     const minRate = pkg === 'arsitektur' ? 180000 : pkg === 'desain-interior' ? 320000 : 5200000;
     const maxRate = pkg === 'arsitektur' ? 250000 : pkg === 'desain-interior' ? 450000 : 6800000;
     return { min: areaM2 * minRate, max: areaM2 * maxRate };
   }, [areaM2, pkg]);
+
+  const handleSaveBrief = () => {
+    const pkgLabel =
+      pkg === 'arsitektur'
+        ? 'Gambar Arsitektur'
+        : pkg === 'desain-interior'
+          ? 'Arsitektur + Interior'
+          : 'Design & Build';
+
+    saveDraft('studio-gio-architect', {
+      itemTitle: `Konsultasi Desain: ${pkgLabel} (${areaM2} m2)`,
+      details: `Estimasi biaya: ${formatIDR(estimate.min)} s/d ${formatIDR(estimate.max)}`,
+      estimatedTotal: `${formatIDR(estimate.min)} - ${formatIDR(estimate.max)}`,
+      updatedAt: new Date().toISOString(),
+    });
+    router.push('/demo/studio-gio-architect/kontak');
+  };
 
   return (
     <div className="min-h-screen bg-white text-[#18181B] flex flex-col">
@@ -79,6 +98,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
         brandName="Studio Gio Architect Kupang"
         subtitle="Arsitektur Gedung, Hunian Tropis & Lanskap NTT"
         serviceTabLabel="Karya & Estimasi"
+        ctaLabel="Kirim Brief"
         page={page}
         logo={
           <div className="h-8 w-8 shrink-0 border border-zinc-900 grid grid-cols-2 gap-0.5 p-1">
@@ -108,9 +128,8 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
                   Arsitektur kontekstual untuk iklim panas pesisir dan tapak lokal NTT.
                 </h1>
                 <p className="mt-4 text-base text-zinc-600 leading-relaxed max-w-[65ch] text-pretty">
-                  Konsep redesain Studio Gio Architect Kupang menampilkan portofolio gedung,
-                  fasilitas komersial, serta interior dengan rincian material dan kalkulator
-                  estimasi jasa desain berbasis luas meter persegi.
+                  Studio Gio Architect Kupang menangani perancangan gedung, fasilitas komersial,
+                  hunian tinggal, hingga tata lanskap dengan gambar kerja DED siap bangun.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
@@ -231,10 +250,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
                     max={600}
                     step={5}
                     value={areaM2}
-                    onChange={(e) => {
-                      setAreaM2(Number(e.target.value));
-                      setBriefSaved(false);
-                    }}
+                    onChange={(e) => setAreaM2(Number(e.target.value))}
                     className="w-full accent-[#B45309] cursor-pointer"
                   />
                 </div>
@@ -248,10 +264,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => {
-                        setPkg(opt.id as typeof pkg);
-                        setBriefSaved(false);
-                      }}
+                      onClick={() => setPkg(opt.id as typeof pkg)}
                       className={`min-h-[48px] rounded-xl px-3 text-xs font-semibold border ${
                         pkg === opt.id
                           ? 'bg-[#18181B] text-white border-[#18181B]'
@@ -280,20 +293,13 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
                 </div>
 
                 <div className="mt-6">
-                  {briefSaved ? (
-                    <div className="rounded-xl bg-zinc-800 border border-[#B45309] p-4 text-xs flex items-start gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
-                      <span>Estimasi untuk {areaM2} m2 tersimpan pada halaman demo.</span>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setBriefSaved(true)}
-                      className="w-full min-h-[48px] rounded-xl bg-[#B45309] font-semibold text-sm text-white hover:bg-[#9A4206] active:scale-[0.96] transition-transform duration-150 ease-out"
-                    >
-                      Simpan Simulasi Biaya
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={handleSaveBrief}
+                    className="w-full min-h-[48px] rounded-xl bg-[#B45309] font-semibold text-sm text-white hover:bg-[#9A4206] active:scale-[0.96] transition-transform duration-150 ease-out"
+                  >
+                    Lanjut ke Konsultasi Desain
+                  </button>
                 </div>
               </div>
             </div>
@@ -301,50 +307,31 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
         )}
 
         {page === 'kontak' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-6 space-y-4">
-              <h1 className="font-space text-3xl sm:text-4xl font-bold">
-                Alur Kerja Studio & Konsultasi Lahan
-              </h1>
-              <p className="text-sm text-zinc-700 leading-relaxed max-w-[65ch]">
-                Tahapan mencakup survei tapak di Kupang/NTT, konsep massa 3D, penyusunan gambar
-                kerja arsitektur dan struktur, hingga pendampingan berkala selama pembangunan.
-              </p>
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setBriefSubmitted(true);
-              }}
-              className="lg:col-span-6 rounded-2xl border border-stone-200 bg-stone-50 p-6 sm:p-8 space-y-4"
-            >
-              <h2 className="font-space text-2xl font-bold">Kirim Ringkasan Lahan Proyek</h2>
-              <div>
-                <label htmlFor="gio-owner" className="block text-xs font-semibold mb-1.5">
-                  Nama Pemilik Proyek
-                </label>
-                <input
-                  id="gio-owner"
-                  type="text"
-                  required
-                  placeholder="Contoh: Bpk. Yosep / Lokasi Oebobo"
-                  className="min-h-[44px] w-full rounded-xl border border-stone-300 bg-white px-3.5 text-base sm:text-sm"
-                />
-              </div>
-              {briefSubmitted ? (
-                <div className="rounded-xl bg-[#18181B] text-white p-4 text-sm">
-                  Brief lahan proyek Anda dicatat pada halaman demo.
-                </div>
-              ) : (
-                <button
-                  type="submit"
-                  className="min-h-[48px] w-full rounded-xl bg-[#B45309] font-semibold text-sm text-white hover:bg-[#9A4206] active:scale-[0.96] transition-transform duration-150 ease-out"
-                >
-                  Kirim Brief Awal
-                </button>
-              )}
-            </form>
-          </section>
+          <KontakBookingSection
+            slug="studio-gio-architect"
+            brandName="Studio Gio Architect Kupang"
+            prefix="SGA"
+            theme="light"
+            accentBgClass="bg-[#B45309] hover:bg-[#9A4206]"
+            headingFontClass="font-space"
+            address="Kota Kupang, Nusa Tenggara Timur"
+            hours="Senin - Sabtu, 09.00 - 17.00 WITA"
+            mapsQuery="Studio+Gio+Architect+Kupang"
+            pageTitle="Studio & Pengiriman Brief Tapak Proyek"
+            pageIntro="Kirimkan dimensi lahan, lokasi proyek di Kupang/NTT, serta kebutuhan ruang untuk penjadwalan pertemuan awal dengan arsitek."
+            formTitle="Formulir Brief Proyek Arsitektur"
+            nameLabel="Nama Pemilik Proyek / Instansi"
+            namePlaceholder="Contoh: Bpk. Yosep / Lahan Oebobo"
+            dateLabel="Usulan Tanggal Konsultasi"
+            notesPlaceholder="Ukuran lahan (m2), jumlah lantai, atau referensi gaya bangunan"
+            submitLabel="Kirim Brief & Terbitkan Nomor Registrasi"
+            defaultSummary="Konsultasi Perancangan Arsitektur & DED"
+            defaultTotal="Estimasi Per m2"
+            highlights={[
+              'Layanan mencakup konsep 3D, gambar kerja DED lengkap, serta supervisi berkala.',
+              'Pengalaman menangani bangunan gedung, fasilitas komersial, dan hunian di NTT.',
+            ]}
+          />
         )}
       </main>
 
@@ -352,6 +339,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
         slug="studio-gio-architect"
         brandName="Studio Gio Architect Kupang"
         address="Kota Kupang, Nusa Tenggara Timur"
+        hours="Senin - Sabtu, 09.00 - 17.00 WITA"
         mapsQuery="Studio+Gio+Architect+Kupang"
         serviceTabLabel="Karya & Estimasi"
         footerClassName="border-stone-200 bg-stone-100 text-[#18181B]"

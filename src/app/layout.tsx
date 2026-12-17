@@ -60,9 +60,9 @@ const syne = Syne({
 });
 
 export const metadata: Metadata = {
-  title: 'Katalog Redesain Web Kupang | PT Sivilize Corp Indonesia',
+  title: 'Portofolio Web Bisnis Kupang | PT Sivilize Corp Indonesia',
   description:
-    'Koleksi 10 konsep redesain website multi-halaman (30 halaman aktif) untuk usaha lokal Kota Kupang, dirancang oleh PT Sivilize Corp Indonesia.',
+    'Kumpulan website bisnis multi-halaman (30 halaman aktif) lintas sektor di Kota Kupang, dirancang dan dikembangkan oleh PT Sivilize Corp Indonesia.',
 };
 
 export default function RootLayout({

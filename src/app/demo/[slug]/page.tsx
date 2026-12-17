@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
   return {
-    title: `${item.brandName} | Konsep Redesain oleh PT Sivilize Corp`,
-    description: `${item.summary} Studi kasus konsep multi-halaman oleh PT Sivilize Corp Indonesia.`,
+    title: `${item.brandName} | ${item.industryTag}`,
+    description: `${item.summary}`,
   };
 }
 

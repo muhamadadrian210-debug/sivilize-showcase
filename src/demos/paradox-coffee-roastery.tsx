@@ -2,10 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Coffee, Flame, Minus, Plus, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 import { DemoSubpage } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
 import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
+import { saveDraft } from '@/lib/booking-store';
+import { KontakBookingSection } from '@/components/KontakBookingSection';
 
 type MenuCategory = 'Semua' | 'Manual Brew Flores' | 'Espresso Bar' | 'Pastry & Roti';
 
@@ -64,12 +67,11 @@ function formatIDR(v: number) {
 }
 
 export function ParadoxCoffeeRoasteryDemo({ page }: { page: DemoSubpage }) {
+  const router = useRouter();
   const [category, setCategory] = useState<MenuCategory>('Semua');
   const [cart, setCart] = useState<Record<string, number>>({ 'bajawa-v60': 1, 'croissant-butter': 1 });
   const [reserveTable, setReserveTable] = useState(false);
   const [tableTime, setTableTime] = useState('16.30 WITA');
-  const [orderSent, setOrderSent] = useState(false);
-  const [partnerSent, setPartnerSent] = useState(false);
 
   const visibleMenu = useMemo(() => {
     if (category === 'Semua') return MENU;
@@ -77,7 +79,6 @@ export function ParadoxCoffeeRoasteryDemo({ page }: { page: DemoSubpage }) {
   }, [category]);
 
   const updateQty = (id: string, delta: number) => {
-    setOrderSent(false);
     setCart((prev) => {
       const next = (prev[id] ?? 0) + delta;
       if (next <= 0) {
@@ -105,6 +106,18 @@ export function ParadoxCoffeeRoasteryDemo({ page }: { page: DemoSubpage }) {
     [cartItems]
   );
 
+  const handleCheckout = () => {
+    if (cartItems.length === 0) return;
+    const itemList = cartItems.map((i) => `${i.qty}x ${i.name}`).join(', ');
+    saveDraft('paradox-coffee-roastery', {
+      itemTitle: `Pesanan Menu Paradox (${cartItems.reduce((s, i) => s + i.qty, 0)} item)`,
+      details: `${itemList}${reserveTable ? ` · Reservasi Meja ${tableTime}` : ' · Takeaway / Dine-in'}`,
+      estimatedTotal: formatIDR(subtotal),
+      updatedAt: new Date().toISOString(),
+    });
+    router.push('/demo/paradox-coffee-roastery/kontak');
+  };
+
   return (
     <div className="min-h-screen bg-[#1A1411] text-[#F3ECE1] flex flex-col">
       <DemoHeader
@@ -112,6 +125,7 @@ export function ParadoxCoffeeRoasteryDemo({ page }: { page: DemoSubpage }) {
         brandName="Paradox Coffee & Roastery"
         subtitle="Jl. W.J. Lalamentik, Oebobo, Kota Kupang"
         serviceTabLabel="Menu & Roastery"
+        ctaLabel="Pesan Meja"
         page={page}
         logo={
           <div className="h-9 w-9 shrink-0 rounded-full bg-[#C67B30] text-[#1A1411] flex items-center justify-center">
@@ -299,10 +313,7 @@ export function ParadoxCoffeeRoasteryDemo({ page }: { page: DemoSubpage }) {
                       <input
                         type="checkbox"
                         checked={reserveTable}
-                        onChange={(e) => {
-                          setReserveTable(e.target.checked);
-                          setOrderSent(false);
-                        }}
+                        onChange={(e) => setReserveTable(e.target.checked)}
                         className="h-4 w-4 accent-[#9C5718]"
                       />
                       <UtensilsCrossed className="h-4 w-4 text-[#9C5718]" />
@@ -330,21 +341,14 @@ export function ParadoxCoffeeRoasteryDemo({ page }: { page: DemoSubpage }) {
                       </span>
                     </div>
 
-                    {orderSent ? (
-                      <div className="rounded-xl bg-[#1A1411] text-[#F3ECE1] p-4 text-xs">
-                        Simulasi pesanan ke bar seduh dicatat.
-                        {reserveTable ? ` Jam meja: ${tableTime}.` : ''}
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={cartItems.length === 0}
-                        onClick={() => setOrderSent(true)}
-                        className="w-full min-h-[48px] rounded-xl bg-[#1A1411] text-sm font-bold text-[#F3ECE1] hover:bg-[#9C5718] disabled:opacity-40 active:scale-[0.96] transition-transform duration-150 ease-out"
-                      >
-                        Kirim Simulasi Pesanan
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      disabled={cartItems.length === 0}
+                      onClick={handleCheckout}
+                      className="w-full min-h-[48px] rounded-xl bg-[#1A1411] text-sm font-bold text-[#F3ECE1] hover:bg-[#9C5718] disabled:opacity-40 active:scale-[0.96] transition-transform duration-150 ease-out"
+                    >
+                      Lanjutkan ke Pemesanan
+                    </button>
                   </div>
                 </div>
               </div>
@@ -353,59 +357,31 @@ export function ParadoxCoffeeRoasteryDemo({ page }: { page: DemoSubpage }) {
         )}
 
         {page === 'kontak' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-6 space-y-4">
-              <h1 className="font-fraunces text-3xl sm:text-4xl font-bold">
-                Pemesanan Biji Sangrai & Lokasi Kedai
-              </h1>
-              <p className="text-sm text-[#D7C4AE] leading-relaxed max-w-[65ch]">
-                Selain melayani tamu di Jl. W.J. Lalamentik, roastery melayani pemesanan biji kopi
-                kemasan maupun kerja sama suplai kafe dan kantor di Kota Kupang.
-              </p>
-              <div className="rounded-2xl bg-[#261D18] border border-[#3E3028] p-6 space-y-2 text-sm">
-                <div>
-                  <strong>Lokasi:</strong> Jl. W.J. Lalamentik, Kec. Oebobo, Kota Kupang
-                </div>
-                <div>
-                  <strong>Layanan Roastery:</strong> Kemasan 250g, 500g, 1kg (whole bean atau giling).
-                </div>
-              </div>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setPartnerSent(true);
-              }}
-              className="lg:col-span-6 rounded-2xl bg-[#F3ECE1] text-[#1A1411] p-6 sm:p-8 space-y-4"
-            >
-              <h2 className="font-fraunces text-2xl font-bold">Permintaan Sampel Biji Kopi</h2>
-              <div>
-                <label htmlFor="paradox-partner" className="block text-xs font-semibold mb-1.5">
-                  Nama Kafe / Kantor / Pribadi
-                </label>
-                <input
-                  id="paradox-partner"
-                  type="text"
-                  required
-                  placeholder="Contoh: Kedai Kupang / Kantor Cabang"
-                  className="min-h-[44px] w-full rounded-xl border border-[#C6B8A1] bg-white px-3.5 text-base sm:text-sm"
-                />
-              </div>
-              {partnerSent ? (
-                <div className="rounded-xl bg-[#1A1411] text-[#F3ECE1] p-4 text-sm">
-                  Permintaan sampel biji kopi telah dicatat pada halaman demo.
-                </div>
-              ) : (
-                <button
-                  type="submit"
-                  className="min-h-[48px] w-full rounded-xl bg-[#1A1411] text-sm font-bold text-[#F3ECE1] hover:bg-[#9C5718] active:scale-[0.96] transition-transform duration-150 ease-out"
-                >
-                  Ajukan Sampel Sangrai
-                </button>
-              )}
-            </form>
-          </section>
+          <KontakBookingSection
+            slug="paradox-coffee-roastery"
+            brandName="Paradox Coffee & Roastery"
+            prefix="PCR"
+            theme="dark"
+            accentBgClass="bg-[#C67B30] hover:bg-[#DA8D40]"
+            headingFontClass="font-fraunces"
+            address="Jl. W.J. Lalamentik, Kec. Oebobo, Kota Kupang, NTT"
+            hours="Setiap Hari, 07.00 - 22.30 WITA"
+            mapsQuery="Paradox+Coffee+Roastery+Kupang"
+            pageTitle="Lokasi Kedai & Pemesanan Meja / Biji Sangrai"
+            pageIntro="Temukan kedai kami di Jalan W.J. Lalamentik untuk nongkrong, bekerja, reservasi meja pertemuan, atau suplai biji kopi sangrai."
+            formTitle="Formulir Pesanan & Reservasi Meja"
+            nameLabel="Nama Pemesan / Kedai Mitra"
+            namePlaceholder="Contoh: Rivan / Tim Kerja Kupang"
+            dateLabel="Tanggal Kedatangan / Pengambilan"
+            notesPlaceholder="Jumlah kursi, permintaan biji kopi giling/whole bean, atau jam tiba"
+            submitLabel="Konfirmasi & Terbitkan Nomor Order"
+            defaultSummary="Reservasi Meja & Pesanan Kopi Paradox Roastery"
+            defaultTotal="Sesuai Pesanan"
+            highlights={[
+              'Menyediakan kemasan 250g, 500g, dan 1kg untuk kafe maupun kantor di Kupang.',
+              'Tersedia area indoor ber-AC dan ruang terbuka santai.',
+            ]}
+          />
         )}
       </main>
 
@@ -413,6 +389,7 @@ export function ParadoxCoffeeRoasteryDemo({ page }: { page: DemoSubpage }) {
         slug="paradox-coffee-roastery"
         brandName="Paradox Coffee & Roastery"
         address="Jl. W.J. Lalamentik, Kec. Oebobo, Kota Kupang, NTT"
+        hours="Setiap Hari, 07.00 - 22.30 WITA"
         mapsQuery="Paradox+Coffee+Roastery+Kupang"
         serviceTabLabel="Menu & Roastery"
         footerClassName="border-[#382C25] bg-[#130E0C] text-[#F3ECE1]"

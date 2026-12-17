@@ -31,11 +31,11 @@ export const SHOWCASES: ShowcaseItem[] = [
     mapsQuery: 'Papy+Rent+Car+Kupang+NTT',
     tagline: 'Sewa armada harian, lepas kunci, dan perjalanan dinas Kupang.',
     summary:
-      'Redesain 3 halaman dengan showroom armada foto asli, toggle lepas kunci atau sopir, serta kalkulator durasi sewa.',
+      'Katalog kendaraan lengkap dengan pemilihan mode lepas kunci atau sopir, kalkulator sewa harian, dan pemesanan unit langsung.',
     palette: ['#111315', '#F4F4F5', '#DC2626'],
-    interactiveFeature: 'Filter kelas mobil + Toggle lepas kunci/sopir + Hitung total hari',
+    interactiveFeature: 'Filter armada + Kalkulator sewa harian + Booking unit',
     serviceTabLabel: 'Armada & Tarif',
-    yearLabel: 'Konsep 01',
+    yearLabel: '01',
   },
   {
     slug: 'naka-hotel-kupang',
@@ -46,11 +46,11 @@ export const SHOWCASES: ShowcaseItem[] = [
     mapsQuery: 'Naka+Hotel+Kupang',
     tagline: 'Penginapan strategis di jantung pusat bisnis Fatululi Kupang.',
     summary:
-      'Redesain 3 halaman bernuansa hospitality hangat dengan pilihan tipe kamar, pengatur malam, dan estimasi add-on bandara.',
+      'Situs akomodasi dengan pilihan tipe kamar, pengaturan malam menginap, layanan jemput El Tari, dan penerbitan tiket reservasi.',
     palette: ['#F5F2EB', '#1C1B19', '#9A7438'],
-    interactiveFeature: 'Tab tipe kamar + Simulasi total menginap & antar-jemput El Tari',
+    interactiveFeature: 'Pemilihan tipe kamar + Hitung biaya malam + Reservasi',
     serviceTabLabel: 'Kamar & Reservasi',
-    yearLabel: 'Konsep 02',
+    yearLabel: '02',
   },
   {
     slug: 'kevin-transport-tour',
@@ -61,11 +61,11 @@ export const SHOWCASES: ShowcaseItem[] = [
     mapsQuery: 'Kevin+Transport+Kupang+NTT',
     tagline: 'Layanan tur wisata darat Pulau Timor hingga pelayaran Labuan Bajo.',
     summary:
-      'Redesain 3 halaman lengkap dengan foto destinasi Labuan Bajo, Komodo, dan Kupang plus kalkulator trip rombongan.',
+      'Portal pemesanan tur Labuan Bajo, Pulau Komodo, dan Kupang lengkap dengan estimator anggaran rombongan serta pengajuan jadwal.',
     palette: ['#EFE9DC', '#0F2A38', '#C85A32'],
-    interactiveFeature: 'Filter rute wisata NTT + Estimator biaya rombongan otomatis',
+    interactiveFeature: 'Filter rute wisata + Kalkulator grup + Pengajuan jadwal',
     serviceTabLabel: 'Paket Wisata',
-    yearLabel: 'Konsep 03',
+    yearLabel: '03',
   },
   {
     slug: 'pt-surya-timor-perdana',
@@ -76,11 +76,11 @@ export const SHOWCASES: ShowcaseItem[] = [
     mapsQuery: 'PT+Surya+Timor+Perdana+Kupang',
     tagline: 'Perusahaan konstruksi sipil jalan, jembatan, dan gedung di Kupang.',
     summary:
-      'Redesain 3 halaman profil perusahaan konstruksi siap tender dengan tabel proyek tersaring dan formulir penawaran RAB.',
+      'Profil konstruksi siap tender lengkap dengan daftar kontrak kerja, filter sektor sipil, serta formulir undangan RAB dan survei.',
     palette: ['#FFFFFF', '#0F172A', '#EA580C'],
-    interactiveFeature: 'Tabel kontrak proyek terfilter + Formulir pengajuan tender/RAB',
+    interactiveFeature: 'Tabel kontrak proyek terfilter + Pengajuan tender RAB',
     serviceTabLabel: 'Proyek & RFQ',
-    yearLabel: 'Konsep 04',
+    yearLabel: '04',
   },
   {
     slug: 'my-dental-care-kupang',
@@ -91,11 +91,11 @@ export const SHOWCASES: ShowcaseItem[] = [
     mapsQuery: 'My+Dental+Care+Kupang',
     tagline: 'Perawatan gigi spesialis ortodonti, konservasi, dan bedah mulut.',
     summary:
-      'Redesain 3 halaman klinik gigi modern dengan filter jadwal hari praktik dan pemilih slot reservasi antrean.',
+      'Website layanan klinik gigi dengan penyaring jadwal dokter spesialis, pemilihan jam praktik, dan penerbitan tiket kunjungan.',
     palette: ['#F3F9F7', '#0D4A42', '#D95F43'],
-    interactiveFeature: 'Filter jadwal dokter + Pemilih slot antrean kunjungan',
+    interactiveFeature: 'Filter jadwal dokter + Pemilih jam kunjungan + Tiket',
     serviceTabLabel: 'Jadwal & Antrean',
-    yearLabel: 'Konsep 05',
+    yearLabel: '05',
   },
   {
     slug: 'paradox-coffee-roastery',
@@ -106,11 +106,11 @@ export const SHOWCASES: ShowcaseItem[] = [
     mapsQuery: 'Paradox+Coffee+Roastery+Kupang',
     tagline: 'Roastery kopi lokal dan tempat kerja nyaman di W.J. Lalamentik.',
     summary:
-      'Redesain 3 halaman roastery dengan katalog menu terfilter, keranjang pesanan live, serta opsi reservasi meja.',
+      'Katalog menu kedai kopi dan roastery lengkap dengan keranjang pesanan interaktif, pilihan reservasi meja, dan konfirmasi order.',
     palette: ['#1A1411', '#F3ECE1', '#C67B30'],
-    interactiveFeature: 'Filter menu seduh & pastry + Keranjang pesan & reservasi meja',
+    interactiveFeature: 'Filter menu + Keranjang pesan & reservasi meja',
     serviceTabLabel: 'Menu & Roastery',
-    yearLabel: 'Konsep 06',
+    yearLabel: '06',
   },
   {
     slug: 'perumahan-eza-jaya',
@@ -121,11 +121,11 @@ export const SHOWCASES: ShowcaseItem[] = [
     mapsQuery: 'Perumahan+Eza+Jaya+Kupang',
     tagline: 'Pengembang hunian keluarga subsidi dan komersial siap KPR.',
     summary:
-      'Redesain 3 halaman pemasaran properti dengan filter tipe unit rumah dan kalkulator simulasi cicilan KPR.',
+      'Katalog tipe perumahan subsidi dan komersial dengan kalkulator cicilan KPR aktif serta penjadwalan survei unit.',
     palette: ['#F2F1EE', '#1B3B2B', '#9E7630'],
-    interactiveFeature: 'Filter klaster rumah + Kalkulator angsuran KPR aktif',
+    interactiveFeature: 'Filter klaster unit + Kalkulator angsuran KPR + Survei',
     serviceTabLabel: 'Klaster & KPR',
-    yearLabel: 'Konsep 07',
+    yearLabel: '07',
   },
   {
     slug: 'ph-fernandez-law',
@@ -136,11 +136,11 @@ export const SHOWCASES: ShowcaseItem[] = [
     mapsQuery: 'Kantor+Pengacara+PH+Fernandez+Kupang',
     tagline: 'Pendampingan hukum perdata, korporasi, dan pertanahan di NTT.',
     summary:
-      'Redesain 3 halaman firma advokat berwibawa dengan pengalih bidang praktik dan sistem pengajuan konsultasi bernomor referensi.',
+      'Portal layanan hukum perdata, agraria, dan korporasi dilengkapi pengalih bidang praktik serta pendaftaran berkas konsultasi.',
     palette: ['#FAF9F6', '#0D1B2A', '#7C2D36'],
-    interactiveFeature: 'Eksplorasi bidang hukum + Penerbit nomor berkas konsultasi',
+    interactiveFeature: 'Eksplorasi bidang hukum + Pendaftaran jadwal konsultasi',
     serviceTabLabel: 'Bidang Praktik',
-    yearLabel: 'Konsep 08',
+    yearLabel: '08',
   },
   {
     slug: 'lsj-express-kupang',
@@ -151,11 +151,11 @@ export const SHOWCASES: ShowcaseItem[] = [
     mapsQuery: 'LSJ+Express+Kupang',
     tagline: 'Pengiriman kargo kapal laut, motor, dan barang grosir rute Jawa ke Kupang.',
     summary:
-      'Redesain 3 halaman logistik dengan utilitas hitung tarif berdasarkan berat kilogram dan pelacak resi interaktif.',
+      'Portal logistik dengan kalkulator estimasi ongkos kirim per kilogram, pelacak status resi pengiriman, dan jadwal jemput kargo.',
     palette: ['#0B1120', '#2563EB', '#EAB308'],
-    interactiveFeature: 'Kalkulator tarif per kg + Pelacak resi LSJ-2601 s/d 2603',
+    interactiveFeature: 'Cek tarif kargo + Pelacak resi LSJ-2601 s/d 2603',
     serviceTabLabel: 'Tarif & Lacak Resi',
-    yearLabel: 'Konsep 09',
+    yearLabel: '09',
   },
   {
     slug: 'studio-gio-architect',
@@ -166,11 +166,11 @@ export const SHOWCASES: ShowcaseItem[] = [
     mapsQuery: 'Studio+Gio+Architect+Kupang',
     tagline: 'Perancangan gedung komersial, hunian tropis, dan lanskap di NTT.',
     summary:
-      'Redesain 3 halaman biro arsitektur dengan galeri karya, pengalih spesifikasi material, dan estimator biaya per m2.',
+      'Galeri karya arsitektur dan interior beserta rincian spesifikasi material serta kalkulator estimasi biaya jasa desain dan bangun.',
     palette: ['#FFFFFF', '#E7E5E4', '#B45309'],
-    interactiveFeature: 'Detail material proyek + Kalkulator estimasi desain per m2',
+    interactiveFeature: 'Detail material proyek + Kalkulator estimasi per m2',
     serviceTabLabel: 'Karya & Estimasi',
-    yearLabel: 'Konsep 10',
+    yearLabel: '10',
   },
 ];
 

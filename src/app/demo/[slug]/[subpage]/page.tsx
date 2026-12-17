@@ -28,10 +28,10 @@ export async function generateMetadata({ params }: SubpageProps): Promise<Metada
       title: 'Halaman Tidak Ditemukan | PT Sivilize Corp Indonesia',
     };
   }
-  const pageTitle = subpage === 'layanan' ? item.serviceTabLabel : 'Profil & Kontak';
+  const pageTitle = subpage === 'layanan' ? item.serviceTabLabel : 'Lokasi & Pemesanan';
   return {
-    title: `${pageTitle} | ${item.brandName} | Konsep Redesain PT Sivilize Corp`,
-    description: `${item.summary} Halaman ${pageTitle} dari konsep redesain 3 halaman PT Sivilize Corp Indonesia.`,
+    title: `${pageTitle} | ${item.brandName}`,
+    description: `${item.summary}`,
   };
 }
 

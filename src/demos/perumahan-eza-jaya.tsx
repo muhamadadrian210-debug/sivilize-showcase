@@ -2,10 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Calculator, CheckCircle2, Home, KeyRound, MapPin } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Calculator, Home, KeyRound, MapPin } from 'lucide-react';
 import { DemoSubpage } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
 import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
+import { saveDraft } from '@/lib/booking-store';
+import { KontakBookingSection } from '@/components/KontakBookingSection';
 
 interface HouseUnit {
   id: 'subsidi' | 'komersial36' | 'klaster60';
@@ -52,12 +55,12 @@ function formatIDR(v: number) {
 }
 
 export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
+  const router = useRouter();
   const [filterUnit, setFilterUnit] = useState<'all' | HouseUnit['id']>('all');
   const [calcUnitId, setCalcUnitId] = useState<HouseUnit['id']>('komersial36');
   const [dpPercent, setDpPercent] = useState(15);
   const [tenorYears, setTenorYears] = useState(15);
   const [interestRate, setInterestRate] = useState(5.0);
-  const [surveyBooked, setSurveyBooked] = useState(false);
 
   const visibleUnits = useMemo(() => {
     if (filterUnit === 'all') return UNITS;
@@ -79,6 +82,16 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
     return { dpAmount, principal, monthly: Math.round(monthly) };
   }, [selectedUnit, dpPercent, tenorYears, interestRate]);
 
+  const handleBookSurvey = () => {
+    saveDraft('perumahan-eza-jaya', {
+      itemTitle: `Survei & Pengajuan KPR: ${selectedUnit.name}`,
+      details: `DP ${dpPercent}% (${formatIDR(kpr.dpAmount)}) · Tenor ${tenorYears} Tahun · Bunga ${interestRate}%`,
+      estimatedTotal: `${formatIDR(kpr.monthly)} / bulan`,
+      updatedAt: new Date().toISOString(),
+    });
+    router.push('/demo/perumahan-eza-jaya/kontak');
+  };
+
   return (
     <div className="min-h-screen bg-[#F2F1EE] text-[#1B3B2B] flex flex-col">
       <DemoHeader
@@ -86,6 +99,7 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
         brandName="Perumahan Eza Jaya Kupang"
         subtitle="Hunian Keluarga Subsidi & Komersial Kupang"
         serviceTabLabel="Klaster & KPR"
+        ctaLabel="Ajukan Survei"
         page={page}
         logo={
           <div className="h-9 w-9 shrink-0 rounded-lg bg-[#1B3B2B] text-[#F2F1EE] flex items-center justify-center">
@@ -113,9 +127,8 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
                   Rumah keluarga terjangkau dengan akses mudah di Kota Kupang.
                 </h1>
                 <p className="mt-4 text-base text-[#355344] leading-relaxed max-w-[65ch] text-pretty">
-                  Konsep redesain Perumahan Eza Jaya Kupang memudahkan calon penghuni membandingkan
-                  tipe rumah subsidi maupun komersial serta menghitung estimasi cicilan KPR BTN
-                  maupun Bank NTT langsung di halaman website.
+                  Perumahan Eza Jaya Kupang menyediakan hunian keluarga dengan legalitas SHM siap
+                  proses KPR melalui perbankan rekanan seperti BTN maupun Bank NTT.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
@@ -214,7 +227,7 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
                         onClick={() => {
                           setCalcUnitId(unit.id);
                           setInterestRate(unit.id === 'subsidi' ? 5.0 : 7.25);
-                          setSurveyBooked(false);
+                          document.getElementById('kpr-calc')?.scrollIntoView({ behavior: 'smooth' });
                         }}
                         className="min-h-[44px] rounded-lg bg-[#F2F1EE] px-3.5 text-xs font-bold hover:bg-[#9E7630] hover:text-white active:scale-[0.96] transition-transform duration-150 ease-out"
                       >
@@ -226,11 +239,14 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
               </div>
             </div>
 
-            <div className="rounded-3xl bg-white border border-[#DCD9D0] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div
+              id="kpr-calc"
+              className="rounded-3xl bg-white border border-[#DCD9D0] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8"
+            >
               <div className="lg:col-span-7 space-y-5">
                 <div className="flex items-center gap-2 text-sm font-bold text-[#7F5D21]">
                   <Calculator className="h-5 w-5" />
-                  <span>Kalkulator Simulasi Angsuran KPR</span>
+                  <span>Kalkulator Angsuran KPR</span>
                 </div>
 
                 <div>
@@ -327,20 +343,13 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
                 </div>
 
                 <div className="mt-6">
-                  {surveyBooked ? (
-                    <div className="rounded-xl bg-[#274D3A] border border-[#9E7630] p-4 text-xs flex items-start gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-[#E6C98F] shrink-0 mt-0.5" />
-                      <span>Simulasi KPR & jadwal lihat lokasi unit tersimpan pada demo.</span>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setSurveyBooked(true)}
-                      className="w-full min-h-[48px] rounded-xl bg-[#9E7630] font-bold text-white hover:bg-[#B2873B] active:scale-[0.96] transition-transform duration-150 ease-out"
-                    >
-                      Simpan Simulasi & Jadwalkan Survei
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={handleBookSurvey}
+                    className="w-full min-h-[48px] rounded-xl bg-[#9E7630] font-bold text-white hover:bg-[#B2873B] active:scale-[0.96] transition-transform duration-150 ease-out"
+                  >
+                    Ajukan Survei Unit Ini
+                  </button>
                 </div>
               </div>
             </div>
@@ -348,28 +357,31 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
         )}
 
         {page === 'kontak' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-6 space-y-5">
-              <h1 className="font-syne text-3xl sm:text-4xl font-bold">
-                Kelengkapan Berkas KPR & Lokasi
-              </h1>
-              <div className="rounded-2xl bg-white border border-[#DCD9D0] p-6 space-y-3 text-sm">
-                <h2 className="font-bold text-base">Daftar Dokumen Umum KPR</h2>
-                <ul className="space-y-2 text-[#355344]">
-                  <li>1. Fotokopi KTP pemohon & pasangan, Kartu Keluarga, dan NPWP pribadi.</li>
-                  <li>2. Slip gaji 3 bulan terakhir atau laporan keuangan usaha bagi wiraswasta.</li>
-                  <li>3. Rekening koran 3 bulan terakhir serta surat keterangan kerja aktif.</li>
-                </ul>
-              </div>
-            </div>
-            <div className="lg:col-span-6 relative aspect-[16/10] w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-black/10">
-              <img
-                src={DEMO_IMAGES.ezaHouse2}
-                alt="Unit rumah keluarga siap huni Perumahan Eza Jaya Kupang"
-                className="h-full w-full object-cover"
-              />
-            </div>
-          </section>
+          <KontakBookingSection
+            slug="perumahan-eza-jaya"
+            brandName="Perumahan Eza Jaya Kupang"
+            prefix="EZA"
+            theme="light"
+            accentBgClass="bg-[#1B3B2B] hover:bg-[#9E7630]"
+            headingFontClass="font-syne"
+            address="Kota Kupang, Nusa Tenggara Timur"
+            hours="Setiap Hari, 08.30 - 17.00 WITA"
+            mapsQuery="Perumahan+Eza+Jaya+Kupang"
+            pageTitle="Lokasi Proyek & Pendaftaran Survei KPR"
+            pageIntro="Jadwalkan kunjungan ke rumah contoh dan konsultasikan kelengkapan berkas KPR subsidi maupun komersial."
+            formTitle="Formulir Survei & Pengajuan Unit"
+            nameLabel="Nama Lengkap Calon Pembeli"
+            namePlaceholder="Masukkan nama lengkap sesuai KTP"
+            dateLabel="Tanggal Rencana Survei Lokasi"
+            notesPlaceholder="Informasi pekerjaan (ASN / Swasta / Wirausaha) atau bank pilihan"
+            submitLabel="Konfirmasi Jadwal Survei"
+            defaultSummary="Survei Unit Perumahan Eza Jaya Kupang"
+            defaultTotal="Mulai Rp 185.000.000 (Subsidi)"
+            highlights={[
+              'Syarat KPR: Fotokopi KTP, KK, NPWP, slip gaji 3 bulan terakhir, dan rekening koran.',
+              'Pendampingan pemberkasan ke BTN dan Bank NTT hingga akad kredit.',
+            ]}
+          />
         )}
       </main>
 
@@ -377,6 +389,7 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
         slug="perumahan-eza-jaya"
         brandName="Perumahan Eza Jaya Kupang"
         address="Kota Kupang, Nusa Tenggara Timur"
+        hours="Setiap Hari, 08.30 - 17.00 WITA"
         mapsQuery="Perumahan+Eza+Jaya+Kupang"
         serviceTabLabel="Klaster & KPR"
         footerClassName="border-[#DCD9D0] bg-[#E7E4DC] text-[#1B3B2B]"

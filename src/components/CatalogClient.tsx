@@ -43,7 +43,7 @@ function CardPhoto({ item }: { item: ShowcaseItem }) {
           </p>
         </div>
         <span className="font-mono text-xs font-semibold text-slate-200 shrink-0 tabular-nums">
-          3 Hal.
+          {item.yearLabel}
         </span>
       </div>
     </div>
@@ -86,7 +86,7 @@ export function CatalogClient() {
                 PT Sivilize Corp Indonesia
               </div>
               <div className="text-xs text-slate-600 truncate">
-                Katalog Redesain Web Usaha Kota Kupang
+                Portofolio Pengembangan Web Bisnis Kota Kupang
               </div>
             </div>
           </div>
@@ -98,11 +98,11 @@ export function CatalogClient() {
               rel="noopener noreferrer"
               className="hidden sm:inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 text-sm font-medium text-slate-800 hover:bg-slate-50 active:scale-[0.96] transition-transform duration-150 ease-out"
             >
-              <span>Web Induk</span>
+              <span>Web Korporat</span>
               <ExternalLink className="h-4 w-4" />
             </a>
             <a
-              href="https://wa.me/6281338219957?text=Halo%20PT%20Sivilize%20Corp%2C%20saya%20baru%20melihat%20Katalog%20Redesain%20Kupang%20dan%20ingin%20konsultasi%20pembuatan%20website."
+              href="https://wa.me/6281338219957?text=Halo%20PT%20Sivilize%20Corp%2C%20saya%20melihat%20katalog%20portofolio%20web%20usaha%20Kupang%20dan%20ingin%20konsultasi%20pembuatan%20website."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-slate-950 px-4 text-sm font-semibold text-white hover:bg-blue-700 active:scale-[0.96] transition-transform duration-150 ease-out"
@@ -120,25 +120,24 @@ export function CatalogClient() {
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 mb-5">
               <Layers className="h-3.5 w-3.5 text-blue-600" />
-              <span>10 Konsep Redesain Usaha Kupang, Total 30 Halaman Live</span>
+              <span>10 Platform Website Bisnis Kota Kupang · 30 Halaman Aktif</span>
             </div>
             <h1 className="font-space text-3xl sm:text-5xl font-bold tracking-tight text-slate-950 leading-[1.12] text-balance break-words min-w-0">
-              Konsep website multi-halaman untuk usaha nyata di Kota Kupang.
+              Arsitektur website multi-halaman untuk berbagai sektor usaha di Kota Kupang.
             </h1>
             <p className="mt-4 text-base sm:text-lg text-slate-700 leading-relaxed max-w-[65ch] text-pretty">
-              Setiap studi kasus berikut memiliki 3 halaman penuh (Beranda, Layanan/Katalog, dan
-              Kontak) serta kalkulator atau pemesanan yang berfungsi. Seluruh halaman merupakan
-              konsep redesain portofolio oleh PT Sivilize Corp Indonesia, bukan situs resmi
-              pemilik usaha terkait.
+              Setiap website dibangun dengan 3 halaman penuh (Beranda, Layanan/Katalog, serta
+              Lokasi & Pemesanan), kalkulator tarif otomatis, penyimpanan tiket pemesanan, dan
+              peta lokasi Google Maps terintegrasi.
             </p>
           </div>
 
           <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
-              { label: 'Usaha Kupang', value: '10 Studi Kasus' },
-              { label: 'Halaman Live', value: '30 Halaman Aktif' },
-              { label: 'Sumber Visual', value: '100% Foto Asli' },
-              { label: 'Fitur Interaktif', value: 'Siap Uji Coba' },
+              { label: 'Sektor Bisnis', value: '10 Website Usaha' },
+              { label: 'Struktur Rute', value: '30 Halaman Penuh' },
+              { label: 'Aset Visual', value: 'Foto Asli Lokal' },
+              { label: 'Alur Transaksi', value: 'Booking & Cetak' },
             ].map((stat) => (
               <div key={stat.label} className="rounded-xl border border-slate-200 bg-white p-4">
                 <div className="text-xs font-medium text-slate-600">{stat.label}</div>
@@ -196,7 +195,7 @@ export function CatalogClient() {
         {filtered.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 p-12 text-center">
             <p className="text-base font-semibold text-slate-900">
-              Tidak ada konsep usaha yang cocok dengan pencarian Anda.
+              Tidak ada website usaha yang cocok dengan kata kunci pencarian Anda.
             </p>
             <button
               type="button"
@@ -223,7 +222,7 @@ export function CatalogClient() {
                 <div className="flex flex-1 flex-col p-5 min-w-0">
                   <div className="flex items-center justify-between gap-2 text-xs text-slate-600 mb-2">
                     <span className="font-semibold text-blue-700">{item.industryTag}</span>
-                    <span className="font-mono">{item.yearLabel}</span>
+                    <span className="font-mono">3 Halaman</span>
                   </div>
 
                   <h2 className="text-xl font-bold text-slate-950 tracking-tight break-words">
@@ -246,7 +245,6 @@ export function CatalogClient() {
                     </span>
                   </div>
 
-                  {/* Akses 3 Halaman Langsung */}
                   <div className="mt-4 pt-3 border-t border-slate-100 grid grid-cols-3 gap-1.5">
                     <Link
                       href={`/demo/${item.slug}`}
@@ -264,7 +262,7 @@ export function CatalogClient() {
                       href={`/demo/${item.slug}/kontak`}
                       className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
-                      Kontak
+                      Pemesanan
                     </Link>
                   </div>
                 </div>
@@ -287,9 +285,8 @@ export function CatalogClient() {
               0207260103661
             </p>
             <p className="text-xs text-slate-400">
-              Seluruh halaman di katalog ini adalah konsep desain dan prototipe proposal oleh PT
-              Sivilize Corp Indonesia menggunakan nama usaha lokal Kota Kupang sebagai referensi
-              studi kasus, bukan situs web resmi dari masing-masing badan usaha tersebut.
+              Portofolio desain dan rekayasa perangkat lunak web oleh PT Sivilize Corp Indonesia
+              untuk berbagai sektor bisnis dan instansi di Nusa Tenggara Timur.
             </p>
           </div>
 

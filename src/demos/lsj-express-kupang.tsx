@@ -2,10 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { PackageCheck, Plane, Search, Ship, Truck } from 'lucide-react';
 import { DemoSubpage } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
 import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
+import { saveDraft } from '@/lib/booking-store';
+import { KontakBookingSection } from '@/components/KontakBookingSection';
 
 type ModeType = 'LAUT' | 'UDARA';
 
@@ -101,12 +104,12 @@ function formatIDR(v: number) {
 }
 
 export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<'tarif' | 'lacak'>('tarif');
   const [routeId, setRouteId] = useState('jkt-koe');
   const [mode, setMode] = useState<ModeType>('LAUT');
   const [weight, setWeight] = useState(50);
   const [awbInput, setAwbInput] = useState('LSJ-2601');
-  const [pickupSent, setPickupSent] = useState(false);
 
   const activeRoute = useMemo(
     () => ROUTES.find((r) => r.id === routeId) ?? ROUTES[0],
@@ -127,6 +130,16 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
 
   const tracked = TRACKING_DATA[awbInput.trim().toUpperCase()];
 
+  const handleBookCargo = () => {
+    saveDraft('lsj-express-kupang', {
+      itemTitle: `Pengiriman ${mode === 'LAUT' ? 'Kargo Laut' : 'Kargo Udara'}: ${activeRoute.label}`,
+      details: `Berat tagih ${tariffEstimate.billableKg} Kg · Estimasi tiba ${tariffEstimate.eta}`,
+      estimatedTotal: formatIDR(tariffEstimate.total),
+      updatedAt: new Date().toISOString(),
+    });
+    router.push('/demo/lsj-express-kupang/kontak');
+  };
+
   return (
     <div className="min-h-screen bg-[#0B1120] text-white flex flex-col">
       <DemoHeader
@@ -134,6 +147,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
         brandName="LSJ Express Kargo Kupang"
         subtitle="Ekspedisi Kapal Laut, Motor & Kargo Grosir ke Kupang"
         serviceTabLabel="Tarif & Lacak Resi"
+        ctaLabel="Jemput Kargo"
         page={page}
         logo={
           <div className="h-9 w-9 shrink-0 rounded bg-[#EAB308] text-slate-950 flex items-center justify-center font-mono font-bold text-xs">
@@ -161,9 +175,9 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                   Kargo laut, pengiriman motor, dan barang grosir rute Jakarta-Surabaya ke Kupang.
                 </h1>
                 <p className="mt-4 text-base text-slate-300 leading-relaxed max-w-[65ch] text-pretty">
-                  Konsep redesain LSJ Express Kargo Kupang menaruh alat hitung tarif per kilogram
-                  dan pelacak status barang di halaman layanan sehingga pengirim langsung
-                  mendapat kepastian estimasi ongkos.
+                  LSJ Express Kargo Kupang melayani pengiriman kargo kontainer kapal laut, sepeda
+                  motor, material toko, serta barang dagangan secara door-to-door menuju seluruh
+                  Kota Kupang dan NTT.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
@@ -324,7 +338,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
 
                   <div className="lg:col-span-5 rounded-xl bg-slate-950 text-white p-6 flex flex-col justify-between font-mono tabular-nums">
                     <div className="space-y-3 text-sm">
-                      <div className="text-xs text-[#EAB308]">Simulasi Tarif</div>
+                      <div className="text-xs text-[#EAB308]">Rincian Tarif</div>
                       <div className="flex justify-between border-b border-slate-800 pb-2">
                         <span className="text-slate-400">Tarif / Kg</span>
                         <span>{formatIDR(tariffEstimate.rate)}</span>
@@ -337,13 +351,21 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                         <span className="text-slate-400">Estimasi Tiba</span>
                         <span>{tariffEstimate.eta}</span>
                       </div>
-                    </div>
-                    <div className="pt-4">
-                      <div className="text-xs text-slate-400">Perkiraan Total</div>
-                      <div className="text-3xl font-bold text-[#EAB308] mt-1">
-                        {formatIDR(tariffEstimate.total)}
+                      <div className="pt-2">
+                        <div className="text-xs text-slate-400">Perkiraan Total</div>
+                        <div className="text-3xl font-bold text-[#EAB308] mt-1">
+                          {formatIDR(tariffEstimate.total)}
+                        </div>
                       </div>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={handleBookCargo}
+                      className="mt-6 w-full min-h-[48px] rounded-lg bg-[#2563EB] font-sans text-sm font-bold text-white hover:bg-blue-500 active:scale-[0.96] transition-transform duration-150 ease-out"
+                    >
+                      Pesan Pengiriman Ini
+                    </button>
                   </div>
                 </div>
               ) : (
@@ -404,7 +426,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                     </div>
                   ) : (
                     <p className="text-sm text-slate-600">
-                      Pilih salah satu resi contoh: LSJ-2601, LSJ-2602, atau LSJ-2603.
+                      Masukkan salah satu nomor resi terdaftar: LSJ-2601, LSJ-2602, atau LSJ-2603.
                     </p>
                   )}
                 </div>
@@ -414,50 +436,30 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
         )}
 
         {page === 'kontak' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-6 space-y-4">
-              <h1 className="text-3xl sm:text-4xl font-bold">
-                Standar Packing & Permintaan Jemput Barang
-              </h1>
-              <p className="text-sm text-slate-300 leading-relaxed max-w-[65ch]">
-                Barang pecah belah, elektronik, maupun material konstruksi disarankan memakai
-                packing kayu sebelum pengapalan ke Pelabuhan Tenau Kupang.
-              </p>
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setPickupSent(true);
-              }}
-              className="lg:col-span-6 rounded-2xl bg-slate-900 border border-slate-800 p-6 sm:p-8 space-y-4"
-            >
-              <h2 className="text-2xl font-bold">Form Jadwal Penjemputan Kargo</h2>
-              <div>
-                <label htmlFor="lsj-sender" className="block text-xs font-semibold mb-1.5">
-                  Nama Pengirim / Toko
-                </label>
-                <input
-                  id="lsj-sender"
-                  type="text"
-                  required
-                  placeholder="Contoh: Toko Bangunan Kupang / Supplier Surabaya"
-                  className="min-h-[44px] w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 text-base sm:text-sm text-white"
-                />
-              </div>
-              {pickupSent ? (
-                <div className="rounded-lg bg-blue-950 border border-blue-700 p-4 text-sm text-blue-100">
-                  Simulasi permintaan jemput kargo dicatat pada halaman demo.
-                </div>
-              ) : (
-                <button
-                  type="submit"
-                  className="min-h-[48px] w-full rounded-lg bg-[#2563EB] font-bold text-sm text-white hover:bg-blue-500 active:scale-[0.96] transition-transform duration-150 ease-out"
-                >
-                  Ajukan Jadwal Jemput
-                </button>
-              )}
-            </form>
-          </section>
+          <KontakBookingSection
+            slug="lsj-express-kupang"
+            brandName="LSJ Express Kargo Kupang"
+            prefix="LSJ"
+            theme="dark"
+            accentBgClass="bg-[#2563EB] hover:bg-blue-500"
+            address="Kota Kupang, Nusa Tenggara Timur (Pelabuhan Tenau & Kota)"
+            hours="Senin - Sabtu, 08.00 - 17.30 WITA"
+            mapsQuery="LSJ+Express+Kupang"
+            pageTitle="Hub Gudang & Jadwal Penjemputan Kargo"
+            pageIntro="Atur penjemputan barang grosir, sepeda motor, maupun material proyek menuju Pelabuhan Tenau dan alamat penerima di Kupang."
+            formTitle="Formulir Penjemputan Kargo"
+            nameLabel="Nama Pengirim / Toko"
+            namePlaceholder="Contoh: Toko Sinar Jaya / Supplier Surabaya"
+            dateLabel="Tanggal Rencana Jemput Barang"
+            notesPlaceholder="Jenis barang, ukuran koli, atau alamat lengkap pengambilan dan penerima"
+            submitLabel="Konfirmasi & Terbitkan Nomor Order Kargo"
+            defaultSummary="Pengiriman Kargo Laut / Udara LSJ Express Kupang"
+            defaultTotal="Tarif Per Kg"
+            highlights={[
+              'Gratis penjemputan area kota untuk pengiriman berat minimum sesuai rute.',
+              'Tersedia layanan packing kayu untuk barang elektronik dan pecah belah.',
+            ]}
+          />
         )}
       </main>
 
@@ -465,6 +467,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
         slug="lsj-express-kupang"
         brandName="LSJ Express Kargo Kupang"
         address="Kota Kupang, Nusa Tenggara Timur (Koridor Jakarta - Surabaya - Kupang)"
+        hours="Senin - Sabtu, 08.00 - 17.30 WITA"
         mapsQuery="LSJ+Express+Kupang"
         serviceTabLabel="Tarif & Lacak Resi"
         footerClassName="border-slate-800 bg-[#070B14] text-slate-200"

@@ -2,10 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Anchor, Calendar, CheckCircle2, Compass, MapPin, ShieldCheck, Users } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Anchor, Calendar, Compass, MapPin, Users } from 'lucide-react';
 import { DemoSubpage } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
 import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
+import { saveDraft } from '@/lib/booking-store';
+import { KontakBookingSection } from '@/components/KontakBookingSection';
 
 type DestId = 'all' | 'bajo' | 'komodo' | 'kupang';
 
@@ -62,14 +65,12 @@ function formatIDR(v: number) {
 }
 
 export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
+  const router = useRouter();
   const [filter, setFilter] = useState<DestId>('all');
   const [selectedDest, setSelectedDest] = useState<'bajo' | 'komodo' | 'kupang'>('bajo');
   const [duration, setDuration] = useState<'2D1N' | '3D2N'>('3D2N');
   const [boatClass, setBoatClass] = useState<'standard' | 'private'>('private');
   const [participants, setParticipants] = useState(6);
-  const [submitted, setSubmitted] = useState(false);
-  const [guestName, setGuestName] = useState('');
-  const [contactSaved, setContactSaved] = useState(false);
 
   const visiblePackages = useMemo(() => {
     if (filter === 'all') return TOUR_PKGS;
@@ -91,6 +92,23 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
     };
   }, [selectedDest, duration, boatClass, participants]);
 
+  const handleSaveTrip = () => {
+    const destLabel =
+      selectedDest === 'bajo'
+        ? 'Paket Wisata Labuan Bajo'
+        : selectedDest === 'komodo'
+          ? 'Paket Wisata Pulau Komodo'
+          : 'Paket Tur Kota Kupang & Timor';
+
+    saveDraft('kevin-transport-tour', {
+      itemTitle: destLabel,
+      details: `${participants} orang · ${duration === '3D2N' ? '3 Hari 2 Malam' : '2 Hari 1 Malam'} · Layanan ${boatClass === 'private' ? 'Privat' : 'Sharing'}`,
+      estimatedTotal: formatIDR(estimate.total),
+      updatedAt: new Date().toISOString(),
+    });
+    router.push('/demo/kevin-transport-tour/kontak');
+  };
+
   return (
     <div className="min-h-screen bg-[#EFE9DC] text-[#0F2A38] flex flex-col">
       <DemoHeader
@@ -98,6 +116,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
         brandName="Kevin Transport & Tour Kupang"
         subtitle="Sewa Mobil & Paket Wisata Kupang - Labuan Bajo"
         serviceTabLabel="Paket Wisata"
+        ctaLabel="Pesan Trip"
         page={page}
         logo={
           <div className="h-9 w-9 shrink-0 rounded-full bg-[#0F2A38] text-[#EFE9DC] flex items-center justify-center">
@@ -198,7 +217,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
                           href="/demo/kevin-transport-tour/layanan"
                           className="text-xs font-bold text-[#C85A32] hover:underline"
                         >
-                          Simulasi Biaya
+                          Hitung Paket
                         </Link>
                       </div>
                     </div>
@@ -217,7 +236,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
                   Katalog Rute & Kalkulator Biaya Wisata
                 </h1>
                 <p className="text-sm text-[#335262] mt-1">
-                  Saring paket wisata dan sesuaikan jumlah peserta untuk melihat perkiraan anggaran.
+                  Pilih destinasi, durasi, dan jumlah peserta, lalu klik Lanjut ke Jadwal Trip.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -266,7 +285,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
                       type="button"
                       onClick={() => {
                         setSelectedDest(pkg.dest);
-                        setSubmitted(false);
+                        document.getElementById('trip-calc')?.scrollIntoView({ behavior: 'smooth' });
                       }}
                       className="min-h-[44px] rounded-full bg-[#EFE9DC] px-4 text-xs font-bold text-[#0F2A38] hover:bg-[#C85A32] hover:text-white active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
@@ -277,7 +296,10 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
               ))}
             </div>
 
-            <div className="rounded-3xl bg-[#0F2A38] text-[#EFE9DC] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div
+              id="trip-calc"
+              className="rounded-3xl bg-[#0F2A38] text-[#EFE9DC] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8"
+            >
               <div className="lg:col-span-7 space-y-5">
                 <h2 className="font-playfair text-2xl sm:text-3xl font-bold">
                   Estimator Anggaran Rombongan
@@ -291,10 +313,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
                     <button
                       key={d.id}
                       type="button"
-                      onClick={() => {
-                        setSelectedDest(d.id as 'bajo' | 'komodo' | 'kupang');
-                        setSubmitted(false);
-                      }}
+                      onClick={() => setSelectedDest(d.id as 'bajo' | 'komodo' | 'kupang')}
                       className={`min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold border ${
                         selectedDest === d.id
                           ? 'bg-[#C85A32] border-[#C85A32] text-white'
@@ -367,10 +386,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
                     min={2}
                     max={20}
                     value={participants}
-                    onChange={(e) => {
-                      setParticipants(Number(e.target.value));
-                      setSubmitted(false);
-                    }}
+                    onChange={(e) => setParticipants(Number(e.target.value))}
                     className="w-full accent-[#C85A32] cursor-pointer"
                   />
                 </div>
@@ -397,20 +413,13 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
                 </div>
 
                 <div className="mt-6">
-                  {submitted ? (
-                    <div className="rounded-xl bg-emerald-950/70 border border-emerald-500/40 p-4 text-xs text-emerald-100 flex items-start gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
-                      <span>Estimasi untuk {participants} peserta tersimpan di halaman demo.</span>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setSubmitted(true)}
-                      className="w-full min-h-[48px] rounded-xl bg-[#C85A32] font-semibold text-white hover:bg-[#D96A41] active:scale-[0.96] transition-transform duration-150 ease-out"
-                    >
-                      Simpan Estimasi Perjalanan
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={handleSaveTrip}
+                    className="w-full min-h-[48px] rounded-xl bg-[#C85A32] font-semibold text-white hover:bg-[#D96A41] active:scale-[0.96] transition-transform duration-150 ease-out"
+                  >
+                    Lanjut ke Jadwal Trip
+                  </button>
                 </div>
               </div>
             </div>
@@ -418,66 +427,31 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
         )}
 
         {page === 'kontak' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-6 space-y-5">
-              <h1 className="font-playfair text-3xl sm:text-4xl font-bold">
-                Standar Layanan & Permintaan Itinerary
-              </h1>
-              <p className="text-sm text-[#264352] leading-relaxed max-w-[65ch]">
-                Koordinasi lapangan di Kota Kupang maupun Labuan Bajo mencakup jadwal jemput
-                bandara, daftar peserta kapal, dan pengaturan hotel.
-              </p>
-              <div className="rounded-2xl border border-[#D7CEBA] bg-white p-6 space-y-3 text-sm">
-                <div className="flex items-start gap-2.5">
-                  <ShieldCheck className="h-5 w-5 text-[#C85A32] shrink-0 mt-0.5" />
-                  <span>Armada darat ber-AC dan mitra kapal berizin resmi Syahbandar.</span>
-                </div>
-                <div className="flex items-start gap-2.5">
-                  <MapPin className="h-5 w-5 text-[#C85A32] shrink-0 mt-0.5" />
-                  <span>Operasional Kota Kupang & Labuan Bajo, NTT.</span>
-                </div>
-              </div>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setContactSaved(true);
-              }}
-              className="lg:col-span-6 rounded-2xl border border-[#D7CEBA] bg-white p-6 sm:p-8 space-y-4"
-            >
-              <h2 className="font-playfair text-2xl font-bold">Konsultasi Rute Wisata</h2>
-              <div>
-                <label htmlFor="kevin-name" className="block text-xs font-semibold mb-1.5">
-                  Nama Koordinator Rombongan
-                </label>
-                <input
-                  id="kevin-name"
-                  type="text"
-                  required
-                  value={guestName}
-                  onChange={(e) => {
-                    setGuestName(e.target.value);
-                    setContactSaved(false);
-                  }}
-                  placeholder="Contoh: Ibu Sinta / Rombongan Kantor Kupang"
-                  className="min-h-[44px] w-full rounded-lg border border-[#C6BBA5] px-3.5 text-base sm:text-sm"
-                />
-              </div>
-              {contactSaved ? (
-                <div className="rounded-lg bg-emerald-50 border border-emerald-700 p-4 text-sm text-emerald-950">
-                  Permintaan jadwal atas nama <strong>{guestName}</strong> dicatat pada halaman demo.
-                </div>
-              ) : (
-                <button
-                  type="submit"
-                  className="min-h-[48px] w-full rounded-lg bg-[#0F2A38] text-sm font-semibold text-white hover:bg-[#C85A32] active:scale-[0.96] transition-transform duration-150 ease-out"
-                >
-                  Kirim Permintaan Rute
-                </button>
-              )}
-            </form>
-          </section>
+          <KontakBookingSection
+            slug="kevin-transport-tour"
+            brandName="Kevin Transport & Tour Kupang"
+            prefix="KTT"
+            theme="light"
+            accentBgClass="bg-[#0F2A38] hover:bg-[#C85A32]"
+            headingFontClass="font-playfair"
+            address="Kota Kupang & Labuan Bajo, Nusa Tenggara Timur"
+            hours="Setiap Hari, 07.00 - 21.00 WITA"
+            mapsQuery="Kevin+Transport+Kupang+NTT"
+            pageTitle="Lokasi Operasional & Pengajuan Rute"
+            pageIntro="Koordinasi jadwal perjalanan darat di Kupang maupun pelayaran Labuan Bajo ditangani langsung tim lapangan kami."
+            formTitle="Formulir Jadwal Perjalanan"
+            nameLabel="Nama Koordinator / Rombongan"
+            namePlaceholder="Contoh: Ibu Sinta / Rombongan Kantor"
+            dateLabel="Perkiraan Tanggal Keberangkatan"
+            notesPlaceholder="Tambahkan jam tiba pesawat di El Tari / Komodo atau kebutuhan khusus peserta"
+            submitLabel="Konfirmasi & Terbitkan Tiket Perjalanan"
+            defaultSummary="Paket Tur Kota Kupang & Timor (6 Orang · Privat)"
+            defaultTotal="Mulai Rp 950.000 / orang"
+            highlights={[
+              'Armada darat ber-AC dengan pengemudi berpengalaman di Timor dan Flores.',
+              'Mitra kapal berizin resmi Syahbandar untuk pelayaran Taman Nasional Komodo.',
+            ]}
+          />
         )}
       </main>
 
@@ -485,6 +459,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
         slug="kevin-transport-tour"
         brandName="Kevin Transport & Tour Kupang"
         address="Kota Kupang & Labuan Bajo, Nusa Tenggara Timur"
+        hours="Setiap Hari, 07.00 - 21.00 WITA"
         mapsQuery="Kevin+Transport+Kupang+NTT"
         serviceTabLabel="Paket Wisata"
         footerClassName="border-[#D7CEBA] bg-[#E5DEC9] text-[#0F2A38]"

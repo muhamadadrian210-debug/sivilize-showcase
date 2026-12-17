@@ -2,10 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, FileText, HardHat, Ruler } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { FileText, HardHat } from 'lucide-react';
 import { DemoSubpage } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
 import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
+import { saveDraft } from '@/lib/booking-store';
+import { KontakBookingSection } from '@/components/KontakBookingSection';
 
 type Sector = 'Semua' | 'Gedung Instansi' | 'Jalan & Beton' | 'Sumber Daya Air';
 
@@ -54,16 +57,27 @@ const PROJECTS: ProjectRow[] = [
 ];
 
 export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
+  const router = useRouter();
   const [sector, setSector] = useState<Sector>('Semua');
-  const [agency, setAgency] = useState('');
   const [scope, setScope] = useState('Konstruksi Gedung & Struktur');
   const [budget, setBudget] = useState('Rp 5 M - Rp 15 M');
-  const [rfqSent, setRfqSent] = useState(false);
+  const [locationArea, setLocationArea] = useState('Kota Kupang');
 
   const filtered = useMemo(() => {
     if (sector === 'Semua') return PROJECTS;
     return PROJECTS.filter((p) => p.sector === sector);
   }, [sector]);
+
+  const handleRfqNext = (e: React.FormEvent) => {
+    e.preventDefault();
+    saveDraft('pt-surya-timor-perdana', {
+      itemTitle: `Permintaan Penawaran RAB: ${scope}`,
+      details: `Lokasi: ${locationArea} · Pagu: ${budget}`,
+      estimatedTotal: budget,
+      updatedAt: new Date().toISOString(),
+    });
+    router.push('/demo/pt-surya-timor-perdana/kontak');
+  };
 
   return (
     <div className="min-h-screen bg-white text-[#0F172A] flex flex-col">
@@ -72,6 +86,7 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
         brandName="PT Surya Timor Perdana"
         subtitle="Jl. Timor Raya No. 219, Oeba, Kelapa Lima"
         serviceTabLabel="Proyek & RFQ"
+        ctaLabel="Ajukan Tender"
         page={page}
         logo={
           <div className="h-9 w-9 shrink-0 bg-[#0F172A] text-white flex items-center justify-center font-mono font-bold text-xs">
@@ -164,7 +179,7 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
                 <div>
                   <h1 className="font-space text-3xl font-bold">Portofolio Proyek & Penawaran</h1>
                   <p className="text-sm text-slate-600 mt-1">
-                    Saring contoh kontrak berdasarkan klasifikasi sektor sipil.
+                    Saring kontrak berdasarkan klasifikasi pekerjaan sipil.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -226,42 +241,22 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
                   <span>Permintaan Penawaran RAB</span>
                 </div>
                 <h2 className="font-space text-2xl sm:text-3xl font-bold">
-                  Ajukan Undangan Tender atau Survei Lokasi
+                  Susun Spesifikasi Tender atau Survei Lokasi
                 </h2>
                 <p className="text-sm text-slate-700 leading-relaxed">
-                  Kirimkan ringkasan ruang lingkup proyek agar tim estimator menyiapkan rincian RAB
-                  awal.
+                  Pilih klasifikasi pekerjaan, lokasi kabupaten, dan pagu anggaran untuk melanjutkan
+                  ke pengisian berkas pengajuan resmi.
                 </p>
               </div>
 
               <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setRfqSent(true);
-                }}
+                onSubmit={handleRfqNext}
                 className="lg:col-span-7 border border-slate-900 p-6 bg-slate-50 space-y-4"
               >
-                <div>
-                  <label htmlFor="stp-agency" className="block font-mono text-xs font-bold mb-1.5">
-                    Nama Instansi atau Perusahaan
-                  </label>
-                  <input
-                    id="stp-agency"
-                    type="text"
-                    required
-                    value={agency}
-                    onChange={(e) => {
-                      setAgency(e.target.value);
-                      setRfqSent(false);
-                    }}
-                    placeholder="Contoh: Dinas PUPR / PT Swasta"
-                    className="min-h-[44px] w-full border border-slate-400 bg-white px-3 text-base sm:text-sm"
-                  />
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label htmlFor="stp-scope" className="block font-mono text-xs font-bold mb-1.5">
-                      Klasifikasi Pekerjaan
+                      Klasifikasi
                     </label>
                     <select
                       id="stp-scope"
@@ -272,6 +267,22 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
                       <option>Konstruksi Gedung & Struktur</option>
                       <option>Pekerjaan Jalan & Drainase</option>
                       <option>Bangunan Air & Irigasi</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="stp-loc" className="block font-mono text-xs font-bold mb-1.5">
+                      Wilayah Kerja
+                    </label>
+                    <select
+                      id="stp-loc"
+                      value={locationArea}
+                      onChange={(e) => setLocationArea(e.target.value)}
+                      className="min-h-[44px] w-full border border-slate-400 bg-white px-3 text-base sm:text-sm"
+                    >
+                      <option>Kota Kupang</option>
+                      <option>Kabupaten Kupang</option>
+                      <option>TTS / TTU / Belu</option>
+                      <option>Flores & Sumba</option>
                     </select>
                   </div>
                   <div>
@@ -290,55 +301,43 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
                     </select>
                   </div>
                 </div>
-                {rfqSent ? (
-                  <div className="border border-emerald-700 bg-emerald-50 p-4 text-sm text-emerald-950 flex items-start gap-2">
-                    <CheckCircle2 className="h-5 w-5 text-emerald-700 shrink-0 mt-0.5" />
-                    <span>
-                      Permintaan untuk <strong>{agency}</strong> ({scope}, pagu {budget}) dicatat
-                      sebagai simulasi <strong className="font-mono">RFQ-STP-2026</strong>.
-                    </span>
-                  </div>
-                ) : (
-                  <button
-                    type="submit"
-                    className="min-h-[48px] w-full bg-[#0F172A] text-white font-mono text-sm font-bold hover:bg-[#EA580C] active:scale-[0.96] transition-transform duration-150 ease-out"
-                  >
-                    Kirim Permintaan Penawaran
-                  </button>
-                )}
+                <button
+                  type="submit"
+                  className="min-h-[48px] w-full bg-[#0F172A] text-white font-mono text-sm font-bold hover:bg-[#EA580C] active:scale-[0.96] transition-transform duration-150 ease-out"
+                >
+                  Lanjutkan ke Pengajuan Dokumen
+                </button>
               </form>
             </div>
           </section>
         )}
 
         {page === 'kontak' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-6 space-y-4">
-              <h1 className="font-space text-3xl sm:text-4xl font-bold">
-                Profil & Alamat Kantor Oeba
-              </h1>
-              <p className="text-sm text-slate-700 leading-relaxed max-w-[65ch]">
-                Kantor operasional PT Surya Timor Perdana berlokasi di koridor Jalan Timor Raya,
-                Kelapa Lima, guna memudahkan mobilisasi material dan koordinasi proyek di Kupang.
-              </p>
-              <div className="border border-slate-900 bg-slate-50 p-5 space-y-2 text-sm">
-                <div>
-                  <strong>Alamat:</strong> Jl. Timor Raya No. 219, Oeba, Kec. Kelapa Lima, Kota Kupang
-                </div>
-                <div className="flex items-center gap-2 text-slate-700">
-                  <Ruler className="h-4 w-4 text-[#EA580C]" />
-                  <span>Jam Operasional Kantor: Senin - Sabtu, 08.00 - 17.00 WITA</span>
-                </div>
-              </div>
-            </div>
-            <div className="lg:col-span-6 relative aspect-[16/10] w-full overflow-hidden border border-slate-900 ring-1 ring-inset ring-black/10">
-              <img
-                src={DEMO_IMAGES.suryaRoad}
-                alt="Pekerjaan fondasi struktur beton di lapangan"
-                className="h-full w-full object-cover"
-              />
-            </div>
-          </section>
+          <KontakBookingSection
+            slug="pt-surya-timor-perdana"
+            brandName="PT Surya Timor Perdana"
+            prefix="STP"
+            theme="light"
+            accentBgClass="bg-[#0F172A] hover:bg-[#EA580C]"
+            headingFontClass="font-space"
+            address="Jl. Timor Raya No. 219, Oeba, Kec. Kelapa Lima, Kota Kupang, NTT"
+            hours="Senin - Sabtu, 08.00 - 17.00 WITA"
+            mapsQuery="PT+Surya+Timor+Perdana+Kupang"
+            pageTitle="Kantor Pusat & Pengajuan Undangan Tender"
+            pageIntro="Kirimkan detail instansi, jadwal survei lokasi, atau dokumen KAK untuk penyusunan penawaran RAB oleh tim estimator kami."
+            formTitle="Formulir Pengajuan Tender / Survei"
+            nameLabel="Nama Instansi / Perusahaan"
+            namePlaceholder="Contoh: Dinas PUPR / PT Mitra Pembangunan"
+            dateLabel="Target Tanggal Survei Lapangan"
+            notesPlaceholder="Sebutkan lokasi titik koordinat proyek atau jenis struktur bangunan"
+            submitLabel="Terbitkan Nomor Registrasi Penawaran"
+            defaultSummary="Permintaan Penawaran RAB Konstruksi Gedung & Struktur"
+            defaultTotal="Pagu Menengah-Besar"
+            highlights={[
+              'Menangani pekerjaan konstruksi jalan, jembatan, gedung, dan irigasi di NTT.',
+              'Kelengkapan badan usaha siap untuk pengadaan pemerintah maupun swasta.',
+            ]}
+          />
         )}
       </main>
 
@@ -346,6 +345,7 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
         slug="pt-surya-timor-perdana"
         brandName="PT Surya Timor Perdana"
         address="Jl. Timor Raya No. 219, Oeba, Kec. Kelapa Lima, Kota Kupang, NTT"
+        hours="Senin - Sabtu, 08.00 - 17.00 WITA"
         mapsQuery="PT+Surya+Timor+Perdana+Kupang"
         serviceTabLabel="Proyek & RFQ"
         footerClassName="border-slate-300 bg-slate-100 text-slate-900"
