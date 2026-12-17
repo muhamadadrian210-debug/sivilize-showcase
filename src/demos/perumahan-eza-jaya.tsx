@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, CheckSquare, Home, ShieldCheck, Square } from 'lucide-react';
+import { ArrowRight, CheckSquare, ShieldCheck, Square } from 'lucide-react';
 import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
+import { BrandLogo } from '@/components/BrandLogo';
 import { saveDraft } from '@/lib/booking-store';
 import { KontakBookingSection } from '@/components/KontakBookingSection';
 
@@ -130,9 +131,7 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
       <header className="sticky top-0 z-40 border-b border-stone-300 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1B3B2B] text-[#E6D5B8]">
-              <Home className="h-5 w-5" />
-            </div>
+            <BrandLogo slug={SLUG} size={42} />
             <div>
               <div className="font-merriweather text-base font-bold leading-tight text-[#1B3B2B]">
                 Perumahan Eza Jaya
@@ -510,9 +509,12 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
 
       <footer className="border-t border-stone-300 bg-[#1B3B2B] text-[#F2F1EE]">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs">
-          <div>
-            <div className="font-merriweather text-base font-bold">Perumahan Eza Jaya Kupang</div>
-            <div className="mt-1 text-stone-300">{showcase.address}</div>
+          <div className="flex items-center gap-3">
+            <BrandLogo slug={SLUG} size={32} />
+            <div>
+              <div className="font-merriweather text-base font-bold">Perumahan Eza Jaya Kupang</div>
+              <div className="mt-1 text-stone-300">{showcase.address}</div>
+            </div>
           </div>
           <div className="flex flex-wrap gap-4">
             {navItems.map((n) => (

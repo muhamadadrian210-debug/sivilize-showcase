@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="PT Surya Timor Perdana Logo">
+  <title>PT Surya Timor Perdana</title>
+  <rect x="0" y="0" width="512" height="512" fill="#0F172A" />
+  <rect x="24" y="24" width="464" height="464" fill="none" stroke="#334155" stroke-width="6" />
+  <polygon points="96,96 416,96 416,164 164,164 164,224 416,224 416,416 96,416 96,348 348,348 348,292 96,292" fill="#FFFFFF" />
+  <polygon points="300,96 416,96 416,164 252,164" fill="#EA580C" />
+  <polygon points="96,348 216,348 164,416 96,416" fill="#EA580C" />
+</svg>

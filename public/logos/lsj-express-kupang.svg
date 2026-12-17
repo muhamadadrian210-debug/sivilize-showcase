@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="LSJ Express Kargo Kupang Logo">
+  <title>LSJ Express Kargo Kupang</title>
+  <rect x="0" y="0" width="512" height="512" fill="#0B1120" />
+  <rect x="84" y="104" width="220" height="140" fill="#2563EB" />
+  <line x1="128" y1="128" x2="128" y2="220" stroke="#0B1120" stroke-width="14" />
+  <line x1="176" y1="128" x2="176" y2="220" stroke="#0B1120" stroke-width="14" />
+  <line x1="224" y1="128" x2="224" y2="220" stroke="#0B1120" stroke-width="14" />
+  <line x1="272" y1="128" x2="272" y2="220" stroke="#0B1120" stroke-width="14" />
+  <polygon points="84,274 374,274 440,340 374,406 84,406" fill="#EAB308" />
+  <polygon points="318,104 388,104 440,174 388,244 318,244 368,174" fill="#FFFFFF" />
+</svg>

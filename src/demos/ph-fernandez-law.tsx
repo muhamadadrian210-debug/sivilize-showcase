@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, BookOpen, ChevronDown, Scale, ShieldAlert } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronDown, ShieldAlert } from 'lucide-react';
 import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
+import { BrandLogo } from '@/components/BrandLogo';
 import { saveDraft } from '@/lib/booking-store';
 import { KontakBookingSection } from '@/components/KontakBookingSection';
 
@@ -95,9 +96,7 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
       <header className="sticky top-0 z-40 border-b-2 border-[#0D1B2A] bg-[#FAF9F6]">
         <div className="mx-auto max-w-6xl px-4 py-3.5 sm:px-6 flex flex-wrap items-center justify-between gap-4">
           <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center bg-[#0D1B2A] text-[#FAF9F6]">
-              <Scale className="h-5 w-5" />
-            </div>
+            <BrandLogo slug={SLUG} size={42} />
             <div>
               <div className="font-playfair text-lg font-bold leading-tight text-[#0D1B2A]">
                 PH. Fernandez, SH. &amp; Rekan
@@ -374,9 +373,12 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
 
       <footer className="border-t-2 border-[#0D1B2A] bg-[#0D1B2A] text-[#FAF9F6]">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs">
-          <div>
-            <div className="font-playfair text-base font-bold">Kantor Pengacara PH. Fernandez, SH.</div>
-            <div className="mt-1 text-slate-300">{showcase.address}</div>
+          <div className="flex items-center gap-3">
+            <BrandLogo slug={SLUG} size={32} />
+            <div>
+              <div className="font-playfair text-base font-bold">Kantor Pengacara PH. Fernandez, SH.</div>
+              <div className="mt-1 text-slate-300">{showcase.address}</div>
+            </div>
           </div>
           <div className="flex flex-wrap gap-4">
             {navItems.map((n) => (

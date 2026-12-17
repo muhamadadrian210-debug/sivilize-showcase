@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Coffee, Flame, Minus, Package, Plus, ShoppingBag, Wifi } from 'lucide-react';
+import { ArrowRight, Flame, Minus, Package, Plus, ShoppingBag, Wifi } from 'lucide-react';
 import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
+import { BrandLogo } from '@/components/BrandLogo';
 import { saveDraft } from '@/lib/booking-store';
 import { KontakBookingSection } from '@/components/KontakBookingSection';
 
@@ -95,9 +96,7 @@ export function ParadoxCoffeeRoasteryDemo({ page }: { page: DemoSubpage }) {
       <header className="sticky top-0 z-40 border-b border-[#C67B30]/30 bg-[#1A1411]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center border border-[#C67B30] text-[#C67B30]">
-              <Coffee className="h-5 w-5" />
-            </div>
+            <BrandLogo slug={SLUG} size={42} />
             <div>
               <div className="font-playfair text-xl font-bold leading-tight text-[#F3ECE1]">
                 PARADOX COFFEE
@@ -455,9 +454,12 @@ export function ParadoxCoffeeRoasteryDemo({ page }: { page: DemoSubpage }) {
 
       <footer className="border-t border-[#C67B30]/25 bg-[#120D0B] text-[#F3ECE1]/80">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs">
-          <div>
-            <div className="font-playfair text-base font-bold text-[#F3ECE1]">Paradox Coffee &amp; Roastery</div>
-            <div className="mt-1">{showcase.address}</div>
+          <div className="flex items-center gap-3">
+            <BrandLogo slug={SLUG} size={32} />
+            <div>
+              <div className="font-playfair text-base font-bold text-[#F3ECE1]">Paradox Coffee &amp; Roastery</div>
+              <div className="mt-1">{showcase.address}</div>
+            </div>
           </div>
           <div className="flex flex-wrap gap-4">
             {navItems.map((n) => (

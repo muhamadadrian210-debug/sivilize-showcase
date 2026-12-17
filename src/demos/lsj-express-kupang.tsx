@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Box, Minus, PackageCheck, Plus, Search, Ship, Truck } from 'lucide-react';
+import { ArrowRight, Box, Minus, PackageCheck, Plus, Search, Truck } from 'lucide-react';
 import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
+import { BrandLogo } from '@/components/BrandLogo';
 import { saveDraft } from '@/lib/booking-store';
 import { KontakBookingSection } from '@/components/KontakBookingSection';
 
@@ -141,9 +142,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
       <header className="sticky top-0 z-40 bg-[#0B1120] text-white border-b-2 border-[#EAB308]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center bg-[#2563EB] text-white">
-              <Ship className="h-5 w-5" />
-            </div>
+            <BrandLogo slug={SLUG} size={42} />
             <div>
               <div className="font-space text-lg font-bold leading-tight">LSJ EXPRESS</div>
               <div className="text-xs text-[#EAB308]">Kargo Laut &amp; Udara Jakarta - Surabaya - Kupang</div>
@@ -584,9 +583,12 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
 
       <footer className="border-t-2 border-[#EAB308] bg-[#0B1120] text-slate-300">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs">
-          <div>
-            <div className="font-space text-base font-bold text-white">LSJ Express Kargo Kupang</div>
-            <div className="mt-1 text-slate-400">{showcase.address}</div>
+          <div className="flex items-center gap-3">
+            <BrandLogo slug={SLUG} size={32} />
+            <div>
+              <div className="font-space text-base font-bold text-white">LSJ Express Kargo Kupang</div>
+              <div className="mt-1 text-slate-400">{showcase.address}</div>
+            </div>
           </div>
           <div className="flex flex-wrap gap-4">
             {navItems.map((n) => (

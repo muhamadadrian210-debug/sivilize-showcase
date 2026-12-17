@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Calendar, ChevronDown, Clock, HeartPulse, ShieldCheck, Stethoscope } from 'lucide-react';
+import { ArrowRight, Calendar, ChevronDown, Clock, HeartPulse, ShieldCheck } from 'lucide-react';
 import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
+import { BrandLogo } from '@/components/BrandLogo';
 import { saveDraft } from '@/lib/booking-store';
 import { KontakBookingSection } from '@/components/KontakBookingSection';
 
@@ -98,9 +99,7 @@ export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
       <header className="sticky top-0 z-40 border-b border-[#0D4A42]/15 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0D4A42] text-white">
-              <Stethoscope className="h-5 w-5" />
-            </div>
+            <BrandLogo slug={SLUG} size={42} />
             <div>
               <div className="text-base font-bold leading-tight text-[#0D4A42]">
                 My Dental Care Kupang
@@ -456,9 +455,12 @@ export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
 
       <footer className="border-t border-[#0D4A42]/15 bg-[#0D4A42] text-white">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs">
-          <div>
-            <div className="text-base font-bold">My Dental Care Kupang</div>
-            <div className="mt-1 text-emerald-100/80">{showcase.address}</div>
+          <div className="flex items-center gap-3">
+            <BrandLogo slug={SLUG} size={32} />
+            <div>
+              <div className="text-base font-bold">My Dental Care Kupang</div>
+              <div className="mt-1 text-emerald-100/80">{showcase.address}</div>
+            </div>
           </div>
           <div className="flex flex-wrap gap-4">
             {navItems.map((n) => (

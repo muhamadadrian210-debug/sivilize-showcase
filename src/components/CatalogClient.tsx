@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowUpRight, MapPin, Phone, Search, X } from 'lucide-react';
 import { SHOWCASES, ShowcaseCategory } from '@/data/showcases';
 import { HERO_BY_SLUG } from '@/data/demo-images';
+import { BrandLogo } from '@/components/BrandLogo';
 
 const CATEGORIES: ('Semua' | ShowcaseCategory)[] = [
   'Semua',
@@ -41,9 +42,7 @@ export function CatalogClient() {
       <header className="sticky top-0 z-40 border-b border-stone-300 bg-[#F7F6F2]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#111111] font-mono text-xs font-bold text-[#F7F6F2]">
-              SC
-            </div>
+            <BrandLogo slug="sivilize-corp" size={40} className="ring-1 ring-stone-300" />
             <div>
               <div className="text-sm font-bold leading-tight text-[#111111]">
                 PT Sivilize Corp Indonesia
@@ -133,9 +132,12 @@ export function CatalogClient() {
                   <span>Karya Unggulan No. {featured.yearLabel}</span>
                   <span>{featured.industryTag}</span>
                 </div>
-                <h2 className="font-serif text-2xl font-semibold text-[#111111]">
-                  {featured.brandName}
-                </h2>
+                <div className="flex items-center gap-3">
+                  <BrandLogo slug={featured.slug} size={36} className="ring-1 ring-stone-200" />
+                  <h2 className="font-serif text-2xl font-semibold text-[#111111]">
+                    {featured.brandName}
+                  </h2>
+                </div>
                 <p className="text-sm leading-relaxed text-stone-700">
                   {featured.tagline}
                 </p>
@@ -267,14 +269,17 @@ export function CatalogClient() {
 
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-3">
-                    <h2 className="font-serif text-2xl font-semibold text-[#111111] leading-snug">
-                      <Link
-                        href={`/demo/${item.slug}`}
-                        className="hover:text-blue-700 transition-colors duration-150"
-                      >
-                        {item.brandName}
-                      </Link>
-                    </h2>
+                    <div className="flex items-center gap-3">
+                      <BrandLogo slug={item.slug} size={36} className="ring-1 ring-stone-200" />
+                      <h2 className="font-serif text-2xl font-semibold text-[#111111] leading-snug">
+                        <Link
+                          href={`/demo/${item.slug}`}
+                          className="hover:text-blue-700 transition-colors duration-150"
+                        >
+                          {item.brandName}
+                        </Link>
+                      </h2>
+                    </div>
                     <span className="shrink-0 text-xs font-medium text-stone-600 pt-1">
                       {item.designDirection}
                     </span>
@@ -337,10 +342,13 @@ export function CatalogClient() {
 
       <footer className="border-t border-stone-300 bg-[#EFECE6]">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8 text-sm text-stone-700">
-          <div>
-            <div className="font-semibold text-[#111111]">PT Sivilize Corp Indonesia</div>
-            <div className="text-xs text-stone-600 mt-0.5">
-              Fatululi, Kec. Oebobo, Kota Kupang, Nusa Tenggara Timur 85111
+          <div className="flex items-center gap-3">
+            <BrandLogo slug="sivilize-corp" size={32} className="ring-1 ring-stone-300" />
+            <div>
+              <div className="font-semibold text-[#111111]">PT Sivilize Corp Indonesia</div>
+              <div className="text-xs text-stone-600 mt-0.5">
+                Fatululi, Kec. Oebobo, Kota Kupang, Nusa Tenggara Timur 85111
+              </div>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-6 text-xs font-medium">

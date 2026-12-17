@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, ChevronDown, Compass, MapPin, Minus, Plus, Ship, Users } from 'lucide-react';
+import { ArrowRight, ChevronDown, MapPin, Minus, Plus, Ship, Users } from 'lucide-react';
 import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
+import { BrandLogo } from '@/components/BrandLogo';
 import { saveDraft } from '@/lib/booking-store';
 import { KontakBookingSection } from '@/components/KontakBookingSection';
 
@@ -124,7 +125,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
       <header className="sticky top-0 z-40 border-b border-[#0F2A38]/20 bg-[#EFE9DC]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <Link href={`/demo/${SLUG}`} className="flex items-center gap-2.5">
-            <Compass className="h-7 w-7 text-[#C85A32]" />
+            <BrandLogo slug={SLUG} size={42} />
             <div>
               <div className="font-fraunces text-xl font-bold leading-tight text-[#0F2A38]">
                 Kevin Transport &amp; Tour
@@ -534,9 +535,12 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
 
       <footer className="border-t border-[#0F2A38]/20 bg-[#0F2A38] text-[#EFE9DC]">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs">
-          <div>
-            <div className="font-fraunces text-base font-bold">Kevin Transport &amp; Tour Kupang</div>
-            <div className="mt-1 text-[#EFE9DC]/75">Kota Kupang &amp; Labuan Bajo, Nusa Tenggara Timur</div>
+          <div className="flex items-center gap-3">
+            <BrandLogo slug={SLUG} size={32} />
+            <div>
+              <div className="font-fraunces text-base font-bold">Kevin Transport &amp; Tour Kupang</div>
+              <div className="mt-1 text-[#EFE9DC]/75">Kota Kupang &amp; Labuan Bajo, Nusa Tenggara Timur</div>
+            </div>
           </div>
           <div className="flex flex-wrap gap-4">
             {navItems.map((n) => (

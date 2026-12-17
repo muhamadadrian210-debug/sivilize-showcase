@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, BedDouble, CalendarCheck, Coffee, MapPin, Minus, Plus, Users, Wifi } from 'lucide-react';
 import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
+import { BrandLogo } from '@/components/BrandLogo';
 import { saveDraft } from '@/lib/booking-store';
 import { KontakBookingSection } from '@/components/KontakBookingSection';
 
@@ -121,11 +122,14 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
             <div className="text-xs text-stone-600 hidden sm:block">
               Jl. Frans Seda No. 21, Fatululi, Kupang
             </div>
-            <Link href={`/demo/${SLUG}`} className="text-center">
-              <div className="font-playfair text-2xl font-bold tracking-tight text-[#1C1B19]">
-                Naka Hotel
+            <Link href={`/demo/${SLUG}`} className="flex items-center gap-3 text-left sm:text-center">
+              <BrandLogo slug={SLUG} size={40} />
+              <div>
+                <div className="font-playfair text-2xl font-bold tracking-tight text-[#1C1B19]">
+                  Naka Hotel
+                </div>
+                <div className="text-[11px] font-medium text-[#9A7438]">Kupang, Nusa Tenggara Timur</div>
               </div>
-              <div className="text-[11px] font-medium text-[#9A7438]">Kupang, Nusa Tenggara Timur</div>
             </Link>
             <Link
               href={`/demo/${SLUG}/kontak`}
@@ -589,9 +593,12 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
 
       <footer className="border-t border-stone-300 bg-[#1C1B19] text-stone-300">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs">
-          <div>
-            <div className="font-playfair text-lg font-bold text-white">Naka Hotel Kupang</div>
-            <div className="mt-1 text-stone-400">{showcase.address}</div>
+          <div className="flex items-center gap-3">
+            <BrandLogo slug={SLUG} size={32} />
+            <div>
+              <div className="font-playfair text-lg font-bold text-white">Naka Hotel Kupang</div>
+              <div className="mt-1 text-stone-400">{showcase.address}</div>
+            </div>
           </div>
           <div className="flex flex-wrap gap-4">
             {navItems.map((n) => (

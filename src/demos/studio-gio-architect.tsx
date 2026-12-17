@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Compass, Layers, Minus, Plus, Ruler } from 'lucide-react';
+import { ArrowRight, Layers, Minus, Plus, Ruler } from 'lucide-react';
 import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
+import { BrandLogo } from '@/components/BrandLogo';
 import { saveDraft } from '@/lib/booking-store';
 import { KontakBookingSection } from '@/components/KontakBookingSection';
 
@@ -111,9 +112,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
       <header className="sticky top-0 z-40 border-b border-stone-300 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center border border-[#1C1917] text-[#B45309]">
-              <Compass className="h-4 w-4" />
-            </div>
+            <BrandLogo slug={SLUG} size={40} />
             <div>
               <div className="font-cormorant text-2xl font-bold leading-none text-[#1C1917]">
                 Studio Gio Architect
@@ -441,9 +440,12 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
 
       <footer className="border-t border-stone-300 bg-[#F5F5F4] text-stone-800">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs">
-          <div>
-            <div className="font-cormorant text-lg font-bold text-[#1C1917]">Studio Gio Architect Kupang</div>
-            <div className="mt-1 text-stone-600">{showcase.address}</div>
+          <div className="flex items-center gap-3">
+            <BrandLogo slug={SLUG} size={32} />
+            <div>
+              <div className="font-cormorant text-lg font-bold text-[#1C1917]">Studio Gio Architect Kupang</div>
+              <div className="mt-1 text-stone-600">{showcase.address}</div>
+            </div>
           </div>
           <div className="flex flex-wrap gap-4">
             {navItems.map((n) => (

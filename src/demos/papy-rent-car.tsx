@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Car, Check, ChevronDown, Clock, MapPin, Minus, Phone, Plus, ShieldCheck, Users } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Clock, MapPin, Minus, Phone, Plus, ShieldCheck, Users } from 'lucide-react';
 import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
+import { BrandLogo } from '@/components/BrandLogo';
 import { saveDraft } from '@/lib/booking-store';
 import { KontakBookingSection } from '@/components/KontakBookingSection';
 
@@ -197,9 +198,7 @@ export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
       <header className="sticky top-0 z-40 border-b border-zinc-300 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center bg-[#DC2626] text-white">
-              <Car className="h-5 w-5" />
-            </div>
+            <BrandLogo slug={SLUG} size={42} />
             <div>
               <div className="font-space text-base font-bold tracking-tight text-[#111315]">
                 PAPY RENT CAR
@@ -701,11 +700,14 @@ export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
       {/* Automotive Bespoke Footer */}
       <footer className="border-t border-zinc-800 bg-[#111315] text-zinc-300">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6 text-sm">
-          <div>
-            <div className="font-space text-base font-bold text-white">PAPY RENT CAR KUPANG</div>
-            <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-              Sewa mobil harian, mingguan, dan kendaraan proyek di Kota Kupang, NTT.
-            </p>
+          <div className="flex items-start gap-3">
+            <BrandLogo slug={SLUG} size={32} />
+            <div>
+              <div className="font-space text-base font-bold text-white">PAPY RENT CAR KUPANG</div>
+              <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                Sewa mobil harian, mingguan, dan kendaraan proyek di Kota Kupang, NTT.
+              </p>
+            </div>
           </div>
           <div>
             <div className="font-bold text-white text-xs">Halaman</div>
