@@ -79,12 +79,12 @@ export function CatalogClient() {
               Daftar Karya
             </a>
             <a
-              href="https://sivilize.space"
+              href="https://sivilizecorp.com"
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:inline-flex min-h-[44px] items-center gap-1 px-1 font-medium text-[#4B4E54] hover:text-[#0B47D6] transition-colors duration-150"
             >
-              <span>sivilize.space</span>
+              <span>sivilizecorp.com</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
             <a
@@ -468,12 +468,12 @@ export function CatalogClient() {
           </div>
           <div className="flex flex-wrap items-center gap-6 text-xs font-medium">
             <a
-              href="https://sivilize.space"
+              href="https://sivilizecorp.com"
               target="_blank"
               rel="noopener noreferrer"
               className="text-[#4B4E54] hover:text-[#0B47D6] underline underline-offset-4"
             >
-              sivilize.space
+              sivilizecorp.com
             </a>
             <a
               href="https://wa.me/6281338219957"
