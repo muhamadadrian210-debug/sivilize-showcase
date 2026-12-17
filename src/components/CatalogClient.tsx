@@ -5,6 +5,11 @@ import Link from 'next/link';
 import { ArrowUpRight, MapPin, Phone, Search, X } from 'lucide-react';
 import { SHOWCASES, ShowcaseCategory } from '@/data/showcases';
 import { HERO_BY_SLUG } from '@/data/demo-images';
+import {
+  MIGRATED_CATEGORIES,
+  MIGRATED_PORTFOLIOS,
+  MigratedCategory,
+} from '@/data/migrated-portfolios';
 import { BrandLogo } from '@/components/BrandLogo';
 
 const CATEGORIES: ('Semua' | ShowcaseCategory)[] = [
@@ -26,6 +31,7 @@ export function CatalogClient() {
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | ShowcaseCategory>('Semua');
   const [searchQuery, setSearchQuery] = useState('');
   const [previewSlug, setPreviewSlug] = useState<string>(SPOTLIGHT_ITEMS[0].slug);
+  const [migratedCat, setMigratedCat] = useState<'Semua' | MigratedCategory>('Semua');
 
   const activePreview =
     SHOWCASES.find((s) => s.slug === previewSlug) ?? SHOWCASES[0];
@@ -37,6 +43,32 @@ export function CatalogClient() {
     }
     return counts;
   }, []);
+
+  const migratedCounts = useMemo(() => {
+    const counts: Record<string, number> = { Semua: MIGRATED_PORTFOLIOS.length };
+    for (const item of MIGRATED_PORTFOLIOS) {
+      counts[item.category] = (counts[item.category] ?? 0) + 1;
+    }
+    return counts;
+  }, []);
+
+  const filteredMigrated = useMemo(
+    () =>
+      migratedCat === 'Semua'
+        ? MIGRATED_PORTFOLIOS
+        : MIGRATED_PORTFOLIOS.filter((item) => item.category === migratedCat),
+    [migratedCat]
+  );
+
+  const visualMigrated = useMemo(
+    () => filteredMigrated.filter((item) => Boolean(item.previewImage)),
+    [filteredMigrated]
+  );
+
+  const ledgerMigrated = useMemo(
+    () => filteredMigrated.filter((item) => !item.previewImage),
+    [filteredMigrated]
+  );
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -76,7 +108,13 @@ export function CatalogClient() {
               href="#katalog"
               className="hidden sm:inline-flex min-h-[44px] items-center px-1 font-medium text-[#4B4E54] hover:text-[#0D0E10] transition-colors duration-150"
             >
-              Daftar Karya
+              Company Profile
+            </a>
+            <a
+              href="#proyek-klien"
+              className="hidden sm:inline-flex min-h-[44px] items-center px-1 font-medium text-[#4B4E54] hover:text-[#0D0E10] transition-colors duration-150"
+            >
+              Proyek Klien
             </a>
             <a
               href="https://sivilizecorp.com"
@@ -106,8 +144,8 @@ export function CatalogClient() {
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
             {/* Left Copy & Metrics */}
             <div className="lg:col-span-6 space-y-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.04em] text-[#0B47D6]">
-                Portofolio Website &middot; Kota Kupang &amp; NTT
+              <p className="text-xs font-semibold text-[#0B47D6]">
+                Pusat Portofolio Resmi PT Sivilize Corp Indonesia
               </p>
 
               <h1 className="font-space text-3xl font-bold leading-[1.08] tracking-[-0.03em] text-[#0D0E10] sm:text-[42px] text-balance">
@@ -115,9 +153,9 @@ export function CatalogClient() {
               </h1>
 
               <p className="max-w-[54ch] text-sm leading-relaxed text-[#4B4E54] sm:text-base">
-                Dikembangkan oleh PT Sivilize Corp Indonesia dengan pendekatan desain dan fitur yang
-                disesuaikan untuk karakter tiap sektor usaha, mulai dari otomotif, perhotelan,
-                konstruksi, klinik, hingga ekspedisi kargo.
+                Dikembangkan oleh PT Sivilize Corp Indonesia untuk perusahaan lintas otomotif,
+                perhotelan, konstruksi, klinik, kargo, hingga proyek sistem instansi BMKG, APERSI,
+                dan portal klien terpasang.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -125,7 +163,7 @@ export function CatalogClient() {
                   href="#katalog"
                   className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#0D0E10] px-5 text-sm font-semibold text-white hover:bg-[#0B47D6] active:scale-[0.97] transition-colors duration-150"
                 >
-                  Lihat 10 Portofolio
+                  Lihat 28 Portofolio
                 </a>
                 <Link
                   href={`/demo/${activePreview.slug}`}
@@ -138,16 +176,16 @@ export function CatalogClient() {
 
               <dl className="grid grid-cols-3 gap-4 border-t border-[#E4E4E2] pt-5">
                 <div>
+                  <dt className="font-space text-2xl font-bold tabular-nums text-[#0D0E10]">28</dt>
+                  <dd className="text-xs text-[#666A73]">Total Portofolio</dd>
+                </div>
+                <div>
                   <dt className="font-space text-2xl font-bold tabular-nums text-[#0D0E10]">10</dt>
-                  <dd className="text-xs text-[#666A73]">Perusahaan Kupang</dd>
+                  <dd className="text-xs text-[#666A73]">Company Profile 5-Hal</dd>
                 </div>
                 <div>
-                  <dt className="font-space text-2xl font-bold tabular-nums text-[#0D0E10]">5</dt>
-                  <dd className="text-xs text-[#666A73]">Halaman per Situs</dd>
-                </div>
-                <div>
-                  <dt className="font-space text-2xl font-bold text-[#0D0E10]">Aktif</dt>
-                  <dd className="text-xs text-[#666A73]">Navigasi &amp; Form</dd>
+                  <dt className="font-space text-2xl font-bold tabular-nums text-[#0D0E10]">18</dt>
+                  <dd className="text-xs text-[#666A73]">Proyek Klien &amp; Instansi</dd>
                 </div>
               </dl>
             </div>
@@ -426,6 +464,212 @@ export function CatalogClient() {
             ))}
           </section>
         )}
+
+        {/* Section B: 18 Migrated Institutional, Client & SiWeb Division Portfolios */}
+        <section id="proyek-klien" aria-label="Proyek Instansi, Klien Live dan Arsip Divisi" className="border-t border-[#E4E4E2] pt-12 space-y-8">
+          <div className="space-y-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-xs font-semibold text-[#0B47D6]">
+                  Arsip Proyek Web Induk PT Sivilize Corp
+                </p>
+                <h2 className="mt-1 font-space text-2xl font-bold tracking-[-0.02em] text-[#0D0E10] sm:text-3xl">
+                  Proyek Instansi, Klien Live &amp; Arsip Divisi
+                </h2>
+                <p className="mt-1 text-sm text-[#666A73] tabular-nums">
+                  Menampilkan {filteredMigrated.length} dari {MIGRATED_PORTFOLIOS.length} proyek
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-1 border-b border-[#E4E4E2] pb-2">
+              {MIGRATED_CATEGORIES.map((category) => {
+                const isActive = migratedCat === category;
+                const count = migratedCounts[category] ?? 0;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setMigratedCat(category)}
+                    className={`min-h-[44px] inline-flex items-center gap-1.5 border-b-2 text-sm transition-colors duration-150 ${
+                      isActive
+                        ? 'border-[#0B47D6] text-[#0B47D6] font-semibold'
+                        : 'border-transparent text-[#4B4E54] font-medium hover:text-[#0D0E10]'
+                    }`}
+                  >
+                    <span>{category}</span>
+                    <span className="font-mono text-xs tabular-nums opacity-80">({count})</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {visualMigrated.length > 0 && (
+            <div className="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2">
+              {visualMigrated.map((item, idx) => {
+                const waUrl = `https://wa.me/6281338219957?text=${encodeURIComponent(
+                  `Halo PT Sivilize Corp Indonesia, saya ingin konsultasi pembuatan sistem seperti portofolio "${item.title}".`
+                )}`;
+                return (
+                  <article
+                    key={item.id}
+                    className="flex flex-col border-t border-[#0D0E10] pt-4"
+                  >
+                    <div className="flex items-center justify-between gap-2 pb-3 text-xs">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-mono font-bold tabular-nums text-[#0B47D6]">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="truncate font-medium text-[#4B4E54]">{item.division}</span>
+                      </div>
+                      <span className="shrink-0 rounded border border-[#E4E4E2] bg-[#F6F6F5] px-2 py-0.5 font-mono text-[11px] text-[#4B4E54]">
+                        {item.statusLabel}
+                      </span>
+                    </div>
+
+                    {item.liveUrl ? (
+                      <a
+                        href={item.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group block"
+                      >
+                        <div className="aspect-[16/10] w-full overflow-hidden rounded-lg border border-[#E4E4E2] bg-[#F6F6F5] ring-1 ring-inset ring-black/10">
+                          <img
+                            src={item.previewImage}
+                            alt={`Cuplikan tampilan ${item.title}`}
+                            loading="lazy"
+                            className="h-full w-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                          />
+                        </div>
+                      </a>
+                    ) : (
+                      <div className="aspect-[16/10] w-full overflow-hidden rounded-lg border border-[#E4E4E2] bg-[#F6F6F5] ring-1 ring-inset ring-black/10">
+                        <img
+                          src={item.previewImage}
+                          alt={`Cuplikan tampilan ${item.title}`}
+                          loading="lazy"
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+                    )}
+
+                    <div className="flex flex-1 flex-col justify-between gap-4 pt-4">
+                      <div className="space-y-2.5">
+                        <h3 className="font-space text-xl font-bold tracking-[-0.02em] text-[#0D0E10]">
+                          {item.title}
+                        </h3>
+                        <p className="text-xs font-medium text-[#666A73]">{item.clientType}</p>
+                        <p className="text-sm leading-relaxed text-[#4B4E54]">{item.description}</p>
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {item.techStack.map((tech) => (
+                            <span
+                              key={tech}
+                              className="rounded border border-[#DFDFDC] bg-[#F6F6F5] px-2 py-0.5 font-mono text-[11px] text-[#4B4E54]"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 border-t border-[#E4E4E2] pt-3">
+                        {item.liveUrl && (
+                          <a
+                            href={item.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-[#0D0E10] px-3.5 text-xs font-semibold text-white hover:bg-[#0B47D6] active:scale-[0.97] transition-colors duration-150"
+                          >
+                            <span>Buka Website</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        )}
+                        <a
+                          href={waUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[40px] items-center rounded-md border border-[#DFDFDC] bg-white px-3.5 text-xs font-semibold text-[#0D0E10] hover:border-[#0D0E10] active:scale-[0.97] transition-colors duration-150"
+                        >
+                          Konsultasi
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          {ledgerMigrated.length > 0 && (
+            <div className="space-y-4 pt-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="font-space text-lg font-bold text-[#0D0E10]">
+                  Studi Kasus Keamanan Siber (NDA) &amp; Katalog Standar SiWeb
+                </h3>
+                <span className="font-mono text-xs text-[#666A73] tabular-nums">
+                  {ledgerMigrated.length} entri arsip
+                </span>
+              </div>
+
+              <div className="border-t-2 border-[#0D0E10] border-b border-[#E4E4E2] divide-y divide-[#E4E4E2]">
+                {ledgerMigrated.map((item, idx) => {
+                  const waUrl = `https://wa.me/6281338219957?text=${encodeURIComponent(
+                    `Halo PT Sivilize Corp Indonesia, saya ingin konsultasi mengenai "${item.title}".`
+                  )}`;
+                  return (
+                    <article
+                      key={item.id}
+                      className="grid grid-cols-1 gap-4 py-5 lg:grid-cols-12 lg:items-center"
+                    >
+                      <div className="lg:col-span-4 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className="font-mono font-bold tabular-nums text-[#0B47D6]">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <span className="font-medium text-[#4B4E54]">{item.division}</span>
+                          <span className="rounded border border-[#E4E4E2] bg-[#F6F6F5] px-2 py-0.5 font-mono text-[11px] text-[#4B4E54]">
+                            {item.statusLabel}
+                          </span>
+                        </div>
+                        <h4 className="font-space text-base font-bold text-[#0D0E10]">
+                          {item.title}
+                        </h4>
+                        <p className="text-xs text-[#666A73]">{item.clientType}</p>
+                      </div>
+
+                      <div className="lg:col-span-6 space-y-2">
+                        <p className="text-sm leading-relaxed text-[#4B4E54]">{item.description}</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {item.techStack.map((tech) => (
+                            <span
+                              key={tech}
+                              className="rounded border border-[#DFDFDC] bg-[#F6F6F5] px-2 py-0.5 font-mono text-[11px] text-[#4B4E54]"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="lg:col-span-2 lg:text-right">
+                        <a
+                          href={waUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[40px] items-center rounded-md border border-[#DFDFDC] bg-white px-4 text-xs font-semibold text-[#0D0E10] hover:border-[#0B47D6] hover:text-[#0B47D6] active:scale-[0.97] transition-colors duration-150"
+                        >
+                          Konsultasi
+                        </a>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
 
         {/* Compact Dark Conversion Band */}
         <section className="rounded-2xl bg-[#0D0E10] p-6 text-white sm:p-10">
