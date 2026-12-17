@@ -130,7 +130,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
   ];
 
   return (
-    <div className="min-h-screen bg-white text-[#1C1917]">
+    <div className="min-h-screen bg-white font-jakarta text-[#1C1917]">
       {/* Pure Gallery Minimalist Header (0px) */}
       <header className="sticky top-0 z-40 border-b border-stone-300 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
@@ -151,7 +151,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
                   aria-current={active ? 'page' : undefined}
                   className={`inline-flex min-h-[44px] items-center border-b-2 px-2.5 text-sm font-medium transition-colors duration-150 ${
                     active
-                      ? 'border-[#B45309] text-[#B45309] font-bold'
+                      ? 'border-[#9A4407] text-[#9A4407] font-bold'
                       : 'border-transparent text-stone-700 hover:text-[#1C1917]'
                   }`}
                 >
@@ -167,16 +167,16 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
         {page === 'beranda' && (
           <>
             {/* Agency Grid Minimalist Hero */}
-            <section className="mx-auto max-w-6xl px-4 pt-12 pb-12 sm:px-6 space-y-10 border-b border-stone-300">
+            <section className="mx-auto max-w-6xl px-4 pt-8 pb-10 sm:px-6 space-y-8 border-b border-stone-300">
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
                 <div className="lg:col-span-8">
-                  <h1 className="font-cormorant text-4xl font-bold leading-[1.03] tracking-tight text-[#1C1917] sm:text-7xl text-balance">
+                  <h1 className="font-cormorant text-4xl font-bold leading-[1.04] tracking-[-0.02em] text-[#1C1917] sm:text-6xl text-balance">
                     Arsitektur yang sejuk, jujur pada material Timor, dan siap bangun.
                   </h1>
                 </div>
                 <div className="lg:col-span-4 space-y-4 text-xs sm:text-sm text-stone-700 border-l border-stone-300 pl-5">
-                  <div className="font-mono text-xs text-[#B45309]">
-                    JL. CAK DOKO NO. 53, OETETE, KOTA KUPANG
+                  <div className="text-xs font-semibold text-[#9A4407]">
+                    Jl. Cak Doko No. 53, Oetete, Kota Kupang
                   </div>
                   <p className="leading-relaxed">
                     Merancang hunian tropis, klinik, kantor, dan ruang komersial dengan dokumen gambar kerja DED &amp; RAB transparan.
@@ -184,7 +184,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
                   <div className="flex flex-wrap gap-3 pt-1">
                     <Link
                       href={`/demo/${SLUG}/layanan`}
-                      className="inline-flex min-h-[42px] items-center gap-1.5 bg-[#1C1917] px-4 text-xs font-semibold text-white hover:bg-[#B45309] active:scale-[0.96] transition-transform duration-150 ease-out"
+                      className="inline-flex min-h-[42px] items-center gap-1.5 bg-[#1C1917] px-4 text-xs font-semibold text-white hover:bg-[#9A4407] active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
                       <span>Kalkulator m2</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -199,7 +199,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
                 </div>
               </div>
 
-              <div className="aspect-[16/8] w-full overflow-hidden ring-1 ring-inset ring-black/10">
+              <div className="aspect-[21/9] w-full overflow-hidden ring-1 ring-inset ring-black/10">
                 <img
                   src={DEMO_IMAGES.gioHero}
                   alt="Karya Hunian Tropis Studio Gio Architect Kupang"
@@ -209,17 +209,21 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
             </section>
 
             {/* Full-Width Hairline Horizontal Capability Index */}
-            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-6 border-b border-stone-300">
+            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-6 border-b border-stone-300">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                 <h2 className="font-cormorant text-3xl sm:text-4xl font-bold">Lingkup Jasa Biro</h2>
-                <Link href={`/demo/${SLUG}/tentang`} className="text-xs font-semibold text-[#B45309] underline underline-offset-4">
-                  Lihat 4 Tahap Kerja Studio &rarr;
+                <Link
+                  href={`/demo/${SLUG}/tentang`}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9A4407] underline underline-offset-4"
+                >
+                  <span>Lihat 4 Tahap Kerja Studio</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
               <div className="divide-y divide-stone-300 border-t border-b border-stone-300">
                 {CAPABILITY_ROWS.map((row) => (
                   <div key={row.idx} className="grid grid-cols-1 gap-3 py-5 sm:grid-cols-12 sm:items-baseline">
-                    <div className="sm:col-span-1 font-mono text-xs font-bold text-[#B45309]">{row.idx}</div>
+                    <div className="sm:col-span-1 font-mono text-xs font-bold text-[#9A4407]">{row.idx}</div>
                     <div className="sm:col-span-4 font-cormorant text-2xl font-bold">{row.scope}</div>
                     <div className="sm:col-span-7 text-sm leading-relaxed text-stone-700">{row.detail}</div>
                   </div>
@@ -227,8 +231,8 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
               </div>
             </section>
 
-            {/* Asymmetric 8/4 Editorial Interior & Material Plates */}
-            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-10">
+            {/* Asymmetric 7/5 Editorial Interior & Material Plates */}
+            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-10">
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
                 <div className="lg:col-span-7 aspect-[16/10] overflow-hidden ring-1 ring-inset ring-black/10">
                   <img
@@ -238,7 +242,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
                   />
                 </div>
                 <div className="lg:col-span-5 space-y-4">
-                  <div className="font-mono text-xs text-[#B45309]">FILOSOFI MATERIAL</div>
+                  <div className="text-xs font-semibold text-[#9A4407]">Filosofi Material Timor</div>
                   <h2 className="font-cormorant text-3xl font-bold leading-snug">
                     Batu karang Timor, kayu lokal, dan penghawaan silang untuk iklim kering.
                   </h2>
@@ -246,12 +250,19 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
                     Desain yang baik menekan biaya pendingin udara jangka panjang sekaligus tetap
                     nyaman ditempati seluruh keluarga dan tim kerja sepanjang musim panas Kupang.
                   </p>
-                  <div className="pt-2">
+                  <div className="flex flex-wrap gap-3 pt-2">
                     <Link
                       href={`/demo/${SLUG}/galeri`}
                       className="inline-flex min-h-[42px] items-center border border-[#1C1917] px-5 text-xs font-semibold hover:bg-[#1C1917] hover:text-white transition-colors duration-150"
                     >
                       Telusuri Galeri Material Proyek
+                    </Link>
+                    <Link
+                      href={`/demo/${SLUG}/kontak`}
+                      className="inline-flex min-h-[42px] items-center gap-1.5 bg-[#9A4407] px-5 text-xs font-semibold text-white hover:bg-[#78350F] active:scale-[0.96] transition-transform duration-150 ease-out"
+                    >
+                      <span>Konsultasi Lahan</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </div>
                 </div>
@@ -263,7 +274,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
         {page === 'tentang' && (
           <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-10">
             <div className="border-b border-stone-300 pb-6 space-y-3">
-              <div className="text-xs font-semibold text-[#B45309]">Profil Perusahaan Arsitektur</div>
+              <div className="text-xs font-semibold text-[#9A4407]">Profil Perusahaan Arsitektur</div>
               <h1 className="font-cormorant text-4xl font-bold">
                 CV. Gio Architect Kupang: Alur Kerja Transparan
               </h1>
@@ -294,7 +305,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {WORKFLOW_STEPS.map((w) => (
                 <article key={w.step} className="border border-stone-300 p-6 space-y-2">
-                  <div className="font-mono text-sm font-bold text-[#B45309]">Tahap {w.step}</div>
+                  <div className="font-mono text-sm font-bold text-[#9A4407]">Tahap {w.step}</div>
                   <h2 className="font-cormorant text-2xl font-bold">{w.title}</h2>
                   <p className="text-sm leading-relaxed text-stone-700">{w.desc}</p>
                 </article>
@@ -325,13 +336,13 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
                       onClick={() => setPkgId(pkg.id)}
                       className={`w-full border p-5 text-left transition-colors duration-150 ${
                         active
-                          ? 'border-2 border-[#B45309] bg-stone-50'
+                          ? 'border-2 border-[#9A4407] bg-stone-50'
                           : 'border-stone-300 bg-white hover:border-[#1C1917]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-4">
                         <span className="font-cormorant text-xl font-bold">{pkg.label}</span>
-                        <span className="font-mono text-sm font-bold tabular-nums text-[#B45309]">
+                        <span className="font-mono text-sm font-bold tabular-nums text-[#9A4407]">
                           {formatRp(pkg.ratePerM2)} / m2
                         </span>
                       </div>
@@ -342,7 +353,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
                 <div className="border border-stone-300 bg-stone-50 p-5 flex items-center justify-between">
                   <div>
                     <div className="text-xs font-bold text-stone-800 flex items-center gap-1.5">
-                      <Ruler className="h-4 w-4 text-[#B45309]" />
+                      <Ruler className="h-4 w-4 text-[#9A4407]" />
                       <span>Luas Rencana Bangunan (m2)</span>
                     </div>
                     <div className="text-xs text-stone-600 mt-0.5">Klik tombol + / - kelipatan 20 m2</div>
@@ -373,7 +384,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
 
               <aside className="lg:col-span-5 border border-[#1C1917] bg-white p-6 space-y-5">
                 <div className="border-b border-stone-200 pb-3">
-                  <div className="text-xs font-bold text-[#B45309]">Estimasi Anggaran Proyek</div>
+                  <div className="text-xs font-bold text-[#9A4407]">Estimasi Anggaran Proyek</div>
                   <h2 className="font-cormorant text-2xl font-bold mt-0.5">{activePkg.label}</h2>
                 </div>
 
@@ -388,7 +399,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
                   </div>
                   <div className="flex justify-between border-t border-stone-200 pt-3 text-base font-bold">
                     <span>Total Estimasi</span>
-                    <span className="font-mono text-xl text-[#B45309] tabular-nums">
+                    <span className="font-mono text-xl text-[#9A4407] tabular-nums">
                       {formatRp(estimatedCost)}
                     </span>
                   </div>
@@ -402,9 +413,9 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
                 <button
                   type="button"
                   onClick={handleBookArch}
-                  className="min-h-[48px] w-full bg-[#1C1917] text-sm font-bold text-white hover:bg-[#B45309] active:scale-[0.96] transition-transform duration-150 ease-out"
+                  className="min-h-[48px] w-full bg-[#1C1917] text-sm font-bold text-white hover:bg-[#9A4407] active:scale-[0.96] transition-transform duration-150 ease-out"
                 >
-                  Konsultasikan Anggaran &amp; Tapak &rarr;
+                  Konsultasikan Anggaran &amp; Tapak
                 </button>
               </aside>
             </div>
@@ -448,7 +459,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
                   </div>
                   <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
                     <div>
-                      <div className="flex items-center justify-between text-xs text-[#B45309] font-semibold">
+                      <div className="flex items-center justify-between text-xs text-[#9A4407] font-semibold">
                         <span>{plate.category}</span>
                         <span className="font-mono">{plate.area}</span>
                       </div>
@@ -487,7 +498,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
             prefix="GIO"
             theme="light"
             radiusClass="rounded-none"
-            accentBgClass="bg-[#B45309] hover:bg-[#92400E]"
+            accentBgClass="bg-[#9A4407] hover:bg-[#78350F]"
             headingFontClass="font-cormorant"
             address="Jl. Cak Doko No. 53, Oetete, Kec. Oebobo, Kota Kupang, NTT"
             hours="Senin - Sabtu, 09.00 - 17.30 WITA"
@@ -522,7 +533,7 @@ export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
           </div>
           <div className="flex flex-wrap items-center gap-5 font-medium">
             {navItems.map((n) => (
-              <Link key={n.key} href={n.href} className="hover:text-[#B45309] underline-offset-4 hover:underline">
+              <Link key={n.key} href={n.href} className="hover:text-[#9A4407] underline-offset-4 hover:underline">
                 {n.label}
               </Link>
             ))}

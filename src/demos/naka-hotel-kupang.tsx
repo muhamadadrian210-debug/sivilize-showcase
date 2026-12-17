@@ -114,7 +114,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F7F4EE] text-[#1C1B19]">
+    <div className="min-h-screen bg-[#F7F4EE] font-jakarta text-[#1C1B19]">
       {/* Centered Classical Beige Hospitality Header */}
       <header className="sticky top-0 z-40 border-b border-stone-300 bg-[#F7F4EE]/95 backdrop-blur-sm">
         <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
@@ -128,12 +128,12 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                 <div className="font-playfair text-2xl font-bold tracking-tight text-[#1C1B19]">
                   Naka Hotel
                 </div>
-                <div className="text-[11px] font-medium text-[#9A7438]">Kupang, Nusa Tenggara Timur</div>
+                <div className="text-[11px] font-medium text-[#7A5924]">Kupang, Nusa Tenggara Timur</div>
               </div>
             </Link>
             <Link
               href={`/demo/${SLUG}/kontak`}
-              className="hidden sm:inline-flex min-h-[40px] items-center rounded-md bg-[#9A7438] px-4 text-xs font-semibold text-white hover:bg-[#7D5D2B] active:scale-[0.96] transition-transform duration-150 ease-out"
+              className="hidden sm:inline-flex min-h-[40px] items-center rounded-md bg-[#7A5924] px-4 text-xs font-semibold text-white hover:bg-[#61461B] active:scale-[0.96] transition-transform duration-150 ease-out"
             >
               Reservasi Kamar
             </Link>
@@ -152,7 +152,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                   aria-current={active ? 'page' : undefined}
                   className={`inline-flex min-h-[44px] items-center border-b-2 px-2.5 text-sm font-medium transition-colors duration-150 ${
                     active
-                      ? 'border-[#9A7438] text-[#9A7438] font-bold'
+                      ? 'border-[#7A5924] text-[#7A5924] font-bold'
                       : 'border-transparent text-stone-700 hover:text-[#1C1B19]'
                   }`}
                 >
@@ -167,40 +167,38 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
       <main>
         {page === 'beranda' && (
           <>
-            {/* Luminous Beige Hospitality Hero (Bright Unwashed Photo Frame + Serif Composition) */}
-            <section className="mx-auto max-w-6xl px-4 pt-12 pb-10 sm:px-6 space-y-10">
-              <div className="mx-auto max-w-3xl text-center space-y-5">
-                <div className="text-xs font-semibold text-[#9A7438]">
-                  PT Putra Gemilang Perkasa | Jl. Frans Seda No. 21, Fatululi, Kota Kupang
+            {/* Balanced Hospitality Split Hero + Integrated Quick Reservation Bar */}
+            <section className="mx-auto max-w-6xl px-4 pt-8 pb-8 sm:px-6 space-y-6">
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+                <div className="lg:col-span-5 space-y-4">
+                  <div className="text-xs font-semibold text-[#7A5924]">
+                    PT Putra Gemilang Perkasa, Jl. Frans Seda No. 21, Fatululi
+                  </div>
+                  <h1 className="font-playfair text-3xl font-bold leading-[1.08] tracking-[-0.02em] text-[#1C1B19] sm:text-5xl text-balance">
+                    Akomodasi urban yang tenang di jantung pusat bisnis Kupang.
+                  </h1>
+                  <p className="text-sm sm:text-base leading-relaxed text-stone-700">
+                    Lima menit dari kawasan pemerintahan dan pusat perbelanjaan dengan kamar nyaman serta
+                    Timor Ballroom untuk agenda rapat resmi.
+                  </p>
+                  <div className="flex flex-wrap gap-3 pt-1">
+                    <Link
+                      href={`/demo/${SLUG}/layanan`}
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#1C1B19] px-5 text-sm font-semibold text-white hover:bg-[#7A5924] active:scale-[0.96] transition-transform duration-150 ease-out"
+                    >
+                      <span>Pilih Kamar</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href={`/demo/${SLUG}/tentang`}
+                      className="inline-flex min-h-[44px] items-center rounded-md border border-stone-400 bg-white px-4 text-sm font-medium text-[#1C1B19] hover:border-[#1C1B19]"
+                    >
+                      Profil &amp; Fasilitas
+                    </Link>
+                  </div>
                 </div>
-                <h1 className="font-playfair text-4xl font-bold leading-[1.1] text-[#1C1B19] sm:text-6xl text-balance">
-                  Akomodasi urban yang tenang di jantung pusat bisnis Kupang.
-                </h1>
-                <p className="mx-auto max-w-2xl text-sm sm:text-base leading-relaxed text-stone-700">
-                  Beroperasi sejak 2016 lima menit dari kawasan pemerintahan dan pusat perbelanjaan,
-                  Naka Hotel memadukan kamar tenang berdesain hangat dengan Timor Ballroom untuk agenda
-                  seminar maupun pertemuan resmi perusahaan.
-                </p>
-                <div className="flex flex-wrap justify-center gap-3 pt-1">
-                  <Link
-                    href={`/demo/${SLUG}/layanan`}
-                    className="inline-flex min-h-[46px] items-center gap-2 rounded-md bg-[#1C1B19] px-6 text-sm font-semibold text-white hover:bg-[#9A7438] active:scale-[0.96] transition-transform duration-150 ease-out"
-                  >
-                    <span>Pilih Kamar &amp; Hitung Menginap</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    href={`/demo/${SLUG}/tentang`}
-                    className="inline-flex min-h-[46px] items-center rounded-md border border-stone-400 bg-white px-5 text-sm font-medium text-[#1C1B19] hover:border-[#1C1B19]"
-                  >
-                    Profil &amp; Fasilitas Hotel
-                  </Link>
-                </div>
-              </div>
 
-              {/* Clean Framed Photography Stage */}
-              <div className="rounded-2xl overflow-hidden border border-stone-300 bg-white p-2 sm:p-3">
-                <div className="aspect-[16/8] w-full overflow-hidden rounded-xl ring-1 ring-inset ring-black/10">
+                <div className="lg:col-span-7 aspect-[16/10] w-full overflow-hidden rounded-xl ring-1 ring-inset ring-black/10">
                   <img
                     src={DEMO_IMAGES.nakaHero}
                     alt="Lobi dan Fasad Naka Hotel Kupang Fatululi"
@@ -210,7 +208,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
               </div>
 
               {/* Quiet Integrated Reservation Control Bar */}
-              <div className="rounded-xl border border-stone-300 bg-white p-5 grid grid-cols-1 gap-4 sm:grid-cols-4 sm:items-end">
+              <div className="rounded-xl border border-stone-300 bg-white p-4 sm:p-5 grid grid-cols-1 gap-4 sm:grid-cols-4 sm:items-end">
                 <div>
                   <label htmlFor="quick-room" className="block text-xs font-semibold text-stone-600 mb-1.5">
                     Pilih Tipe Kamar
@@ -219,7 +217,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                     id="quick-room"
                     value={selectedRoomId}
                     onChange={(e) => setSelectedRoomId(e.target.value)}
-                    className="min-h-[44px] w-full rounded-md border border-stone-300 bg-[#F7F4EE] px-3 text-sm font-medium"
+                    className="min-h-[44px] w-full rounded-md border border-stone-300 bg-[#F7F4EE] px-3 text-base sm:text-sm font-medium"
                   >
                     {ROOMS.map((r) => (
                       <option key={r.id} value={r.id}>
@@ -254,7 +252,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
 
                 <div>
                   <div className="text-xs font-semibold text-stone-600 mb-1.5">Estimasi Total</div>
-                  <div className="min-h-[44px] flex items-center font-mono text-lg font-bold tabular-nums text-[#9A7438]">
+                  <div className="min-h-[44px] flex items-center font-mono text-lg font-bold tabular-nums text-[#7A5924]">
                     {formatRp(totalStay)}
                   </div>
                 </div>
@@ -262,23 +260,27 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                 <button
                   type="button"
                   onClick={handleReserveRoom}
-                  className="min-h-[44px] w-full rounded-md bg-[#9A7438] px-4 text-sm font-semibold text-white hover:bg-[#7D5D2B] active:scale-[0.96] transition-transform duration-150 ease-out"
+                  className="min-h-[44px] w-full rounded-md bg-[#7A5924] px-4 text-sm font-semibold text-white hover:bg-[#61461B] active:scale-[0.96] transition-transform duration-150 ease-out"
                 >
                   Pesan Kamar Ini
                 </button>
               </div>
             </section>
 
-            {/* Alternating Asymmetric Room Folio Spreads (No 3-Card Uniform Grid) */}
+            {/* Alternating Asymmetric Room Folio Spreads */}
             <section className="border-y border-stone-300 bg-white">
-              <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-12">
+              <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-10">
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-stone-200 pb-4">
                   <div>
-                    <div className="text-xs font-semibold text-[#9A7438]">Koleksi Akomodasi</div>
+                    <div className="text-xs font-semibold text-[#7A5924]">Koleksi Akomodasi</div>
                     <h2 className="font-playfair text-3xl font-bold">Kamar Tamu &amp; Executive Suite</h2>
                   </div>
-                  <Link href={`/demo/${SLUG}/layanan`} className="text-xs font-bold text-[#9A7438] underline underline-offset-4">
-                    Kalkulator Menginap &amp; Antar Bandara &rarr;
+                  <Link
+                    href={`/demo/${SLUG}/layanan`}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#7A5924] underline underline-offset-4"
+                  >
+                    <span>Kalkulator Menginap &amp; Antar Bandara</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
 
@@ -294,19 +296,19 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                         </div>
                       </div>
                       <div className={`md:col-span-6 space-y-3 ${idx % 2 === 1 ? 'md:order-1' : ''}`}>
-                        <div className="text-xs font-mono text-stone-500">
+                        <div className="text-xs font-mono text-stone-600">
                           {room.size} / {room.guests}
                         </div>
                         <h3 className="font-playfair text-2xl sm:text-3xl font-bold">{room.name}</h3>
                         <p className="text-sm leading-relaxed text-stone-700">{room.perks}</p>
                         <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
-                          <span className="font-mono text-lg font-bold tabular-nums text-[#9A7438]">
+                          <span className="font-mono text-lg font-bold tabular-nums text-[#7A5924]">
                             {formatRp(room.rate)} / malam
                           </span>
                           <Link
                             href={`/demo/${SLUG}/layanan`}
                             onClick={() => setSelectedRoomId(room.id)}
-                            className="inline-flex min-h-[42px] items-center rounded-md border border-[#1C1B19] px-4 text-xs font-bold hover:bg-[#1C1B19] hover:text-white transition-colors duration-150"
+                            className="inline-flex min-h-[42px] items-center rounded-md border border-[#1C1B19] px-4 text-xs font-bold hover:bg-[#1C1B19] hover:text-white active:scale-[0.96] transition-transform duration-150 ease-out"
                           >
                             Pilih Tipe Ini
                           </Link>
@@ -318,38 +320,64 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
               </div>
             </section>
 
-            {/* Meeting & Ballroom Quiet Ledger */}
-            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-stone-300 pb-4">
-                <div>
-                  <div className="text-xs font-semibold text-[#9A7438]">Ruang Rapat &amp; Jamuan Dinas</div>
-                  <h2 className="font-playfair text-3xl font-bold">Timor Ballroom &amp; Ruang Cendana</h2>
+            {/* Timor Ballroom & Ruang Rapat Fatululi */}
+            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-6">
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center pb-2">
+                <div className="lg:col-span-7 space-y-2">
+                  <div className="text-xs font-semibold text-[#7A5924]">Timor Ballroom &amp; Ruang Rapat Fatululi</div>
+                  <h2 className="font-playfair text-3xl font-bold">
+                    Kapasitas 30 hingga 120 kursi untuk rapat dinas, seminar, dan jamuan resmi di Kupang.
+                  </h2>
+                  <p className="text-sm leading-relaxed text-stone-700 max-w-[58ch]">
+                    Didukung proyektor HD, sound system wireless, dan layanan coffee break maupun prasmanan
+                    dapur hotel bagi instansi pemerintahan dan swasta.
+                  </p>
                 </div>
-                <Link href={`/demo/${SLUG}/galeri`} className="text-xs font-bold text-[#9A7438] underline underline-offset-4">
-                  Detail Paket &amp; Sewa Ruang &rarr;
-                </Link>
+                <div className="lg:col-span-5 aspect-[16/9] overflow-hidden rounded-xl border border-stone-300 ring-1 ring-inset ring-black/10">
+                  <img
+                    src={DEMO_IMAGES.nakaRoom}
+                    alt="Interior dan Fasilitas Naka Hotel Fatululi Kupang"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
               </div>
+
               <div className="divide-y divide-stone-300 border border-stone-300 bg-white rounded-xl overflow-hidden">
                 {MEETING_PACKAGES.map((pkg) => (
                   <div key={pkg.id} className="p-5 sm:p-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="space-y-1 max-w-[60ch]">
                       <div className="font-playfair text-lg font-bold">{pkg.title}</div>
-                      <div className="text-xs text-stone-600">{pkg.capacity} &middot; {pkg.includes}</div>
+                      <div className="text-xs text-stone-600">{pkg.capacity} - {pkg.includes}</div>
                     </div>
                     <div className="flex items-center gap-4 shrink-0">
-                      <span className="font-mono text-base font-bold tabular-nums text-[#9A7438]">
+                      <span className="font-mono text-base font-bold tabular-nums text-[#7A5924]">
                         {formatRp(pkg.price)}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleBookMeeting(pkg)}
-                        className="min-h-[40px] rounded-md bg-[#1C1B19] px-4 text-xs font-semibold text-white hover:bg-[#9A7438]"
+                        className="min-h-[40px] rounded-md bg-[#1C1B19] px-4 text-xs font-semibold text-white hover:bg-[#7A5924] active:scale-[0.96] transition-transform duration-150 ease-out"
                       >
                         Ajukan Ruang
                       </button>
                     </div>
                   </div>
                 ))}
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href={`/demo/${SLUG}/galeri`}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-[#7A5924] px-5 text-xs font-semibold text-white hover:bg-[#61461B] active:scale-[0.96] transition-transform duration-150 ease-out"
+                >
+                  <span>Detail Ruang Rapat</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href={`/demo/${SLUG}/kontak`}
+                  className="inline-flex min-h-[44px] items-center rounded-md border border-stone-400 bg-white px-5 text-xs font-semibold text-[#1C1B19] hover:border-[#1C1B19]"
+                >
+                  Hubungi Reservasi Hotel
+                </Link>
               </div>
             </section>
           </>
@@ -358,7 +386,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
         {page === 'tentang' && (
           <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-10">
             <div className="border-b border-stone-300 pb-6 space-y-3">
-              <div className="text-xs font-semibold text-[#9A7438]">Profil Perusahaan &amp; Properti</div>
+              <div className="text-xs font-semibold text-[#7A5924]">Profil Perusahaan &amp; Properti</div>
               <h1 className="font-playfair text-3xl font-bold sm:text-4xl">
                 Tentang Naka Hotel Kupang
               </h1>
@@ -472,7 +500,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                     <article
                       key={room.id}
                       className={`grid grid-cols-1 sm:grid-cols-12 rounded-xl overflow-hidden border bg-white ${
-                        active ? 'border-2 border-[#9A7438]' : 'border-stone-300'
+                        active ? 'border-2 border-[#7A5924]' : 'border-stone-300'
                       }`}
                     >
                       <div className="sm:col-span-5 aspect-[16/10] sm:aspect-auto overflow-hidden bg-stone-200 ring-1 ring-inset ring-black/10">
@@ -495,8 +523,8 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                             onClick={() => setSelectedRoomId(room.id)}
                             className={`min-h-[40px] rounded-md px-4 text-xs font-bold active:scale-[0.96] transition-transform duration-150 ease-out ${
                               active
-                                ? 'bg-[#9A7438] text-white'
-                                : 'bg-[#1C1B19] text-white hover:bg-[#9A7438]'
+                                ? 'bg-[#7A5924] text-white'
+                                : 'bg-[#1C1B19] text-white hover:bg-[#7A5924]'
                             }`}
                           >
                             {active ? 'Kamar Terpilih' : 'Pilih Kamar'}
@@ -510,7 +538,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
 
               <aside className="lg:col-span-5 lg:sticky lg:top-28 rounded-xl border border-stone-300 bg-white p-6 space-y-5">
                 <div className="border-b border-stone-200 pb-3">
-                  <div className="text-xs font-semibold text-[#9A7438]">Rincian Reservasi</div>
+                  <div className="text-xs font-semibold text-[#7A5924]">Rincian Reservasi</div>
                   <h2 className="font-playfair text-2xl font-bold mt-0.5">{activeRoom.name}</h2>
                 </div>
 
@@ -545,7 +573,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                     type="checkbox"
                     checked={airportPickup}
                     onChange={(e) => setAirportPickup(e.target.checked)}
-                    className="h-4 w-4 accent-[#9A7438]"
+                    className="h-4 w-4 accent-[#7A5924]"
                   />
                 </label>
 
@@ -568,7 +596,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                   </div>
                   <div className="flex justify-between border-t border-stone-200 pt-2 text-base font-bold">
                     <span>Total Menginap</span>
-                    <span className="font-mono text-xl text-[#9A7438] tabular-nums">
+                    <span className="font-mono text-xl text-[#7A5924] tabular-nums">
                       {formatRp(totalStay)}
                     </span>
                   </div>
@@ -577,9 +605,9 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                 <button
                   type="button"
                   onClick={handleReserveRoom}
-                  className="min-h-[48px] w-full rounded-md bg-[#9A7438] px-5 text-sm font-bold text-white hover:bg-[#7D5D2B] active:scale-[0.96] transition-transform duration-150 ease-out"
+                  className="min-h-[48px] w-full rounded-md bg-[#7A5924] px-5 text-sm font-bold text-white hover:bg-[#61461B] active:scale-[0.96] transition-transform duration-150 ease-out"
                 >
-                  Lanjut Isi Data Tamu &rarr;
+                  Lanjut Isi Data Tamu
                 </button>
               </aside>
             </div>
@@ -601,7 +629,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               {MEETING_PACKAGES.map((pkg) => (
                 <article key={pkg.id} className="flex flex-col rounded-xl border border-stone-300 bg-white p-6 space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#9A7438]">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#7A5924]">
                     <Users className="h-4 w-4" />
                     <span>{pkg.capacity}</span>
                   </div>
@@ -614,7 +642,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                     <button
                       type="button"
                       onClick={() => handleBookMeeting(pkg)}
-                      className="min-h-[44px] rounded-md bg-[#1C1B19] px-4 text-xs font-bold text-white hover:bg-[#9A7438] active:scale-[0.96] transition-transform duration-150 ease-out"
+                      className="min-h-[44px] rounded-md bg-[#1C1B19] px-4 text-xs font-bold text-white hover:bg-[#7A5924] active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
                       Ajukan Paket
                     </button>
@@ -631,7 +659,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
             brandName={showcase.brandName}
             prefix="NAKA"
             theme="light"
-            accentBgClass="bg-[#9A7438] hover:bg-[#7D5D2B]"
+            accentBgClass="bg-[#7A5924] hover:bg-[#61461B]"
             headingFontClass="font-playfair"
             address={showcase.address}
             hours="Check-in 14.00 WITA | Check-out 12.00 WITA (Resepsionis 24 Jam)"
@@ -666,7 +694,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
           </div>
           <div className="flex flex-wrap items-center gap-5 font-medium">
             {navItems.map((n) => (
-              <Link key={n.key} href={n.href} className="hover:text-[#9A7438] underline-offset-4 hover:underline">
+              <Link key={n.key} href={n.href} className="hover:text-[#7A5924] underline-offset-4 hover:underline">
                 {n.label}
               </Link>
             ))}

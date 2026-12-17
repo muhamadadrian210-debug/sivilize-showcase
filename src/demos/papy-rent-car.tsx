@@ -127,10 +127,13 @@ export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
   const showcase = getShowcaseBySlug(SLUG)!;
 
   const [category, setCategory] = useState<'Semua' | FleetItem['category']>('Semua');
+  const [heroCarIndex, setHeroCarIndex] = useState<number>(0);
   const [selectedId, setSelectedId] = useState<string>('avanza');
   const [withDriver, setWithDriver] = useState<boolean>(true);
   const [days, setDays] = useState<number>(2);
   const [openFaq, setOpenFaq] = useState<number>(0);
+
+  const heroCar = FLEET[heroCarIndex] ?? FLEET[0];
 
   const visibleFleet =
     category === 'Semua' ? FLEET : FLEET.filter((f) => f.category === category);
@@ -168,7 +171,7 @@ export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F7F7F7] text-[#111315]">
+    <div className="min-h-screen bg-[#F7F7F7] font-jakarta text-[#111315]">
       {/* Automotive Header */}
       <header className="sticky top-0 z-40 border-b border-zinc-300 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -207,70 +210,123 @@ export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
       <main>
         {page === 'beranda' && (
           <>
-            {/* Editorial Tech Matte Graphite Automotive Band (Zero Overlay Wash on Photos) */}
+            {/* Editorial Automotive Showroom Hero (1280x800 above-the-fold) */}
             <section className="bg-[#0E0F11] text-white">
-              <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16 space-y-10">
-                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
-                  <div className="lg:col-span-7 space-y-4">
-                    <div className="font-mono text-xs text-red-500">
-                      GARASI JL. BEFAK, MAULAFA / LAYANAN ANTAR BANDARA EL TARI
-                    </div>
-                    <h1 className="font-space text-4xl font-bold leading-[1.06] sm:text-6xl text-balance">
+              <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+                  <div className="lg:col-span-5 space-y-5">
+                    <p className="text-xs font-semibold text-red-400">
+                      Garasi Jl. Befak, Maulafa dan layanan antar Bandara El Tari
+                    </p>
+                    <h1 className="font-space text-3xl font-bold leading-[1.06] tracking-[-0.025em] sm:text-5xl text-balance">
                       Armada prima berstandar bengkel resmi untuk mobilitas Timor.
                     </h1>
-                  </div>
-                  <div className="lg:col-span-5 space-y-4 text-sm text-zinc-300">
-                    <p className="leading-relaxed">
-                      Dari layanan sewa lepas kunci di Kota Kupang hingga kendaraan SUV ekspedisi dinas
-                      menuju Soe, Kefamenanu, dan Atambua bersama sopir berlisensi.
+                    <p className="text-sm leading-relaxed text-zinc-300 max-w-[46ch]">
+                      Sewa mobil lepas kunci di Kota Kupang hingga SUV ekspedisi dinas ke Soe,
+                      Kefamenanu, dan Atambua bersama sopir berlisensi.
                     </p>
                     <div className="flex flex-wrap gap-3">
                       <Link
                         href={`/demo/${SLUG}/layanan`}
-                        className="inline-flex min-h-[46px] items-center gap-2 bg-[#DC2626] px-5 text-xs sm:text-sm font-bold text-white hover:bg-red-700 active:scale-[0.96] transition-transform duration-150 ease-out"
+                        className="inline-flex min-h-[44px] items-center gap-2 bg-[#DC2626] px-5 text-xs sm:text-sm font-bold text-white hover:bg-[#B91C1C] active:scale-[0.96] transition-transform duration-150 ease-out"
                       >
                         <span>Kalkulator &amp; Pesan Armada</span>
                         <ArrowRight className="h-4 w-4" />
                       </Link>
                       <Link
                         href={`/demo/${SLUG}/tentang`}
-                        className="inline-flex min-h-[46px] items-center border border-zinc-600 px-4 text-xs sm:text-sm font-semibold hover:border-white"
+                        className="inline-flex min-h-[44px] items-center border border-zinc-600 px-4 text-xs sm:text-sm font-semibold hover:border-white transition-colors duration-150"
                       >
                         Syarat Lepas Kunci
                       </Link>
                     </div>
+                    <dl className="grid grid-cols-3 gap-3 border-t border-zinc-800 pt-4 text-xs">
+                      <div>
+                        <dt className="font-space font-bold text-white">Lepas Kunci</dt>
+                        <dd className="text-zinc-400 mt-0.5">&amp; Sopir</dd>
+                      </div>
+                      <div>
+                        <dt className="font-space font-bold text-white">Antar Jemput</dt>
+                        <dd className="text-zinc-400 mt-0.5">El Tari</dd>
+                      </div>
+                      <div>
+                        <dt className="font-space font-bold text-white">Perawatan</dt>
+                        <dd className="text-zinc-400 mt-0.5">Bengkel Resmi</dd>
+                      </div>
+                    </dl>
                   </div>
-                </div>
 
-                {/* Crisp Unwashed 4-Unit Photographic Showcase Strip */}
-                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                  <div className="aspect-[16/10] overflow-hidden border border-zinc-800 ring-1 ring-inset ring-white/10">
-                    <img src={DEMO_IMAGES.papyHero} alt="Toyota Innova Papy Rent Car" className="h-full w-full object-cover" />
-                  </div>
-                  <div className="aspect-[16/10] overflow-hidden border border-zinc-800 ring-1 ring-inset ring-white/10">
-                    <img src={DEMO_IMAGES.papyAvanza} alt="Toyota Avanza Papy Rent Car" className="h-full w-full object-cover" />
-                  </div>
-                  <div className="aspect-[16/10] overflow-hidden border border-zinc-800 ring-1 ring-inset ring-white/10">
-                    <img src={DEMO_IMAGES.papyFortuner} alt="Toyota Fortuner Papy Rent Car" className="h-full w-full object-cover" />
-                  </div>
-                  <div className="aspect-[16/10] overflow-hidden border border-zinc-800 ring-1 ring-inset ring-white/10">
-                    <img src={DEMO_IMAGES.papyHiace} alt="Toyota HiAce Papy Rent Car" className="h-full w-full object-cover" />
+                  {/* Interactive Flagship Vehicle Stage + 4-Unit Switcher */}
+                  <div className="lg:col-span-7 space-y-2.5">
+                    <div className="overflow-hidden border border-zinc-800 bg-zinc-950">
+                      <div className="aspect-[16/9] w-full overflow-hidden ring-1 ring-inset ring-white/10">
+                        <img
+                          src={heroCar.image}
+                          alt={heroCar.name}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800 px-4 py-3">
+                        <div>
+                          <div className="font-space text-sm font-bold text-white">{heroCar.name}</div>
+                          <div className="font-mono text-xs text-zinc-400 tabular-nums">
+                            {heroCar.category} / {heroCar.seats} Kursi / Mulai {formatRp(heroCar.priceSelfDrive > 0 ? heroCar.priceSelfDrive : heroCar.priceWithDriver)}
+                          </div>
+                        </div>
+                        <Link
+                          href={`/demo/${SLUG}/layanan`}
+                          onClick={() => setSelectedId(heroCar.id)}
+                          className="inline-flex min-h-[38px] items-center gap-1.5 bg-[#DC2626] px-3.5 text-xs font-bold text-white hover:bg-[#B91C1C] active:scale-[0.96] transition-transform duration-150 ease-out"
+                        >
+                          <span>Pesan Unit Ini</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-2" role="group" aria-label="Pilih unit pratinjau Papy Rent Car">
+                      {FLEET.map((car, idx) => {
+                        const active = idx === heroCarIndex;
+                        return (
+                          <button
+                            key={car.id}
+                            type="button"
+                            onClick={() => setHeroCarIndex(idx)}
+                            aria-pressed={active}
+                            className={`overflow-hidden border text-left transition-colors duration-150 active:scale-[0.96] ${
+                              active ? 'border-[#DC2626]' : 'border-zinc-800 opacity-75 hover:opacity-100'
+                            }`}
+                          >
+                            <div className="aspect-[16/10] w-full overflow-hidden">
+                              <img src={car.image} alt={car.name} className="h-full w-full object-cover" />
+                            </div>
+                            <div className="truncate bg-zinc-950 px-2 py-1 text-[11px] font-semibold text-white">
+                              {car.name.replace('Toyota ', '')}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>
             </section>
 
-            {/* Clean Light-Paper Horizontal Fleet Specification Sheet (No 4-Box Grid) */}
-            <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 space-y-6">
+            {/* Clean Light-Paper Horizontal Fleet Specification Sheet */}
+            <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b-2 border-[#111315] pb-4">
                 <div>
-                  <div className="font-mono text-xs text-[#DC2626] font-bold">SPESIFIKASI ARMADA</div>
+                  <div className="text-xs font-bold text-[#DC2626]">Spesifikasi Armada</div>
                   <h2 className="font-space text-2xl sm:text-3xl font-bold mt-1">
                     Daftar Kendaraan &amp; Tarif Harian Kupang
                   </h2>
                 </div>
-                <Link href={`/demo/${SLUG}/galeri`} className="text-xs font-bold text-[#DC2626] hover:underline underline-offset-4">
-                  Lihat Paket Wisata Darat Pulau Timor &rarr;
+                <Link
+                  href={`/demo/${SLUG}/galeri`}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#DC2626] hover:underline underline-offset-4"
+                >
+                  <span>Lihat Paket Wisata Darat Pulau Timor</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
 
@@ -305,7 +361,7 @@ export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
                       <Link
                         href={`/demo/${SLUG}/layanan`}
                         onClick={() => setSelectedId(car.id)}
-                        className="inline-flex min-h-[42px] w-full md:w-auto items-center justify-center bg-[#111315] px-4 text-xs font-bold text-white hover:bg-[#DC2626]"
+                        className="inline-flex min-h-[42px] w-full md:w-auto items-center justify-center bg-[#111315] px-4 text-xs font-bold text-white hover:bg-[#DC2626] active:scale-[0.96] transition-transform duration-150 ease-out"
                       >
                         Hitung &amp; Pesan
                       </Link>
@@ -315,32 +371,31 @@ export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
               </div>
             </section>
 
-            {/* Garage & Airport Service Dossier */}
+            {/* Layanan Bandara El Tari & Perjalanan Dinas Timor */}
             <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
-              <div className="grid grid-cols-1 gap-8 border border-zinc-300 bg-white p-6 sm:p-8 md:grid-cols-12 items-center">
+              <div className="grid grid-cols-1 gap-8 border border-zinc-800 bg-[#0E0F11] text-white p-6 sm:p-8 md:grid-cols-12 items-center">
                 <div className="md:col-span-7 space-y-3">
-                  <div className="font-mono text-xs font-bold text-[#DC2626]">PROFIL GARASI PAPY</div>
+                  <div className="text-xs font-bold text-red-400">Layanan Bandara El Tari &amp; Perjalanan Dinas Timor</div>
                   <h2 className="font-space text-2xl font-bold">
-                    Perawatan rutin garasi pribadi di Maulafa dan kesiapan antar-jemput Bandara El Tari.
+                    Pengantaran tepat waktu dari Bandara El Tari menuju rute Kupang, Soe, Kefamenanu, dan Atambua.
                   </h2>
-                  <p className="text-sm leading-relaxed text-zinc-700">
-                    Seluruh unit diperiksa pengereman, ban, dan AC sebelum diserahkan kepada tamu dinas
-                    instansi, konsultan survei, maupun wisatawan keluarga. Tersedia penerbitan kwitansi
-                    resmi sewa untuk pertanggungjawaban perjalanan dinas.
+                  <p className="text-sm leading-relaxed text-zinc-300 max-w-[58ch]">
+                    Seluruh unit diperiksa pengereman, ban, dan AC di garasi Maulafa sebelum diserahkan kepada
+                    tamu dinas instansi atau wisatawan keluarga, dilengkapi kwitansi sewa resmi.
                   </p>
                 </div>
                 <div className="md:col-span-5 flex flex-wrap md:justify-end gap-3">
                   <Link
-                    href={`/demo/${SLUG}/kontak`}
-                    className="inline-flex min-h-[46px] items-center bg-[#DC2626] px-6 text-xs font-bold text-white hover:bg-red-700"
+                    href={`/demo/${SLUG}/galeri`}
+                    className="inline-flex min-h-[46px] items-center bg-[#DC2626] px-5 text-xs font-bold text-white hover:bg-[#B91C1C] active:scale-[0.96] transition-transform duration-150 ease-out"
                   >
-                    Booking Penjemputan El Tari
+                    Lihat Paket Wisata Timor
                   </Link>
                   <Link
-                    href={`/demo/${SLUG}/tentang`}
-                    className="inline-flex min-h-[46px] items-center border border-zinc-400 px-4 text-xs font-bold text-[#111315] hover:border-[#111315]"
+                    href={`/demo/${SLUG}/kontak`}
+                    className="inline-flex min-h-[46px] items-center border border-zinc-500 px-5 text-xs font-bold text-white hover:border-white transition-colors duration-150"
                   >
-                    Syarat &amp; Visi Layanan
+                    Booking Penjemputan El Tari
                   </Link>
                 </div>
               </div>
@@ -639,7 +694,7 @@ export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
                   onClick={handleBookUnit}
                   className="min-h-[48px] w-full bg-[#DC2626] px-5 text-sm font-bold text-white hover:bg-red-700 active:scale-[0.96] transition-transform duration-150 ease-out"
                 >
-                  Pesan Unit Ini &rarr; Lanjut ke Konfirmasi
+                  Pesan Unit Ini &amp; Lanjut Konfirmasi
                 </button>
               </aside>
             </div>

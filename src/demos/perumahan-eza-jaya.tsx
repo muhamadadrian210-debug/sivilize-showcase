@@ -132,7 +132,7 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F4F3EF] text-[#1B3B2B]">
+    <div className="min-h-screen bg-[#F4F3EF] font-jakarta text-[#1B3B2B]">
       {/* Architectural Limestone Property Header */}
       <header className="sticky top-0 z-40 border-b border-stone-300 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -170,15 +170,15 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
 
       <main>
         {page === 'beranda' && (
-          <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-14">
-            {/* Property Brochure Two-Tone Spread (Forest Legal Sheet Left + Bright Cluster Photography Right) */}
+          <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-12">
+            {/* Property Brochure Two-Tone Spread (Fits above 1280x800) */}
             <section className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
-              <div className="lg:col-span-5 rounded-xl bg-[#1B3B2B] text-[#F4F3EF] p-7 sm:p-9 flex flex-col justify-between space-y-6">
-                <div className="space-y-4">
-                  <div className="font-mono text-xs text-[#E6D5B8]">
-                    PT PERUMAHAN EZA JAYA / KOTA KUPANG
+              <div className="lg:col-span-5 rounded-xl bg-[#1B3B2B] text-[#F4F3EF] p-6 sm:p-8 flex flex-col justify-between space-y-5">
+                <div className="space-y-3.5">
+                  <div className="text-xs font-semibold text-[#E6D5B8]">
+                    PT Perumahan Eza Jaya, Kota Kupang
                   </div>
-                  <h1 className="font-merriweather text-3xl font-bold leading-snug sm:text-4xl text-balance">
+                  <h1 className="font-merriweather text-3xl font-bold leading-[1.15] sm:text-4xl text-balance">
                     Hunian bersertifikat SHM pecah dengan cicilan KPR tetap hingga lunas.
                   </h1>
                   <p className="text-sm leading-relaxed text-stone-200">
@@ -187,9 +187,9 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
                   </p>
                 </div>
 
-                <div className="space-y-4 border-t border-white/15 pt-5">
+                <div className="space-y-3.5 border-t border-white/15 pt-4">
                   <div className="text-xs text-[#E6D5B8] font-semibold">Kawasan Dikembangkan:</div>
-                  <ul className="space-y-2 text-xs text-stone-200">
+                  <ul className="space-y-1.5 text-xs text-stone-200">
                     {CLUSTERS.map((cl) => (
                       <li key={cl.area} className="flex items-start gap-2">
                         <MapPin className="h-3.5 w-3.5 text-[#E6D5B8] shrink-0 mt-0.5" />
@@ -199,10 +199,10 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
                       </li>
                     ))}
                   </ul>
-                  <div className="flex flex-wrap gap-3 pt-2">
+                  <div className="flex flex-wrap gap-3 pt-1">
                     <Link
                       href={`/demo/${SLUG}/layanan`}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#9E7630] px-5 text-xs font-bold text-white hover:bg-[#826025] active:scale-[0.96] transition-transform duration-150 ease-out"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#78581E] px-5 text-xs font-bold text-white hover:bg-[#5E4416] active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
                       <span>Kalkulator Cicilan KPR</span>
                       <ArrowRight className="h-4 w-4" />
@@ -234,15 +234,16 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
                     />
                   </div>
                   <div className="sm:col-span-7 space-y-2">
-                    <div className="text-xs font-bold text-[#9E7630]">Standar Konstruksi Kupang</div>
+                    <div className="text-xs font-bold text-[#78581E]">Standar Konstruksi Kupang</div>
                     <h2 className="font-merriweather text-lg font-bold">
                       Pondasi batu karang Timor &amp; status PBG/SHM terbit sebelum akad.
                     </h2>
                     <Link
                       href={`/demo/${SLUG}/tentang`}
-                      className="inline-block text-xs font-bold text-[#1B3B2B] underline underline-offset-4"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B3B2B] underline underline-offset-4"
                     >
-                      Bandingkan Spesifikasi Subsidi vs Komersial &rarr;
+                      <span>Bandingkan Spesifikasi Subsidi vs Komersial</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </div>
                 </div>
@@ -253,13 +254,17 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
             <section className="space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-stone-300 pb-3">
                 <div>
-                  <div className="font-mono text-xs text-[#9E7630] font-bold">MATRIKS UNIT &amp; HARGA</div>
+                  <div className="text-xs text-[#78581E] font-bold">Matriks Unit &amp; Harga</div>
                   <h2 className="font-merriweather text-2xl sm:text-3xl font-bold mt-1">
                     Perbandingan Tipe Rumah Perumahan Eza Jaya
                   </h2>
                 </div>
-                <Link href={`/demo/${SLUG}/kontak`} className="text-xs font-bold text-[#1B3B2B] underline underline-offset-4">
-                  Jadwalkan Survei Unit &rarr;
+                <Link
+                  href={`/demo/${SLUG}/kontak`}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B3B2B] underline underline-offset-4"
+                >
+                  <span>Jadwalkan Survei Unit</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
               <div className="overflow-x-auto rounded-xl border border-stone-300 bg-white">
@@ -278,7 +283,7 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
                       <tr key={u.id}>
                         <td className="px-5 py-4">
                           <div className="font-bold text-[#1B3B2B]">{u.name}</div>
-                          <div className="text-xs text-[#9E7630] font-semibold">{u.cluster}</div>
+                          <div className="text-xs text-[#78581E] font-semibold">{u.cluster}</div>
                         </td>
                         <td className="px-5 py-4 text-xs text-stone-700">{u.typeSize}</td>
                         <td className="px-5 py-4 font-mono font-bold tabular-nums">{formatRp(u.price)}</td>
@@ -289,7 +294,7 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
                           <Link
                             href={`/demo/${SLUG}/layanan`}
                             onClick={() => setSelectedId(u.id)}
-                            className="inline-flex min-h-[38px] items-center rounded-lg bg-[#1B3B2B] px-3 text-xs font-bold text-white hover:bg-[#9E7630]"
+                            className="inline-flex min-h-[38px] items-center rounded-lg bg-[#1B3B2B] px-3 text-xs font-bold text-white hover:bg-[#78581E] active:scale-[0.96] transition-transform duration-150 ease-out"
                           >
                             Hitung KPR
                           </Link>
@@ -300,13 +305,41 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
                 </table>
               </div>
             </section>
+
+            {/* Pendampingan Berkas KPR & Survei Lokasi */}
+            <section className="rounded-xl bg-[#1B3B2B] text-[#F4F3EF] p-6 sm:p-8 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="space-y-2 max-w-[58ch]">
+                <div className="text-xs font-semibold text-[#E6D5B8]">Pendampingan Berkas KPR &amp; Survei Lokasi</div>
+                <h2 className="font-merriweather text-2xl font-bold">
+                  Gratis pengecekan SLIK OJK dan pengawalan berkas KPR FLPP subsidi maupun komersial ke bank rekanan.
+                </h2>
+                <p className="text-sm text-stone-200">
+                  Tim pemasaran mendampingi langsung calon pemilik rumah saat meninjau bangunan contoh di klaster TDM dan Oebobo.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3 shrink-0">
+                <Link
+                  href={`/demo/${SLUG}/galeri`}
+                  className="inline-flex min-h-[44px] items-center rounded-lg border border-white/40 px-4 text-xs font-bold text-white hover:border-white"
+                >
+                  Cek Syarat Berkas
+                </Link>
+                <Link
+                  href={`/demo/${SLUG}/kontak`}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#78581E] px-5 text-xs font-bold text-white hover:bg-[#5E4416] active:scale-[0.96] transition-transform duration-150 ease-out"
+                >
+                  <span>Jadwalkan Survei</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </section>
           </div>
         )}
 
         {page === 'tentang' && (
           <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-10">
             <div className="border-b border-stone-300 pb-6 space-y-3">
-              <div className="text-xs font-bold text-[#9E7630]">Profil Resmi Developer</div>
+              <div className="text-xs font-bold text-[#78581E]">Profil Resmi Developer</div>
               <h1 className="font-merriweather text-3xl font-bold sm:text-4xl">
                 Profil Pengembang &amp; Standar Bangunan
               </h1>
@@ -394,7 +427,7 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
                     <article
                       key={unit.id}
                       className={`grid grid-cols-1 sm:grid-cols-12 rounded-xl border bg-white overflow-hidden ${
-                        active ? 'border-2 border-[#9E7630]' : 'border-stone-300'
+                        active ? 'border-2 border-[#78581E]' : 'border-stone-300'
                       }`}
                     >
                       <div className="sm:col-span-5 aspect-[16/10] sm:aspect-auto overflow-hidden ring-1 ring-inset ring-black/10">
@@ -402,7 +435,7 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
                       </div>
                       <div className="sm:col-span-7 p-5 flex flex-col justify-between space-y-3">
                         <div>
-                          <div className="text-xs font-bold text-[#9E7630]">{unit.cluster}</div>
+                          <div className="text-xs font-bold text-[#78581E]">{unit.cluster}</div>
                           <h2 className="font-merriweather text-lg font-bold mt-0.5">{unit.name}</h2>
                           <div className="text-xs font-medium text-stone-600 mt-1">{unit.typeSize}</div>
                           <p className="mt-2 text-xs leading-relaxed text-stone-700">{unit.specs}</p>
@@ -416,8 +449,8 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
                             onClick={() => setSelectedId(unit.id)}
                             className={`min-h-[40px] rounded-lg px-4 text-xs font-bold active:scale-[0.96] transition-transform duration-150 ease-out ${
                               active
-                                ? 'bg-[#9E7630] text-white'
-                                : 'bg-[#1B3B2B] text-white hover:bg-[#9E7630]'
+                                ? 'bg-[#78581E] text-white'
+                                : 'bg-[#1B3B2B] text-white hover:bg-[#78581E]'
                             }`}
                           >
                             {active ? 'Unit Dipilih' : 'Hitung KPR'}
@@ -431,7 +464,7 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
 
               <aside className="lg:col-span-5 lg:sticky lg:top-24 rounded-xl border border-stone-300 bg-white p-6 space-y-5">
                 <div className="border-b border-stone-200 pb-3">
-                  <div className="text-xs font-bold text-[#9E7630]">Kalkulator KPR Transparan</div>
+                  <div className="text-xs font-bold text-[#78581E]">Kalkulator KPR Transparan</div>
                   <h2 className="font-merriweather text-xl font-bold mt-0.5">{activeUnit.name}</h2>
                 </div>
 
@@ -474,7 +507,7 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
                   </div>
                   <div className="flex justify-between border-t border-stone-200 pt-3 text-base font-bold">
                     <span>Cicilan per Bulan</span>
-                    <span className="font-mono text-xl text-[#9E7630] tabular-nums">
+                    <span className="font-mono text-xl text-[#78581E] tabular-nums">
                       {formatRp(monthlyInstallment)}
                     </span>
                   </div>
@@ -483,9 +516,9 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
                 <button
                   type="button"
                   onClick={handleBookSurvey}
-                  className="min-h-[48px] w-full rounded-lg bg-[#1B3B2B] px-5 text-sm font-bold text-white hover:bg-[#9E7630] active:scale-[0.96] transition-transform duration-150 ease-out"
+                  className="min-h-[48px] w-full rounded-lg bg-[#1B3B2B] px-5 text-sm font-bold text-white hover:bg-[#78581E] active:scale-[0.96] transition-transform duration-150 ease-out"
                 >
-                  Jadwalkan Survei Unit ke Lokasi &rarr;
+                  Jadwalkan Survei Unit ke Lokasi
                 </button>
               </aside>
             </div>
@@ -506,7 +539,7 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
             <div className="rounded-xl border border-stone-300 bg-white p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-stone-200 pb-3">
                 <div className="flex items-center gap-2 font-bold text-sm">
-                  <ShieldCheck className="h-5 w-5 text-[#9E7630]" />
+                  <ShieldCheck className="h-5 w-5 text-[#78581E]" />
                   <span>Status Kesiapan Berkas Anda</span>
                 </div>
                 <span className="font-mono text-sm font-bold tabular-nums text-[#1B3B2B]">
@@ -551,9 +584,9 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
                     });
                     router.push(`/demo/${SLUG}/kontak`);
                   }}
-                  className="min-h-[46px] rounded-lg bg-[#9E7630] px-5 text-sm font-bold text-white hover:bg-[#826025] active:scale-[0.96] transition-transform duration-150 ease-out"
+                  className="min-h-[46px] rounded-lg bg-[#78581E] px-5 text-sm font-bold text-white hover:bg-[#5E4416] active:scale-[0.96] transition-transform duration-150 ease-out"
                 >
-                  Kirim Jadwal Konsultasi KPR &rarr;
+                  Kirim Jadwal Konsultasi KPR
                 </button>
               </div>
             </div>
@@ -601,7 +634,7 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
           </div>
           <div className="flex flex-wrap gap-5 font-medium">
             {navItems.map((n) => (
-              <Link key={n.key} href={n.href} className="hover:text-[#9E7630] underline-offset-4 hover:underline">
+              <Link key={n.key} href={n.href} className="hover:text-[#78581E] underline-offset-4 hover:underline">
                 {n.label}
               </Link>
             ))}

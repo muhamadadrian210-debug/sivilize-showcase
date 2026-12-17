@@ -120,7 +120,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#EFE9DC] text-[#0F2A38]">
+    <div className="min-h-screen bg-[#EFE9DC] font-jakarta text-[#0F2A38]">
       {/* Warm Sand Editorial Header */}
       <header className="sticky top-0 z-40 border-b border-[#0F2A38]/20 bg-[#EFE9DC]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
@@ -159,51 +159,56 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
       <main>
         {page === 'beranda' && (
           <>
-            {/* Image-First Grid Scenic Hero Stage with Structural Rails */}
+            {/* Image-First Grid Scenic Hero Stage */}
             <section className="relative overflow-hidden bg-[#0F2A38] text-[#EFE9DC]">
               <img
                 src={DEMO_IMAGES.kevinBajo}
                 alt="Pelayaran Kepulauan Komodo Labuan Bajo Kevin Transport"
-                className="absolute inset-0 h-full w-full object-cover opacity-55"
+                className="absolute inset-0 h-full w-full object-cover opacity-70"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0F2A38] via-[#0F2A38]/55 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0F2A38]/95 via-[#0F2A38]/55 to-transparent" />
 
-              <div className="relative mx-auto max-w-6xl border-x border-white/20 px-4 py-16 sm:px-8 lg:py-24 grid grid-cols-1 gap-8 lg:grid-cols-12 items-end">
-                <div className="lg:col-span-7 space-y-5">
-                  <div className="text-xs font-mono text-[#F5B096]">
-                    KUPANG &middot; PULAU TIMOR &middot; LABUAN BAJO
+              <div className="relative mx-auto max-w-6xl border-x border-white/20 px-4 py-10 sm:px-8 lg:py-14 grid grid-cols-1 gap-8 lg:grid-cols-12 items-end">
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="text-xs font-semibold text-[#F5B096]">
+                    Berangkat dari Kupang dan Dermaga Labuan Bajo
                   </div>
-                  <h1 className="font-fraunces text-4xl font-bold leading-[1.08] sm:text-6xl text-balance">
+                  <h1 className="font-fraunces text-3xl font-bold leading-[1.08] tracking-[-0.02em] sm:text-5xl text-balance">
                     Perjalanan darat Timor hingga pelayaran Phinisi Komodo dari satu pintu lokal NTT.
                   </h1>
                   <div className="flex flex-wrap gap-3 pt-1">
                     <Link
                       href={`/demo/${SLUG}/layanan`}
-                      className="inline-flex min-h-[46px] items-center gap-2 rounded-md bg-[#C85A32] px-6 text-sm font-bold text-white hover:bg-[#A94724] active:scale-[0.96] transition-transform duration-150 ease-out"
+                      className="inline-flex min-h-[46px] items-center gap-2 rounded-md bg-[#A34321] px-6 text-sm font-bold text-white hover:bg-[#843418] active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
                       <span>Hitung Biaya Rombongan</span>
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                     <Link
                       href={`/demo/${SLUG}/galeri`}
-                      className="inline-flex min-h-[46px] items-center rounded-md border border-white/50 bg-black/25 px-5 text-sm font-semibold hover:border-white"
+                      className="inline-flex min-h-[46px] items-center rounded-md border border-white/55 bg-black/25 px-5 text-sm font-semibold hover:border-white transition-colors duration-150"
                     >
                       Jadwal Harian Resmi
                     </Link>
                   </div>
                 </div>
 
-                {/* Secondary Anchored Translucent Route Card */}
-                <div className="lg:col-span-5 border border-white/25 bg-[#0F2A38]/85 p-5 space-y-3">
-                  <div className="text-xs font-mono text-[#F5B096]">RUTE AKTIF MUSIM INI</div>
+                {/* Secondary Interactive Route Card */}
+                <div className="lg:col-span-5 border border-white/25 bg-[#0F2A38]/90 p-5 space-y-2.5">
+                  <div className="text-xs font-semibold text-[#F5B096]">Rute aktif musim ini</div>
                   <div className="divide-y divide-white/15 text-xs">
                     {PACKAGES.map((pkg) => (
-                      <div key={pkg.id} className="py-2.5 flex items-center justify-between gap-3">
-                        <span className="font-medium text-white">{pkg.title}</span>
-                        <span className="font-mono font-bold tabular-nums text-[#F5B096]">
+                      <Link
+                        key={pkg.id}
+                        href={`/demo/${SLUG}/layanan`}
+                        onClick={() => setSelectedPkgId(pkg.id)}
+                        className="py-2.5 flex items-center justify-between gap-3 group hover:text-[#F5B096] transition-colors duration-150"
+                      >
+                        <span className="font-medium text-white group-hover:text-[#F5B096]">{pkg.title}</span>
+                        <span className="font-mono font-bold tabular-nums text-[#F5B096] shrink-0">
                           {formatRp(pkg.basePerPax)}
                         </span>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 </div>
@@ -211,7 +216,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
             </section>
 
             {/* Asymmetric Magazine Destination Spreads */}
-            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-14">
+            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-12">
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center border-b border-[#0F2A38]/20 pb-12">
                 <div className="lg:col-span-7 aspect-[16/10] overflow-hidden rounded-lg ring-1 ring-inset ring-black/10">
                   <img
@@ -221,7 +226,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
                   />
                 </div>
                 <div className="lg:col-span-5 space-y-4">
-                  <div className="text-xs font-bold text-[#C85A32]">Pelayaran Kepulauan Flores</div>
+                  <div className="text-xs font-bold text-[#A34321]">Pelayaran Kepulauan Flores</div>
                   <h2 className="font-fraunces text-3xl font-bold leading-snug">
                     Liveaboard 3H2M dan Speedboat Day Trip langsung dari dermaga Labuan Bajo.
                   </h2>
@@ -233,7 +238,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
                   <Link
                     href={`/demo/${SLUG}/layanan`}
                     onClick={() => setSelectedPkgId('bajo-3d2n')}
-                    className="inline-flex min-h-[42px] items-center gap-2 text-sm font-bold text-[#C85A32] underline underline-offset-4"
+                    className="inline-flex min-h-[42px] items-center gap-2 text-sm font-bold text-[#A34321] underline underline-offset-4"
                   >
                     <span>Atur Peserta Sailing Komodo</span>
                     <ArrowRight className="h-4 w-4" />
@@ -243,7 +248,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
 
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
                 <div className="lg:col-span-5 space-y-4 lg:order-1 order-2">
-                  <div className="text-xs font-bold text-[#C85A32]">Ekspedisi Darat Pulau Timor</div>
+                  <div className="text-xs font-bold text-[#A34321]">Ekspedisi Darat Pulau Timor</div>
                   <h2 className="font-fraunces text-3xl font-bold leading-snug">
                     Pantai Kolbano, Kampung Adat Boti &amp; Hutan Mamar Camplong.
                   </h2>
@@ -268,13 +273,43 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
                 </div>
               </div>
             </section>
+
+            {/* Kepastian Pelayaran & Izin KSOP Labuan Bajo */}
+            <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
+              <div className="grid grid-cols-1 gap-8 bg-[#0F2A38] text-[#EFE9DC] rounded-xl p-6 sm:p-8 lg:grid-cols-12 items-center">
+                <div className="lg:col-span-7 space-y-3">
+                  <div className="text-xs font-bold text-[#F5B096]">Kepastian Pelayaran &amp; Izin KSOP Labuan Bajo</div>
+                  <h2 className="font-fraunces text-2xl sm:text-3xl font-bold">
+                    Koordinasi kantor resmi Kupang dengan mitra kapal laik laut terdaftar di syahbandar.
+                  </h2>
+                  <p className="text-sm leading-relaxed text-[#EFE9DC]/85 max-w-[58ch]">
+                    Jadwal harian dan kuota kabin kapal dikonfirmasi sebelum pelunasan untuk menjaga
+                    ketepatan waktu rombongan dengan jadwal penerbangan Anda.
+                  </p>
+                </div>
+                <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-3">
+                  <Link
+                    href={`/demo/${SLUG}/galeri`}
+                    className="inline-flex min-h-[44px] items-center rounded-md bg-[#A34321] px-5 text-xs font-bold text-white hover:bg-[#843418] active:scale-[0.96] transition-transform duration-150 ease-out"
+                  >
+                    Jadwal Harian Resmi
+                  </Link>
+                  <Link
+                    href={`/demo/${SLUG}/kontak`}
+                    className="inline-flex min-h-[44px] items-center rounded-md border border-white/40 px-5 text-xs font-bold text-white hover:border-white"
+                  >
+                    Pesan Jadwal Rombongan
+                  </Link>
+                </div>
+              </div>
+            </section>
           </>
         )}
 
         {page === 'tentang' && (
           <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-10">
             <div className="border-b border-[#0F2A38]/20 pb-6 space-y-3">
-              <div className="text-xs font-bold text-[#C85A32]">Profil Perusahaan Wisata</div>
+              <div className="text-xs font-bold text-[#A34321]">Profil Perusahaan Wisata</div>
               <h1 className="font-fraunces text-3xl font-bold sm:text-4xl">
                 Mengenal Kevin Transport &amp; Tour Kupang
               </h1>
@@ -304,21 +339,21 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
               <div className="bg-white/75 border border-[#0F2A38]/20 p-5 space-y-2">
-                <Ship className="h-5 w-5 text-[#C85A32]" />
+                <Ship className="h-5 w-5 text-[#A34321]" />
                 <div className="font-bold text-sm">Kapal Terverifikasi Syahbandar</div>
                 <p className="text-xs text-[#0F2A38]/80">
                   Seluruh armada laut mengantongi izin berlayar resmi KSOP Labuan Bajo lengkap dengan jaket pelampung dan sekoci.
                 </p>
               </div>
               <div className="bg-white/75 border border-[#0F2A38]/20 p-5 space-y-2">
-                <Users className="h-5 w-5 text-[#C85A32]" />
+                <Users className="h-5 w-5 text-[#A34321]" />
                 <div className="font-bold text-sm">Cocok untuk Rombongan Kantor</div>
                 <p className="text-xs text-[#0F2A38]/80">
                   Bisa menerbitkan invoice tagihan resmi perusahaan dan menyesuaikan jadwal acara gathering Anda.
                 </p>
               </div>
               <div className="bg-white/75 border border-[#0F2A38]/20 p-5 space-y-2">
-                <ShieldCheck className="h-5 w-5 text-[#C85A32]" />
+                <ShieldCheck className="h-5 w-5 text-[#A34321]" />
                 <div className="font-bold text-sm">Kantor Operasional Nyata di NTT</div>
                 <p className="text-xs text-[#0F2A38]/80">
                   Didukung tim darat langsung di Kota Kupang sehingga perubahan jadwal penerbangan cepat ditangani.
@@ -339,7 +374,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
                         className="flex min-h-[52px] w-full items-center justify-between gap-4 px-5 py-3 text-left text-sm font-bold hover:bg-white"
                       >
                         <span>{item.q}</span>
-                        <ChevronDown className={`h-4 w-4 shrink-0 ${open ? 'rotate-180 text-[#C85A32]' : ''}`} />
+                        <ChevronDown className={`h-4 w-4 shrink-0 ${open ? 'rotate-180 text-[#A34321]' : ''}`} />
                       </button>
                       {open && (
                         <div className="border-t border-[#0F2A38]/15 px-5 py-4 text-sm leading-relaxed text-[#0F2A38]/85">
@@ -391,7 +426,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
                     <article
                       key={pkg.id}
                       className={`grid grid-cols-1 sm:grid-cols-12 border bg-white/85 ${
-                        active ? 'border-2 border-[#C85A32]' : 'border-[#0F2A38]/20'
+                        active ? 'border-2 border-[#A34321]' : 'border-[#0F2A38]/20'
                       }`}
                     >
                       <div className="sm:col-span-5 aspect-[16/10] sm:aspect-auto overflow-hidden ring-1 ring-inset ring-black/10">
@@ -399,7 +434,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
                       </div>
                       <div className="sm:col-span-7 p-5 flex flex-col justify-between space-y-3">
                         <div>
-                          <div className="text-xs font-bold text-[#C85A32]">{pkg.duration}</div>
+                          <div className="text-xs font-bold text-[#A34321]">{pkg.duration}</div>
                           <h2 className="font-fraunces text-xl font-bold mt-0.5">{pkg.title}</h2>
                           <p className="mt-1.5 text-xs leading-relaxed text-[#0F2A38]/80">{pkg.spots}</p>
                         </div>
@@ -412,8 +447,8 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
                             onClick={() => setSelectedPkgId(pkg.id)}
                             className={`min-h-[40px] rounded-md px-4 text-xs font-bold active:scale-[0.96] transition-transform duration-150 ease-out ${
                               active
-                                ? 'bg-[#C85A32] text-white'
-                                : 'bg-[#0F2A38] text-white hover:bg-[#C85A32]'
+                                ? 'bg-[#A34321] text-white'
+                                : 'bg-[#0F2A38] text-white hover:bg-[#A34321]'
                             }`}
                           >
                             {active ? 'Dipilih' : 'Hitung Paket'}
@@ -427,7 +462,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
 
               <aside className="lg:col-span-5 lg:sticky lg:top-24 border border-[#0F2A38]/25 bg-white p-6 space-y-5">
                 <div className="border-b border-[#0F2A38]/15 pb-3">
-                  <div className="text-xs font-bold text-[#C85A32]">Estimator Biaya Rombongan</div>
+                  <div className="text-xs font-bold text-[#A34321]">Estimator Biaya Rombongan</div>
                   <h2 className="font-fraunces text-xl font-bold mt-0.5">{activePkg.title}</h2>
                 </div>
 
@@ -441,7 +476,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
                         onClick={() => setTier(t)}
                         className={`min-h-[44px] rounded-md border text-xs font-bold ${
                           tier === t
-                            ? 'border-[#C85A32] bg-[#C85A32] text-white'
+                            ? 'border-[#A34321] bg-[#A34321] text-white'
                             : 'border-[#0F2A38]/25 bg-[#EFE9DC]/60 text-[#0F2A38]'
                         }`}
                       >
@@ -489,7 +524,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
                   </div>
                   <div className="flex justify-between text-base font-bold">
                     <span>Estimasi Total Grup ({pax} Org)</span>
-                    <span className="font-mono text-xl text-[#C85A32] tabular-nums">
+                    <span className="font-mono text-xl text-[#A34321] tabular-nums">
                       {formatRp(totalBudget)}
                     </span>
                   </div>
@@ -498,9 +533,9 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
                 <button
                   type="button"
                   onClick={handleBookTour}
-                  className="min-h-[48px] w-full rounded-md bg-[#C85A32] px-5 text-sm font-bold text-white hover:bg-[#A94724] active:scale-[0.96] transition-transform duration-150 ease-out"
+                  className="min-h-[48px] w-full rounded-md bg-[#A34321] px-5 text-sm font-bold text-white hover:bg-[#843418] active:scale-[0.96] transition-transform duration-150 ease-out"
                 >
-                  Ajukan Jadwal Tur Ini &rarr;
+                  Ajukan Jadwal Tur Ini
                 </button>
               </aside>
             </div>
@@ -541,7 +576,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
                       });
                       router.push(`/demo/${SLUG}/kontak`);
                     }}
-                    className="min-h-[44px] w-full rounded-md bg-[#0F2A38] text-xs font-bold text-white hover:bg-[#C85A32] active:scale-[0.96] transition-transform duration-150 ease-out"
+                    className="min-h-[44px] w-full rounded-md bg-[#0F2A38] text-xs font-bold text-white hover:bg-[#A34321] active:scale-[0.96] transition-transform duration-150 ease-out"
                   >
                     Pesan Rute Sesuai Jadwal Ini
                   </button>
@@ -557,7 +592,7 @@ export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
             brandName={showcase.brandName}
             prefix="KEVIN"
             theme="light"
-            accentBgClass="bg-[#C85A32] hover:bg-[#A94724]"
+            accentBgClass="bg-[#A34321] hover:bg-[#843418]"
             headingFontClass="font-fraunces"
             address="Jl. Venus 2 No. 1, Oesapa Selatan, Kelapa Lima, Kota Kupang, NTT"
             hours="Setiap Hari, 07.00 - 21.00 WITA"

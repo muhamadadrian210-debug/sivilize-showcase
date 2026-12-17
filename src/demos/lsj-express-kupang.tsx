@@ -176,7 +176,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] text-[#0B1120]">
+    <div className="min-h-screen bg-[#F5F7FA] font-jakarta text-[#0B1120]">
       {/* Technical Rail Header */}
       <header className="sticky top-0 z-40 bg-[#0B1120] text-white border-b border-slate-800">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -212,18 +212,18 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
       <main>
         {page === 'beranda' && (
           <>
-            {/* Split-Layout Technical Dual Panel Hero (White Left Spec Console / Navy Right Port Media + Schedule) */}
+            {/* Split-Layout Technical Dual Panel Hero */}
             <section className="mx-auto max-w-7xl border-x border-b border-slate-300 bg-white">
               <div className="grid grid-cols-1 lg:grid-cols-12">
                 {/* Left Technical Spec Panel */}
-                <div className="lg:col-span-6 p-6 sm:p-10 lg:p-12 flex flex-col justify-between space-y-8 border-b lg:border-b-0 lg:border-r border-slate-300">
-                  <div className="flex items-center justify-between text-xs font-mono text-slate-600 border-b border-slate-200 pb-3">
-                    <span>JKT / SUB -&gt; KOE TENAU</span>
-                    <span className="text-[#2563EB] font-semibold">OPERASIONAL RUTIN</span>
+                <div className="lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-between space-y-6 border-b lg:border-b-0 lg:border-r border-slate-300">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 border-b border-slate-200 pb-3">
+                    <span className="font-mono font-semibold">Koridor Jakarta, Surabaya, Makassar ke Tenau</span>
+                    <span className="text-[#1D4ED8] font-bold">Pengiriman Rutin Mingguan</span>
                   </div>
 
                   <div className="space-y-4">
-                    <h1 className="font-space text-3xl sm:text-5xl font-bold leading-[1.08] text-[#0B1120] text-balance">
+                    <h1 className="font-space text-3xl sm:text-5xl font-bold leading-[1.08] tracking-[-0.02em] text-[#0B1120] text-balance">
                       Ekspedisi kargo laut dan udara antarpulau menuju Kota Kupang.
                     </h1>
                     <p className="text-sm sm:text-base leading-relaxed text-slate-700 max-w-[54ch]">
@@ -231,17 +231,17 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                       Surabaya, dan Makassar langsung ke Pelabuhan Tenau dengan pengawasan muatan
                       hingga pengantaran pintu ke pintu di Nusa Tenggara Timur.
                     </p>
-                    <div className="flex flex-wrap gap-3 pt-2">
+                    <div className="flex flex-wrap gap-3 pt-1">
                       <Link
                         href={`/demo/${SLUG}/layanan`}
-                        className="inline-flex min-h-[46px] items-center gap-2 bg-[#2563EB] px-5 text-xs sm:text-sm font-bold text-white hover:bg-blue-700 active:scale-[0.96] transition-transform duration-150 ease-out"
+                        className="inline-flex min-h-[44px] items-center gap-2 bg-[#1D4ED8] px-5 text-xs sm:text-sm font-bold text-white hover:bg-[#1E40AF] active:scale-[0.96] transition-transform duration-150 ease-out"
                       >
                         <span>Hitung Ongkir per Kilogram</span>
                         <ArrowRight className="h-4 w-4" />
                       </Link>
                       <Link
                         href={`/demo/${SLUG}/tentang`}
-                        className="inline-flex min-h-[46px] items-center border border-slate-400 px-4 text-xs sm:text-sm font-semibold text-[#0B1120] hover:border-[#0B1120]"
+                        className="inline-flex min-h-[44px] items-center border border-slate-400 px-4 text-xs sm:text-sm font-semibold text-[#0B1120] hover:border-[#0B1120] transition-colors duration-150"
                       >
                         Profil Perusahaan
                       </Link>
@@ -260,11 +260,11 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                         value={resiInput}
                         onChange={(e) => setResiInput(e.target.value)}
                         placeholder="Masukkan kode resi..."
-                        className="min-h-[44px] flex-1 border border-slate-400 bg-slate-50 px-3 font-mono text-sm"
+                        className="min-h-[44px] flex-1 border border-slate-400 bg-slate-50 px-3 font-mono text-base sm:text-sm"
                       />
                       <button
                         type="submit"
-                        className="min-h-[44px] bg-[#0B1120] px-5 text-xs font-bold text-white hover:bg-[#2563EB] inline-flex items-center justify-center gap-1.5"
+                        className="min-h-[44px] bg-[#0B1120] px-5 text-xs font-bold text-white hover:bg-[#1D4ED8] inline-flex items-center justify-center gap-1.5 active:scale-[0.96] transition-transform duration-150 ease-out"
                       >
                         <Search className="h-3.5 w-3.5" />
                         <span>Lacak Status</span>
@@ -284,15 +284,15 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                   </div>
 
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between text-xs font-mono text-slate-400 border-b border-slate-800 pb-2">
-                      <span>KORIDOR MUATAN KE KUPANG</span>
-                      <span>TARIF DASAR</span>
+                    <div className="flex items-center justify-between text-xs font-semibold text-slate-300 border-b border-slate-800 pb-2">
+                      <span>Koridor Muatan ke Kupang</span>
+                      <span>Tarif Dasar</span>
                     </div>
                     <div className="divide-y divide-slate-800 text-sm">
                       {ROUTES.map((r) => (
                         <div key={r.origin} className="py-2.5 flex items-center justify-between gap-4">
                           <div>
-                            <div className="font-semibold text-white">{r.origin} &rarr; Tenau Kupang</div>
+                            <div className="font-semibold text-white">{r.origin} ke Tenau Kupang</div>
                             <div className="text-xs text-slate-400">{r.eta} / Min. {r.minKg} Kg</div>
                           </div>
                           <Link
@@ -310,16 +310,16 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
               </div>
             </section>
 
-            {/* Hairline Freight Capability Ledger (Zero uniform boxes) */}
-            <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 space-y-6">
+            {/* Hairline Freight Capability Ledger */}
+            <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-300 pb-4">
                 <div>
-                  <div className="font-mono text-xs text-[#2563EB] font-semibold">LINGKUP PENGOPERASIAN</div>
+                  <div className="text-xs text-[#1D4ED8] font-bold">Lingkup Pengoperasian</div>
                   <h2 className="font-space text-2xl sm:text-3xl font-bold mt-1">
                     Layanan Logistik Korporat, Ritel &amp; Kirim Kendaraan
                   </h2>
                 </div>
-                <Link href={`/demo/${SLUG}/galeri`} className="inline-flex items-center gap-1 text-xs font-bold text-[#2563EB] hover:underline underline-offset-4">
+                <Link href={`/demo/${SLUG}/galeri`} className="inline-flex items-center gap-1 text-xs font-bold text-[#1D4ED8] hover:underline underline-offset-4">
                   <span>Lihat Tarif Kirim Sepeda Motor</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
@@ -328,7 +328,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
               <div className="divide-y divide-slate-300 border-b border-slate-300 bg-white border-x">
                 {FREIGHT_SCOPE_ROWS.map((row) => (
                   <div key={row.code} className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-12 sm:items-center">
-                    <div className="sm:col-span-1 font-mono text-sm font-bold text-[#2563EB]">{row.code}</div>
+                    <div className="sm:col-span-1 font-mono text-sm font-bold text-[#1D4ED8]">{row.code}</div>
                     <div className="sm:col-span-4 font-space text-base font-bold">{row.name}</div>
                     <div className="sm:col-span-5 text-xs leading-relaxed text-slate-700">{row.detail}</div>
                     <div className="sm:col-span-2 font-mono text-xs font-bold sm:text-right text-[#0B1120]">
@@ -339,7 +339,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
               </div>
             </section>
 
-            {/* Asymmetric Warehouse Feature */}
+            {/* Gudang Konsolidasi & Layanan Kirim Kendaraan */}
             <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
               <div className="grid grid-cols-1 gap-8 border border-slate-300 bg-white p-6 sm:p-8 lg:grid-cols-12 items-center">
                 <div className="lg:col-span-7 aspect-[16/9] overflow-hidden border border-slate-200 ring-1 ring-inset ring-black/10">
@@ -350,7 +350,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                   />
                 </div>
                 <div className="lg:col-span-5 space-y-4">
-                  <div className="font-mono text-xs font-semibold text-[#2563EB]">FASILITAS GUDANG</div>
+                  <div className="text-xs font-bold text-[#1D4ED8]">Fasilitas Gudang Konsolidasi</div>
                   <h2 className="font-space text-2xl sm:text-3xl font-bold leading-snug">
                     Gudang konsolidasi mandiri dengan penjemputan langsung ke toko Anda di Kupang.
                   </h2>
@@ -361,15 +361,15 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                   <div className="flex flex-wrap gap-3 pt-2">
                     <Link
                       href={`/demo/${SLUG}/kontak`}
-                      className="inline-flex min-h-[44px] items-center bg-[#0B1120] px-5 text-xs font-bold text-white hover:bg-[#2563EB]"
+                      className="inline-flex min-h-[44px] items-center bg-[#0B1120] px-5 text-xs font-bold text-white hover:bg-[#1D4ED8] active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
                       Jadwalkan Jemput Kargo
                     </Link>
                     <Link
-                      href={`/demo/${SLUG}/tentang`}
+                      href={`/demo/${SLUG}/galeri`}
                       className="inline-flex min-h-[44px] items-center border border-slate-400 px-4 text-xs font-semibold hover:border-[#0B1120]"
                     >
-                      Visi &amp; Misi Perusahaan
+                      Tarif Kirim Motor
                     </Link>
                   </div>
                 </div>
@@ -382,7 +382,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
           <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-12">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center border-b border-slate-300 pb-10">
               <div className="lg:col-span-6 space-y-4">
-                <div className="font-mono text-xs font-bold text-[#2563EB]">PROFIL PERUSAHAAN</div>
+                <div className="text-xs font-bold text-[#1D4ED8]">Profil Perusahaan</div>
                 <h1 className="font-space text-3xl font-bold sm:text-4xl">
                   PT Lintas Samudra Jaya Express (LSJ Express Kupang)
                 </h1>
@@ -393,14 +393,14 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                 </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-2 text-xs">
                   <div className="border border-slate-300 bg-white p-4 space-y-1">
-                    <Box className="h-5 w-5 text-[#2563EB]" />
+                    <Box className="h-5 w-5 text-[#1D4ED8]" />
                     <div className="font-bold text-sm">Packing Kayu &amp; Karung Bal</div>
                     <p className="text-slate-600">
                       Perlindungan ekstra untuk barang pecah belah, mesin usaha, maupun barang elektronik.
                     </p>
                   </div>
                   <div className="border border-slate-300 bg-white p-4 space-y-1">
-                    <ShieldCheck className="h-5 w-5 text-[#2563EB]" />
+                    <ShieldCheck className="h-5 w-5 text-[#1D4ED8]" />
                     <div className="font-bold text-sm">Kontrak Pengiriman B2B</div>
                     <p className="text-slate-600">
                       Penerbitan faktur resmi perusahaan untuk instansi pemerintah, distributor, dan kontraktor.
@@ -487,7 +487,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                           onClick={() => setSelectedOrigin(r.origin)}
                           className={`min-h-[44px] border text-xs font-bold ${
                             selectedOrigin === r.origin
-                              ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                              ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
                               : 'border-slate-300 bg-slate-50 text-[#0B1120]'
                           }`}
                         >
@@ -527,9 +527,9 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                 </div>
 
                 <aside className="lg:col-span-5 border-2 border-[#0B1120] bg-white p-6 space-y-4">
-                  <div className="text-xs font-bold text-[#2563EB]">Ringkasan Ongkos Kirim</div>
+                  <div className="text-xs font-bold text-[#1D4ED8]">Ringkasan Ongkos Kirim</div>
                   <h2 className="font-space text-xl font-bold">
-                    {activeRoute.origin} &rarr; Kota Kupang
+                    {activeRoute.origin} ke Kota Kupang
                   </h2>
                   <div className="space-y-2 border-t border-slate-200 pt-3 text-sm">
                     <div className="flex justify-between">
@@ -548,7 +548,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                     </div>
                     <div className="flex justify-between border-t border-slate-200 pt-3 text-base font-bold">
                       <span>Total Biaya</span>
-                      <span className="font-mono text-xl text-[#2563EB] tabular-nums">
+                      <span className="font-mono text-xl text-[#1D4ED8] tabular-nums">
                         {formatRp(totalCargo)}
                       </span>
                     </div>
@@ -556,9 +556,9 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                   <button
                     type="button"
                     onClick={handleBookCargo}
-                    className="min-h-[48px] w-full bg-[#2563EB] text-sm font-bold text-white hover:bg-blue-700 active:scale-[0.96] transition-transform duration-150 ease-out"
+                    className="min-h-[48px] w-full bg-[#1D4ED8] text-sm font-bold text-white hover:bg-[#1E40AF] active:scale-[0.96] transition-transform duration-150 ease-out"
                   >
-                    Jadwalkan Penjemputan Kargo &rarr;
+                    Jadwalkan Penjemputan Kargo
                   </button>
                 </aside>
               </div>
@@ -574,7 +574,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                   />
                   <button
                     type="submit"
-                    className="min-h-[44px] bg-[#0B1120] px-6 text-xs font-bold text-white hover:bg-[#2563EB]"
+                    className="min-h-[44px] bg-[#0B1120] px-6 text-xs font-bold text-white hover:bg-[#1D4ED8]"
                   >
                     Cek Status Resi
                   </button>
@@ -591,7 +591,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                         setResiResult(RESI_DB[code]);
                         setResiNotFound(false);
                       }}
-                      className="border border-slate-300 bg-slate-100 px-2.5 py-1 font-mono font-bold hover:border-[#2563EB]"
+                      className="border border-slate-300 bg-slate-100 px-2.5 py-1 font-mono font-bold hover:border-[#1D4ED8]"
                     >
                       {code}
                     </button>
@@ -606,7 +606,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                   <div className="border border-slate-300 bg-slate-50 p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 pb-3">
                       <div>
-                        <div className="font-mono text-lg font-bold text-[#2563EB]">
+                        <div className="font-mono text-lg font-bold text-[#1D4ED8]">
                           {resiResult.code}
                         </div>
                         <div className="text-xs text-slate-600">
@@ -669,7 +669,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
                             });
                             router.push(`/demo/${SLUG}/kontak`);
                           }}
-                          className="min-h-[38px] bg-[#2563EB] px-3 text-xs font-bold text-white hover:bg-blue-700"
+                          className="min-h-[38px] bg-[#1D4ED8] px-3 text-xs font-bold text-white hover:bg-[#1E40AF]"
                         >
                           Pesan Kirim
                         </button>
@@ -689,7 +689,7 @@ export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
             prefix="LSJ"
             theme="light"
             radiusClass="rounded-none"
-            accentBgClass="bg-[#2563EB] hover:bg-blue-700"
+            accentBgClass="bg-[#1D4ED8] hover:bg-[#1E40AF]"
             headingFontClass="font-space"
             address={showcase.address}
             hours="Senin - Sabtu, 08.00 - 17.30 WITA"

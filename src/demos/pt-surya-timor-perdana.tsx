@@ -110,7 +110,7 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
 
   return (
     <div
-      className="min-h-screen text-[#0F172A]"
+      className="min-h-screen font-jakarta text-[#0F172A]"
       style={{
         backgroundColor: '#F5F5F2',
         backgroundImage:
@@ -156,23 +156,23 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
 
       <main>
         {page === 'beranda' && (
-          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6">
+          <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
             {/* Blueprint Framed Grid Top Block with L-Shaped Corner Brackets */}
-            <section className="relative border border-slate-400 bg-white/90 p-6 sm:p-10">
+            <section className="relative border border-slate-400 bg-white/95 p-5 sm:p-8">
               <span aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-4 w-4 border-t-2 border-l-2 border-[#0F172A]" />
               <span aria-hidden="true" className="pointer-events-none absolute right-0 top-0 h-4 w-4 border-t-2 border-r-2 border-[#0F172A]" />
               <span aria-hidden="true" className="pointer-events-none absolute left-0 bottom-0 h-4 w-4 border-b-2 border-l-2 border-[#0F172A]" />
               <span aria-hidden="true" className="pointer-events-none absolute right-0 bottom-0 h-4 w-4 border-b-2 border-r-2 border-[#0F172A]" />
 
               <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-                <div className="lg:col-span-6 space-y-5">
-                  <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-slate-600">
-                    <span className="border border-[#EA580C] px-2 py-0.5 font-bold text-[#EA580C]">
-                      SBUJK M1 / NTT
+                <div className="lg:col-span-6 space-y-4">
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                    <span className="border border-[#C2410C] px-2 py-0.5 font-bold text-[#C2410C]">
+                      Klasifikasi SBUJK M1
                     </span>
-                    <span>JL. TIMOR RAYA NO. 219, OEBA, KUPANG</span>
+                    <span>Kantor Jl. Timor Raya No. 219, Oeba</span>
                   </div>
-                  <h1 className="font-space text-3xl font-bold leading-[1.1] sm:text-5xl text-balance">
+                  <h1 className="font-space text-3xl font-bold leading-[1.08] tracking-[-0.02em] sm:text-5xl text-balance">
                     Kontraktor infrastruktur jalan raya, jembatan, gedung, dan tata air NTT.
                   </h1>
                   <p className="text-sm sm:text-base leading-relaxed text-slate-700 max-w-[56ch]">
@@ -182,14 +182,14 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
                   <div className="flex flex-wrap gap-3 pt-1">
                     <Link
                       href={`/demo/${SLUG}/layanan`}
-                      className="inline-flex min-h-[46px] items-center gap-2 bg-[#EA580C] px-5 text-xs sm:text-sm font-bold text-white hover:bg-[#C2410C] active:scale-[0.96] transition-transform duration-150 ease-out"
+                      className="inline-flex min-h-[44px] items-center gap-2 bg-[#C2410C] px-5 text-xs sm:text-sm font-bold text-white hover:bg-[#9A3412] active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
                       <span>Daftar Kontrak &amp; Ajukan RFQ</span>
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                     <Link
                       href={`/demo/${SLUG}/tentang`}
-                      className="inline-flex min-h-[46px] items-center border border-[#0F172A] px-5 text-xs sm:text-sm font-bold hover:bg-[#0F172A] hover:text-white"
+                      className="inline-flex min-h-[44px] items-center border border-[#0F172A] px-5 text-xs sm:text-sm font-bold hover:bg-[#0F172A] hover:text-white transition-colors duration-150"
                     >
                       Legalitas &amp; Alat Berat
                     </Link>
@@ -225,7 +225,7 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
             {/* Frame 2: Legalitas & Peralatan Register */}
             <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               <div className="lg:col-span-5 border border-slate-400 bg-white/95 p-6 space-y-4">
-                <div className="font-mono text-xs font-bold text-[#EA580C]">DOKUMEN &amp; KLASIFIKASI</div>
+                <div className="text-xs font-bold text-[#C2410C]">Dokumen &amp; Klasifikasi</div>
                 <h2 className="font-space text-2xl font-bold">Kesiapan Administrasi Lelang</h2>
                 <dl className="divide-y divide-slate-200 text-xs sm:text-sm">
                   <div className="py-2.5 flex justify-between gap-4">
@@ -250,11 +250,15 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
               <div className="lg:col-span-7 border border-slate-400 bg-white/95 p-6 space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-300 pb-3">
                   <div>
-                    <div className="font-mono text-xs font-bold text-[#EA580C]">PENGALAMAN PEKERJAAN</div>
+                    <div className="text-xs font-bold text-[#C2410C]">Pengalaman Pekerjaan</div>
                     <h2 className="font-space text-2xl font-bold">Ringkasan Kontrak Kerja</h2>
                   </div>
-                  <Link href={`/demo/${SLUG}/layanan`} className="text-xs font-bold text-[#EA580C] hover:underline">
-                    Ajukan Survei RFQ &rarr;
+                  <Link
+                    href={`/demo/${SLUG}/layanan`}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C2410C] hover:underline"
+                  >
+                    <span>Ajukan Survei RFQ</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
                 <div className="overflow-x-auto">
@@ -279,6 +283,37 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
                       ))}
                     </tbody>
                   </table>
+                </div>
+              </div>
+            </section>
+
+            {/* Pool Alat Berat Oeba & Permintaan Penawaran RFQ */}
+            <section className="border border-[#0F172A] bg-[#0F172A] text-white p-6 sm:p-8">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-center">
+                <div className="lg:col-span-7 space-y-2">
+                  <div className="text-xs font-bold text-orange-400">Pool Alat Berat Oeba &amp; Permintaan Penawaran RFQ</div>
+                  <h2 className="font-space text-2xl font-bold">
+                    Excavator, Motor Grader, Vibro Roller, dan Dump Truck milik sendiri siap mobilisasi.
+                  </h2>
+                  <p className="text-sm text-slate-300 max-w-[58ch]">
+                    Jadwal pekerjaan konstruksi terjaga tanpa menunggu antrean penyewaan pihak ketiga di seluruh
+                    wilayah daratan Timor dan Nusa Tenggara Timur.
+                  </p>
+                </div>
+                <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-3">
+                  <Link
+                    href={`/demo/${SLUG}/layanan`}
+                    className="inline-flex min-h-[44px] items-center gap-2 bg-[#C2410C] px-5 text-xs font-bold text-white hover:bg-[#9A3412] active:scale-[0.96] transition-transform duration-150 ease-out"
+                  >
+                    <span>Ajukan Penawaran RFQ</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                  <Link
+                    href={`/demo/${SLUG}/tentang`}
+                    className="inline-flex min-h-[44px] items-center border border-slate-500 px-5 text-xs font-bold text-white hover:border-white"
+                  >
+                    Daftar Alat Berat
+                  </Link>
                 </div>
               </div>
             </section>
@@ -316,21 +351,21 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               <div className="border border-slate-400 bg-white p-5 space-y-2">
-                <FileCheck2 className="h-5 w-5 text-[#EA580C]" />
+                <FileCheck2 className="h-5 w-5 text-[#C2410C]" />
                 <div className="font-space font-bold">SBUJK &amp; NIB OSS Aktif</div>
                 <p className="text-xs text-slate-600">
                   Kualifikasi Menengah (M1) subklasifikasi Jasa Pelaksana Konstruksi Jalan Raya (SI003) &amp; Bangunan Gedung (BG009).
                 </p>
               </div>
               <div className="border border-slate-400 bg-white p-5 space-y-2">
-                <Building2 className="h-5 w-5 text-[#EA580C]" />
+                <Building2 className="h-5 w-5 text-[#C2410C]" />
                 <div className="font-space font-bold">Kepatuhan Pajak &amp; PKP</div>
                 <p className="text-xs text-slate-600">
                   Pengusaha Kena Pajak resmi dengan rekam jejak pelaporan SPT tahunan dan faktur e-Bupot lengkap untuk kontrak korporasi/BUMN.
                 </p>
               </div>
               <div className="border border-slate-400 bg-white p-5 space-y-2">
-                <Wrench className="h-5 w-5 text-[#EA580C]" />
+                <Wrench className="h-5 w-5 text-[#C2410C]" />
                 <div className="font-space font-bold">Workshop &amp; Pool Sendiri</div>
                 <p className="text-xs text-slate-600">
                   Peralatan berat terawat di pool Kupang sehingga pemenuhan jadwal lapangan tidak tertunda antrean sewa luar.
@@ -415,7 +450,7 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
                           </div>
                         </td>
                         <td className="px-4 py-3.5 font-mono font-bold tabular-nums">{c.value}</td>
-                        <td className="px-4 py-3.5 text-xs font-semibold text-[#EA580C]">
+                        <td className="px-4 py-3.5 text-xs font-semibold text-[#C2410C]">
                           {c.status}
                         </td>
                       </tr>
@@ -426,7 +461,7 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
 
               <aside className="lg:col-span-4 border-2 border-[#0F172A] bg-white p-6 space-y-4">
                 <div className="border-b border-slate-300 pb-3">
-                  <div className="font-mono text-xs font-bold text-[#EA580C]">UNDANGAN TENDER / RAB</div>
+                  <div className="text-xs font-bold text-[#C2410C]">Undangan Tender &amp; RAB</div>
                   <h2 className="font-space text-xl font-bold mt-1">Kirim Kebutuhan Proyek</h2>
                 </div>
 
@@ -466,9 +501,9 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
                 <button
                   type="button"
                   onClick={handleSubmitRfq}
-                  className="min-h-[48px] w-full bg-[#EA580C] px-4 text-sm font-bold text-white hover:bg-[#C2410C] active:scale-[0.96] transition-transform duration-150 ease-out"
+                  className="min-h-[48px] w-full bg-[#C2410C] px-4 text-sm font-bold text-white hover:bg-[#9A3412] active:scale-[0.96] transition-transform duration-150 ease-out"
                 >
-                  Ajukan Undangan Survei &rarr;
+                  Ajukan Undangan Survei
                 </button>
               </aside>
             </div>
@@ -495,7 +530,7 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
                   </div>
                   <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
                     <div>
-                      <div className="font-mono text-xs font-bold text-[#EA580C]">{item.sector}</div>
+                      <div className="text-xs font-bold text-[#C2410C]">{item.sector}</div>
                       <h2 className="font-space text-lg font-bold mt-1">{item.title}</h2>
                       <p className="mt-2 text-xs leading-relaxed text-slate-700">{item.specs}</p>
                     </div>
@@ -529,7 +564,7 @@ export function PtSuryaTimorPerdanaDemo({ page }: { page: DemoSubpage }) {
             prefix="STP"
             theme="light"
             radiusClass="rounded-none"
-            accentBgClass="bg-[#EA580C] hover:bg-[#C2410C]"
+            accentBgClass="bg-[#C2410C] hover:bg-[#9A3412]"
             headingFontClass="font-space"
             address={showcase.address}
             hours="Senin - Sabtu, 08.00 - 17.00 WITA"

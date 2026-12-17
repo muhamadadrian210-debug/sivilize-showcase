@@ -94,7 +94,7 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0E1621] text-[#0D1B2A] py-0 sm:py-6">
+    <div className="min-h-screen bg-[#0E1621] font-jakarta text-[#0D1B2A] py-0 sm:py-6">
       {/* Archival Book-Folio Sheet Centered Inside Deep Ink Frame */}
       <div className="mx-auto max-w-6xl bg-[#FAF8F2] border border-stone-400">
         {/* Double-Ruled Classical Law Masthead */}
@@ -137,61 +137,61 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
         <main>
           {page === 'beranda' && (
             <>
-              {/* Folio Monograph Hero with Mono Chapter Index Rail */}
-              <section className="px-4 py-10 sm:px-8 sm:py-12 border-b border-stone-300">
+              {/* Folio Monograph Hero with Chapter Index Rail */}
+              <section className="px-4 py-8 sm:px-8 sm:py-10 border-b border-stone-300">
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
                   {/* Left Index Rail */}
-                  <aside className="lg:col-span-3 border-t-2 lg:border-t-0 lg:border-r border-stone-300 pt-4 lg:pt-0 lg:pr-6 space-y-5 font-mono text-xs">
+                  <aside className="lg:col-span-3 border-t-2 lg:border-t-0 lg:border-r border-stone-300 pt-4 lg:pt-0 lg:pr-6 space-y-4 text-xs">
                     <div>
-                      <div className="font-bold text-[#7C2D36]">ARSIP FIRMA HUKUM</div>
+                      <div className="font-bold text-[#7C2D36]">Yurisdiksi NTT</div>
                       <div className="text-slate-600 mt-1">Berpraktik di Pengadilan Negeri &amp; PTUN Wilayah NTT</div>
                     </div>
-                    <div className="space-y-2 border-t border-stone-300 pt-4">
-                      <div className="font-bold text-[#0D1B2A]">INDEKS BIDANG:</div>
+                    <div className="space-y-1.5 border-t border-stone-300 pt-4">
+                      <div className="font-bold text-[#0D1B2A]">Indeks Bidang Praktik</div>
                       {PRACTICE_AREAS.map((area) => (
                         <Link
                           key={area.id}
                           href={`/demo/${SLUG}/layanan`}
                           onClick={() => setSelectedPracticeId(area.id)}
-                          className="block py-1 text-slate-700 hover:text-[#7C2D36] underline-offset-4 hover:underline"
+                          className="block py-1 font-mono text-slate-700 hover:text-[#7C2D36] underline-offset-4 hover:underline"
                         >
                           {area.num}. {area.title.split(',')[0]}
                         </Link>
                       ))}
                     </div>
-                    <div className="border-t border-stone-300 pt-4 text-slate-600">
+                    <div className="border-t border-stone-300 pt-4 font-mono text-slate-600">
                       <div>Jl. El Tari II No. 3</div>
                       <div>Kupang, Nusa Tenggara Timur</div>
                     </div>
                   </aside>
 
                   {/* Right Monograph Reading Folio + Plate */}
-                  <div className="lg:col-span-9 space-y-6">
-                    <h1 className="font-playfair text-3xl font-bold leading-[1.1] sm:text-5xl text-balance">
+                  <div className="lg:col-span-9 space-y-5">
+                    <h1 className="font-playfair text-3xl font-bold leading-[1.08] tracking-[-0.02em] sm:text-5xl text-balance">
                       Pembelaan hukum berbasis pembuktian dokumen dan etika advokat Indonesia.
                     </h1>
-                    <p className="text-sm sm:text-base leading-relaxed text-slate-700 max-w-[62ch]">
+                    <p className="text-sm sm:text-base leading-relaxed text-slate-700 max-w-[60ch]">
                       Dipimpin advokat senior Philipus Fernandez, S.H., firma kami melayani sengketa
-                      pertanahan adat maupun sertifikat di BPN, kontrak bisnis perusahaan, perkara
-                      keluarga, dan pendampingan penyidikan di wilayah hukum Nusa Tenggara Timur.
+                      pertanahan adat maupun sertifikat BPN, kontrak bisnis perusahaan, perkara
+                      keluarga, dan pendampingan hukum di wilayah Nusa Tenggara Timur.
                     </p>
                     <div className="flex flex-wrap gap-3">
                       <Link
                         href={`/demo/${SLUG}/layanan`}
-                        className="inline-flex min-h-[44px] items-center gap-2 bg-[#7C2D36] px-5 text-xs sm:text-sm font-bold text-white hover:bg-[#612128]"
+                        className="inline-flex min-h-[44px] items-center gap-2 bg-[#7C2D36] px-5 text-xs sm:text-sm font-bold text-white hover:bg-[#612128] active:scale-[0.96] transition-transform duration-150 ease-out"
                       >
                         <span>Telusuri Bidang Praktik</span>
                         <ArrowRight className="h-4 w-4" />
                       </Link>
                       <Link
                         href={`/demo/${SLUG}/kontak`}
-                        className="inline-flex min-h-[44px] items-center border border-[#0D1B2A] px-5 text-xs sm:text-sm font-semibold hover:bg-[#0D1B2A] hover:text-white"
+                        className="inline-flex min-h-[44px] items-center border border-[#0D1B2A] px-5 text-xs sm:text-sm font-semibold hover:bg-[#0D1B2A] hover:text-white transition-colors duration-150"
                       >
                         Agenda Konsultasi Kantor
                       </Link>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 pt-2">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 pt-1">
                       <div className="aspect-[16/10] overflow-hidden border border-stone-400 ring-1 ring-inset ring-black/10">
                         <img
                           src={DEMO_IMAGES.fernandezHero}
@@ -212,9 +212,9 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
               </section>
 
               {/* Broadsheet Legal Practice & Guides Columns */}
-              <section className="px-4 py-12 sm:px-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
+              <section className="px-4 py-10 sm:px-8 grid grid-cols-1 gap-10 lg:grid-cols-12">
                 <div className="lg:col-span-7 space-y-4">
-                  <div className="font-mono text-xs font-bold text-[#7C2D36]">BIDANG PENANGANAN UTAMA</div>
+                  <div className="text-xs font-bold text-[#7C2D36]">Bidang Penanganan Utama</div>
                   <div className="divide-y divide-stone-300 border-y border-stone-300">
                     {PRACTICE_AREAS.map((area) => (
                       <div key={area.id} className="py-5 space-y-2">
@@ -223,9 +223,10 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
                           <Link
                             href={`/demo/${SLUG}/layanan`}
                             onClick={() => setSelectedPracticeId(area.id)}
-                            className="shrink-0 font-mono text-xs font-bold text-[#7C2D36] hover:underline"
+                            className="shrink-0 inline-flex items-center gap-1 font-mono text-xs font-bold text-[#7C2D36] hover:underline"
                           >
-                            Rincian &rarr;
+                            <span>Rincian</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
                           </Link>
                         </div>
                         <p className="text-sm leading-relaxed text-slate-700">{area.summary}</p>
@@ -235,7 +236,7 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
                 </div>
 
                 <div className="lg:col-span-5 bg-white border border-stone-300 p-6 space-y-4">
-                  <div className="font-mono text-xs font-bold text-[#7C2D36]">CATATAN HUKUM PUBLIK NTT</div>
+                  <div className="text-xs font-bold text-[#7C2D36]">Catatan Hukum Publik</div>
                   <h2 className="font-playfair text-2xl font-bold">Panduan Telaah Awal Klien</h2>
                   <ul className="divide-y divide-stone-200 text-sm">
                     {LEGAL_GUIDES.map((g) => (
@@ -248,9 +249,33 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
                   </ul>
                   <Link
                     href={`/demo/${SLUG}/galeri`}
-                    className="inline-flex min-h-[42px] items-center border border-[#0D1B2A] px-4 text-xs font-bold hover:bg-[#0D1B2A] hover:text-white"
+                    className="inline-flex min-h-[42px] items-center border border-[#0D1B2A] px-4 text-xs font-bold hover:bg-[#0D1B2A] hover:text-white transition-colors duration-150"
                   >
                     Baca Panduan Selengkapnya
+                  </Link>
+                </div>
+              </section>
+
+              {/* Agenda Konsultasi Tertutup Jl. El Tari II */}
+              <section className="px-4 pb-10 sm:px-8">
+                <div className="bg-[#0D1B2A] text-[#FAF8F2] p-6 sm:p-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="space-y-2 max-w-[58ch]">
+                    <div className="text-xs font-semibold text-stone-300">
+                      Agenda Konsultasi Tertutup Jl. El Tari II No. 3
+                    </div>
+                    <h2 className="font-playfair text-2xl font-bold">
+                      Penelaahan alat bukti tertulis dan kerahasiaan profesi advokat sejak sesi pertama.
+                    </h2>
+                    <p className="text-sm text-stone-300">
+                      Siapkan salinan akta, surat tanah, atau surat panggilan resmi saat mengajukan jadwal pertemuan.
+                    </p>
+                  </div>
+                  <Link
+                    href={`/demo/${SLUG}/kontak`}
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-2 bg-[#7C2D36] px-5 text-xs font-bold text-white hover:bg-[#612128] active:scale-[0.96] transition-transform duration-150 ease-out"
+                  >
+                    <span>Ajukan Jadwal Pertemuan</span>
+                    <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
               </section>
@@ -371,7 +396,7 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
                       onClick={() => handleBookLegal(activePractice.title, activePractice.summary)}
                       className="min-h-[48px] bg-[#7C2D36] px-6 text-sm font-bold text-white hover:bg-[#612128] active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
-                      Daftarkan Konsultasi Bidang Ini &rarr;
+                      Daftarkan Konsultasi Bidang Ini
                     </button>
                   </div>
                 </div>
