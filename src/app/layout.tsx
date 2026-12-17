@@ -60,9 +60,9 @@ const syne = Syne({
 });
 
 export const metadata: Metadata = {
-  title: 'Katalog Showcase Web | PT Sivilize Corp Indonesia',
+  title: 'Katalog Redesain Web Kupang | PT Sivilize Corp Indonesia',
   description:
-    'Koleksi 10 konsep website fiktif interaktif lintas industri Indonesia dan NTT yang dirancang oleh tim engineering PT Sivilize Corp Indonesia.',
+    'Koleksi 10 konsep redesain website multi-halaman (30 halaman aktif) untuk usaha lokal Kota Kupang, dirancang oleh PT Sivilize Corp Indonesia.',
 };
 
 export default function RootLayout({
@@ -75,7 +75,7 @@ export default function RootLayout({
       lang="id"
       className={`${jakarta.variable} ${playfair.variable} ${cormorant.variable} ${space.variable} ${mono.variable} ${fraunces.variable} ${merriweather.variable} ${syne.variable}`}
     >
-      <body className="font-jakarta antialiased bg-white text-slate-900 overflow-x-hidden">
+      <body className="font-jakarta antialiased bg-white text-slate-900 overflow-x-clip">
         {children}
       </body>
     </html>
