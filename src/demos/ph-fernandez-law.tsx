@@ -3,7 +3,16 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, BookOpen, ChevronDown, ShieldAlert } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  FileCheck,
+  Gavel,
+  Landmark,
+  ShieldAlert,
+} from 'lucide-react';
 import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -43,6 +52,13 @@ const PRACTICE_AREAS = [
       'Pendampingan Berita Acara Pemeriksaan (BAP) di Polres/Polda NTT dan persidangan.',
     ],
   },
+];
+
+const LEGAL_STEPS = [
+  { step: '01', title: 'Konsultasi Awal & Telaah Bukti', desc: 'Klien memaparkan kronologi serta memperlihatkan fotokopi sertifikat, kontrak, atau surat panggilan resmi.' },
+  { step: '02', title: 'Pemetaan Risiko & Opsi Mediasi', desc: 'Menilai peluang penyelesaian musyawarah di luar pengadilan untuk menghemat biaya dan waktu klien.' },
+  { step: '03', title: 'Surat Kuasa Khusus & Upaya Hukum', desc: 'Penerbitan kuasa resmi PERADI untuk somasi tertulis, gugatan perdata, PTUN, ataupun pembelaan pidana.' },
+  { step: '04', title: 'Pelaporan Berkala Persidangan', desc: 'Klien menerima salinan perkembangan setiap agenda sidang hingga putusan berkekuatan hukum tetap.' },
 ];
 
 const LEGAL_GUIDES = [
@@ -130,54 +146,106 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
       <main>
         {page === 'beranda' && (
           <>
-            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center border-b border-slate-300">
-              <div className="lg:col-span-7 space-y-5">
-                <div className="inline-block border-b-2 border-[#7C2D36] pb-1 text-xs font-bold text-[#7C2D36]">
-                  Jl. El Tari II No. 3, Oebobo, Kota Kupang
+            {/* Section 1: Authoritative Broadsheet Hero + Panoramic Legal Office */}
+            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8 border-b-2 border-[#0D1B2A]">
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+                <div className="lg:col-span-8 space-y-4">
+                  <div className="inline-block border-b-2 border-[#7C2D36] pb-1 text-xs font-bold text-[#7C2D36]">
+                    Advokat Berlisensi PERADI | Jl. El Tari II No. 3, Kota Kupang, NTT
+                  </div>
+                  <h1 className="font-playfair text-4xl font-bold leading-[1.08] text-[#0D1B2A] sm:text-6xl text-balance">
+                    Pendampingan hukum yang jernih, terukur bukti tertulis, dan menjaga kerahasiaan klien.
+                  </h1>
                 </div>
-                <h1 className="font-playfair text-4xl font-bold leading-[1.12] text-[#0D1B2A] sm:text-5xl text-balance">
-                  Pendampingan hukum yang jernih, terukur dokumen, dan menjunjung kerahasiaan klien.
-                </h1>
-                <p className="text-base leading-relaxed text-slate-700 max-w-[58ch]">
-                  Kantor Advokat PH. Fernandez, SH. menangani perkara pertanahan, sengketa kontrak
-                  perusahaan, litigasi perdata, dan pembelaan perkara pidana di seluruh wilayah hukum
-                  Nusa Tenggara Timur.
-                </p>
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <Link
-                    href={`/demo/${SLUG}/layanan`}
-                    className="inline-flex min-h-[48px] items-center gap-2 bg-[#7C2D36] px-6 text-sm font-bold text-white hover:bg-[#612128] active:scale-[0.96] transition-transform duration-150 ease-out"
-                  >
-                    <span>Telusuri Bidang Praktik</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    href={`/demo/${SLUG}/kontak`}
-                    className="inline-flex min-h-[48px] items-center border border-[#0D1B2A] px-5 text-sm font-semibold text-[#0D1B2A] hover:bg-[#0D1B2A] hover:text-white active:scale-[0.96] transition-transform duration-150 ease-out"
-                  >
-                    Buat Janji Konsultasi Kantor
-                  </Link>
+                <div className="lg:col-span-4 space-y-4">
+                  <p className="text-sm leading-relaxed text-slate-700">
+                    Kantor Advokat PH. Fernandez, SH. melayani penyelesaian perkara pertanahan, kontrak
+                    korporasi, litigasi perdata, serta pembelaan pidana di seluruh yurisdiksi NTT.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      href={`/demo/${SLUG}/layanan`}
+                      className="inline-flex min-h-[46px] items-center gap-2 bg-[#7C2D36] px-5 text-xs font-bold text-white hover:bg-[#612128]"
+                    >
+                      <span>Bidang Praktik</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href={`/demo/${SLUG}/kontak`}
+                      className="inline-flex min-h-[46px] items-center border border-[#0D1B2A] px-4 text-xs font-bold text-[#0D1B2A] hover:bg-[#0D1B2A] hover:text-white"
+                    >
+                      Buat Janji Konsultasi
+                    </Link>
+                  </div>
                 </div>
               </div>
 
-              <div className="lg:col-span-5">
-                <div className="aspect-[4/3] overflow-hidden border border-slate-300 ring-1 ring-inset ring-black/10">
-                  <img
-                    src={DEMO_IMAGES.fernandezHero}
-                    alt="Kantor Pengacara PH. Fernandez SH Kupang"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
+              <div className="aspect-[16/7] w-full overflow-hidden border border-slate-300 ring-1 ring-inset ring-black/10">
+                <img
+                  src={DEMO_IMAGES.fernandezHero}
+                  alt="Kantor Pengacara PH. Fernandez SH Kupang"
+                  className="h-full w-full object-cover"
+                />
               </div>
             </section>
 
-            {/* 3 Broadsheet Columns */}
-            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+            {/* Section 2: Profil Kantor & Yurisdiksi Pengadilan NTT */}
+            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 grid grid-cols-1 gap-10 lg:grid-cols-12 items-center border-b border-slate-300">
+              <div className="lg:col-span-6 space-y-4">
+                <div className="text-xs font-bold text-[#7C2D36]">Profil Firma Hukum Kupang</div>
+                <h2 className="font-playfair text-3xl font-bold leading-snug">
+                  Berpengalaman mendampingi individu maupun perusahaan pada perkara lokal Timor.
+                </h2>
+                <p className="text-sm leading-relaxed text-slate-700">
+                  Berkantor di Jl. El Tari II No. 3, Kupang, advokat senior Philipus Fernandez, S.H.
+                  bersama rekan sejawat menekankan telaah alas hak, somasi bermartabat, serta strategi
+                  pembuktian di Pengadilan Negeri, PTUN, dan Pengadilan Tinggi Kupang.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs font-semibold">
+                  <div className="flex items-center gap-2 border border-slate-300 bg-white p-3">
+                    <CheckCircle2 className="h-4 w-4 text-[#7C2D36] shrink-0" />
+                    <span>Surat Kuasa Khusus Advokat PERADI</span>
+                  </div>
+                  <div className="flex items-center gap-2 border border-slate-300 bg-white p-3">
+                    <CheckCircle2 className="h-4 w-4 text-[#7C2D36] shrink-0" />
+                    <span>Pendampingan di Seluruh Pengadilan NTT</span>
+                  </div>
+                </div>
+                <div className="pt-2">
+                  <Link
+                    href={`/demo/${SLUG}/tentang`}
+                    className="inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-[#7C2D36] hover:underline underline-offset-4"
+                  >
+                    <span>Baca Profil Firma &amp; Prinsip Etika</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+              <div className="lg:col-span-6 aspect-[16/10] overflow-hidden border border-slate-300 ring-1 ring-inset ring-black/10">
+                <img
+                  src={DEMO_IMAGES.fernandezOffice}
+                  alt="Ruang Rapat Konsultasi Kantor Pengacara PH. Fernandez SH"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            </section>
+
+            {/* Section 3: 3 Broadsheet Practice Columns */}
+            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-6 border-b border-slate-300">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                  <div className="text-xs font-bold text-[#7C2D36]">Fokus Layanan Advokat</div>
+                  <h2 className="font-playfair text-3xl font-bold">Tiga Bidang Praktik Utama</h2>
+                </div>
+                <Link href={`/demo/${SLUG}/layanan`} className="text-xs font-bold text-[#7C2D36] underline underline-offset-4">
+                  Eksplorasi Langkah Hukum &rarr;
+                </Link>
+              </div>
               <div className="grid grid-cols-1 divide-y md:divide-y-0 md:divide-x divide-slate-300 border border-slate-300 bg-white md:grid-cols-3">
                 {PRACTICE_AREAS.map((area) => (
                   <article key={area.id} className="p-6 flex flex-col justify-between space-y-4">
                     <div>
-                      <h2 className="font-playfair text-xl font-bold text-[#0D1B2A]">{area.title}</h2>
+                      <h3 className="font-playfair text-xl font-bold text-[#0D1B2A]">{area.title}</h3>
                       <p className="mt-2.5 text-sm leading-relaxed text-slate-700">{area.summary}</p>
                     </div>
                     <Link
@@ -191,6 +259,69 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
                 ))}
               </div>
             </section>
+
+            {/* Section 4 & 5: Alur Penanganan Perkara & Prinsip */}
+            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-12">
+              <div className="space-y-6">
+                <div>
+                  <div className="text-xs font-bold text-[#7C2D36]">Tata Laksana Kerja Sama</div>
+                  <h2 className="font-playfair text-3xl font-bold mt-1">Alur Penanganan Masalah Hukum</h2>
+                </div>
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  {LEGAL_STEPS.map((ls) => (
+                    <div key={ls.step} className="border border-slate-300 bg-white p-5 space-y-2">
+                      <div className="font-mono text-xs font-bold text-[#7C2D36]">Tahap {ls.step}</div>
+                      <h3 className="font-playfair text-lg font-bold">{ls.title}</h3>
+                      <p className="text-xs leading-relaxed text-slate-700">{ls.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-3 border-t border-slate-300 pt-10">
+                <div className="border border-slate-300 bg-white p-5 space-y-2">
+                  <Landmark className="h-5 w-5 text-[#7C2D36]" />
+                  <h3 className="font-playfair text-lg font-bold">PN, PTUN &amp; Pengadilan Tinggi</h3>
+                  <p className="text-xs text-slate-700">
+                    Mewakili klien di wilayah hukum Kupang, Soe, Kefamenanu, Atambua, hingga Labuan Bajo.
+                  </p>
+                </div>
+                <div className="border border-slate-300 bg-white p-5 space-y-2">
+                  <FileCheck className="h-5 w-5 text-[#7C2D36]" />
+                  <h3 className="font-playfair text-lg font-bold">Audit Legalitas Korporasi</h3>
+                  <p className="text-xs text-slate-700">
+                    Pemeriksaan perjanjian pemborongan proyek, sertifikat lahan bisnis, dan retainer bulanan PT.
+                  </p>
+                </div>
+                <div className="border border-slate-300 bg-white p-5 space-y-2">
+                  <Gavel className="h-5 w-5 text-[#7C2D36]" />
+                  <h3 className="font-playfair text-lg font-bold">Panduan Hukum Publik</h3>
+                  <p className="text-xs text-slate-700">
+                    Menyajikan ringkasan langkah aman sebelum membeli tanah atau menyusun kontrak komersial di NTT.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* Section 7: Final Broadsheet CTA Band */}
+            <section className="bg-[#0D1B2A] text-[#FAF9F6]">
+              <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+                <div className="space-y-1.5">
+                  <h2 className="font-playfair text-2xl sm:text-3xl font-bold">
+                    Daftarkan pertemuan tatap muka di kantor Jl. El Tari II untuk telaah dokumen awal.
+                  </h2>
+                  <p className="text-sm text-slate-300">
+                    Harap membawa fotokopi berkas sertifikat, kontrak, atau surat terkait saat menghadiri sesi konsultasi.
+                  </p>
+                </div>
+                <Link
+                  href={`/demo/${SLUG}/kontak`}
+                  className="inline-flex min-h-[48px] shrink-0 items-center bg-[#7C2D36] px-6 text-sm font-bold text-white hover:bg-[#612128]"
+                >
+                  Daftarkan Jadwal Konsultasi
+                </Link>
+              </div>
+            </section>
           </>
         )}
 
@@ -198,6 +329,7 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
           <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-10">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center border-b border-slate-300 pb-10">
               <div className="lg:col-span-6 space-y-4">
+                <div className="text-xs font-bold text-[#7C2D36]">Profil Firma Hukum</div>
                 <h1 className="font-playfair text-3xl font-bold sm:text-4xl">
                   Profil Kantor Advokat &amp; Wilayah Hukum Praktik
                 </h1>
@@ -216,6 +348,23 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
                   alt="Ruang Rapat Konsultasi Kantor Pengacara PH. Fernandez SH"
                   className="h-full w-full object-cover"
                 />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="border border-slate-300 bg-white p-6 space-y-2">
+                <h2 className="font-playfair text-xl font-bold">Visi Kantor Hukum</h2>
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  Menjadi kantor advokat rujukan di Nusa Tenggara Timur yang menjunjung kepastian hukum
+                  dan etika profesi dalam membela hak keperdataan maupun usaha klien.
+                </p>
+              </div>
+              <div className="border border-slate-300 bg-white p-6 space-y-2">
+                <h2 className="font-playfair text-xl font-bold">Misi Pendampingan</h2>
+                <ul className="space-y-1.5 text-sm text-slate-700 list-disc pl-5">
+                  <li>Mengedepankan telaah bukti otentik dan opsi mediasi terukur sebelum perkara didaftarkan.</li>
+                  <li>Menjaga kerahasiaan mutlak setiap keterangan serta dokumen milik klien.</li>
+                </ul>
               </div>
             </div>
 
@@ -371,21 +520,49 @@ export function PhFernandezLawDemo({ page }: { page: DemoSubpage }) {
         )}
       </main>
 
+      {/* 4-Column Law Firm Broadsheet Footer */}
       <footer className="border-t-2 border-[#0D1B2A] bg-[#0D1B2A] text-[#FAF9F6]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs">
-          <div className="flex items-center gap-3">
-            <BrandLogo slug={SLUG} size={32} />
-            <div>
-              <div className="font-playfair text-base font-bold">Kantor Pengacara PH. Fernandez, SH.</div>
-              <div className="mt-1 text-slate-300">{showcase.address}</div>
-            </div>
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4 sm:px-6 text-xs">
+          <div className="space-y-3">
+            <BrandLogo slug={SLUG} size={34} />
+            <div className="font-playfair text-base font-bold">Kantor Pengacara PH. Fernandez, SH.</div>
+            <p className="leading-relaxed text-slate-300">
+              Pendampingan hukum pertanahan, kontrak korporasi, perdata, dan pembelaan pidana di NTT.
+            </p>
           </div>
-          <div className="flex flex-wrap gap-4">
-            {navItems.map((n) => (
-              <Link key={n.key} href={n.href} className="hover:underline underline-offset-4">
-                {n.label}
-              </Link>
-            ))}
+          <div>
+            <div className="font-bold text-white text-sm mb-3">Navigasi</div>
+            <ul className="space-y-2">
+              {navItems.map((n) => (
+                <li key={n.key}>
+                  <Link href={n.href} className="hover:underline underline-offset-4">
+                    {n.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <div className="font-bold text-white text-sm mb-3">Bidang Praktik</div>
+            <ul className="space-y-2 text-slate-300">
+              <li>Hukum Pertanahan &amp; Agraria</li>
+              <li>Kontrak &amp; Kepatuhan Korporasi</li>
+              <li>Litigasi Perdata &amp; Waris</li>
+              <li>Pembelaan Pidana &amp; BAP</li>
+            </ul>
+          </div>
+          <div className="space-y-2">
+            <div className="font-bold text-white text-sm mb-3">Kantor &amp; Kontak</div>
+            <div className="text-slate-300">{showcase.address}</div>
+            <div className="text-slate-300">Senin - Jumat, 09.00 - 17.00 WITA</div>
+            <a
+              href="https://wa.me/6281338219957"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block font-semibold text-rose-300 hover:underline pt-1"
+            >
+              WhatsApp +62 813-3821-9957
+            </a>
           </div>
         </div>
       </footer>

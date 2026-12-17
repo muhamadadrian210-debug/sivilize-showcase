@@ -3,7 +3,21 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, BedDouble, CalendarCheck, Coffee, MapPin, Minus, Plus, Users, Wifi } from 'lucide-react';
+import {
+  ArrowRight,
+  BedDouble,
+  Building2,
+  CheckCircle2,
+  Clock,
+  Coffee,
+  MapPin,
+  Minus,
+  Phone,
+  Plus,
+  Users,
+  Utensils,
+  Wifi,
+} from 'lucide-react';
 import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -66,6 +80,47 @@ const MEETING_PACKAGES = [
   },
 ];
 
+const STANDARDS = [
+  {
+    icon: Clock,
+    title: 'Resepsionis & Keamanan 24 Jam',
+    desc: 'Petugas lobi siaga sepanjang malam menyambut tamu penerbangan kedatangan terakhir di Bandara El Tari.',
+  },
+  {
+    icon: Utensils,
+    title: 'Kuliner Pagi & Katering Rapat',
+    desc: 'Dapur hotel menyajikan menu sarapan hangat se&apos;i sapi, bubur Nusantara, hingga prasmanan resmi seminar.',
+  },
+  {
+    icon: Building2,
+    title: 'Pertanggungjawaban Dokumen SPJ',
+    desc: 'Tersedia invoice resmi berstempel hotel lengkap untuk kelengkapan administrasi perjalanan dinas instansi.',
+  },
+  {
+    icon: MapPin,
+    title: 'Lokasi Strategis Pusat Kota',
+    desc: 'Berada tepat di Jl. Frans Seda No. 21, dekat pusat perbelanjaan, perbankan, serta kantor pemerintahan provinsi.',
+  },
+];
+
+const GUEST_NOTES = [
+  {
+    segment: 'Tamu Perjalanan Dinas Kementerian',
+    quote: 'Lokasi sangat mempermudah mobilitas rapat dari pagi sampai sore di Jalan El Tari, staf cepat membantu menyiapkan kuitansi SPJ.',
+    author: 'Peserta Rapat Koordinasi Nasional di Kupang',
+  },
+  {
+    segment: 'Penyelenggara Seminar & Lokakarya',
+    quote: 'Timor Ballroom tertata rapi untuk 90 peserta pelatihan, audio jernih, dan penyajian coffee break selalu tepat waktu.',
+    author: 'Panitia Diklat Perbankan Regional NTT',
+  },
+  {
+    segment: 'Keluarga Transit Bandara El Tari',
+    quote: 'Kamar bersih dan sunyi walaupun berada di jalur utama Fatululi, anak-anak nyaman beristirahat sebelum menyeberang ke Rote.',
+    author: 'Keluarga Wisatawan Asal Surabaya',
+  },
+];
+
 function formatRp(n: number) {
   return `Rp ${n.toLocaleString('id-ID')}`;
 }
@@ -115,7 +170,7 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
 
   return (
     <div className="min-h-screen bg-[#F5F2EB] text-[#1C1B19]">
-      {/* Classical Hospitality Centered Header */}
+      {/* Classical Hospitality Header */}
       <header className="sticky top-0 z-40 border-b border-stone-300 bg-[#F5F2EB]/95 backdrop-blur-sm">
         <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
           <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
@@ -167,50 +222,46 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
       <main>
         {page === 'beranda' && (
           <>
-            {/* Editorial Full-Bleed Hospitality Hero */}
-            <section className="relative bg-[#1C1B19] text-white">
-              <div className="mx-auto grid max-w-6xl grid-cols-1 lg:grid-cols-12">
-                <div className="lg:col-span-6 p-6 py-12 sm:p-10 lg:py-16 flex flex-col justify-center space-y-5">
-                  <div className="text-xs font-semibold text-[#D4B072]">
-                    Pusat Bisnis Fatululi, Kota Kupang
-                  </div>
-                  <h1 className="font-playfair text-4xl font-bold leading-tight sm:text-5xl text-balance">
-                    Kenyamanan menginap lima menit dari gedung pemerintahan dan perbelanjaan.
-                  </h1>
-                  <p className="text-sm leading-relaxed text-stone-300 max-w-[54ch]">
-                    Nikmati kamar berpenyejuk tenang, sarapan pagi hangat bercita rasa lokal NTT, serta
-                    dukungan ruang rapat untuk agenda dinas maupun keluarga Anda.
-                  </p>
-                  <div className="flex flex-wrap gap-3 pt-2">
-                    <Link
-                      href={`/demo/${SLUG}/layanan`}
-                      className="inline-flex min-h-[48px] items-center gap-2 bg-[#9A7438] px-6 text-sm font-semibold text-white hover:bg-[#7D5D2B] active:scale-[0.96] transition-transform duration-150 ease-out"
-                    >
-                      <span>Lihat Kamar &amp; Tarif</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <Link
-                      href={`/demo/${SLUG}/galeri`}
-                      className="inline-flex min-h-[48px] items-center border border-stone-500 px-5 text-sm font-medium text-stone-100 hover:border-white active:scale-[0.96] transition-transform duration-150 ease-out"
-                    >
-                      Paket Ruang Rapat
-                    </Link>
-                  </div>
+            {/* Section 1: Full-Bleed Atmospheric Luxury Hospitality Hero */}
+            <section className="relative overflow-hidden bg-[#1C1B19] text-white">
+              <img
+                src={DEMO_IMAGES.nakaHero}
+                alt="Fasad dan Lobi Naka Hotel Kupang di Jl. Frans Seda Fatululi"
+                className="absolute inset-0 h-full w-full object-cover opacity-45"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1C1B19] via-[#1C1B19]/65 to-[#1C1B19]/45" />
+
+              <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24 text-center space-y-6">
+                <div className="text-xs font-semibold text-[#D4B072]">
+                  Hotel Bisnis &amp; Konvensi | Jl. Frans Seda No. 21, Kota Kupang
                 </div>
-                <div className="lg:col-span-6">
-                  <div className="h-full min-h-[300px] w-full overflow-hidden ring-1 ring-inset ring-white/10">
-                    <img
-                      src={DEMO_IMAGES.nakaHero}
-                      alt="Fasad dan area lobi Naka Hotel Kupang"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
+                <h1 className="mx-auto max-w-3xl font-playfair text-4xl font-bold leading-tight sm:text-6xl text-balance">
+                  Kenyamanan menginap lima menit dari pusat pemerintahan dan bisnis Kupang.
+                </h1>
+                <p className="mx-auto max-w-2xl text-sm sm:text-base leading-relaxed text-stone-200">
+                  Beroperasi di jantung distrik Fatululi sejak 2016, Naka Hotel menghadirkan kamar tenang,
+                  restoran sarapan pagi cita rasa Timor, serta Timor Ballroom untuk agenda pertemuan resmi Anda.
+                </p>
+                <div className="flex flex-wrap justify-center gap-3 pt-2">
+                  <Link
+                    href={`/demo/${SLUG}/layanan`}
+                    className="inline-flex min-h-[48px] items-center gap-2 bg-[#9A7438] px-6 text-sm font-semibold text-white hover:bg-[#7D5D2B] active:scale-[0.96] transition-transform duration-150 ease-out"
+                  >
+                    <span>Pilih Kamar &amp; Hitung Tarif</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    href={`/demo/${SLUG}/galeri`}
+                    className="inline-flex min-h-[48px] items-center border border-white/40 bg-black/30 px-5 text-sm font-medium text-white hover:border-white active:scale-[0.96] transition-transform duration-150 ease-out"
+                  >
+                    Paket Ballroom &amp; Seminar
+                  </Link>
                 </div>
               </div>
             </section>
 
-            {/* Quick Interactive Check-In Widget Bar */}
-            <section className="mx-auto max-w-6xl px-4 -mt-6 relative z-10 sm:px-6">
+            {/* Quick Interactive Check-In Bar */}
+            <section className="mx-auto max-w-6xl px-4 -mt-8 relative z-10 sm:px-6">
               <div className="border border-stone-300 bg-white p-5 grid grid-cols-1 gap-4 sm:grid-cols-4 sm:items-end">
                 <div>
                   <label htmlFor="quick-room" className="block text-xs font-semibold text-stone-600 mb-1.5">
@@ -270,22 +321,24 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
               </div>
             </section>
 
-            {/* Editorial Showcase Spread */}
-            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 grid grid-cols-1 gap-8 md:grid-cols-2 items-center">
-              <div className="aspect-[16/10] w-full overflow-hidden border border-stone-300 ring-1 ring-inset ring-black/10">
+            {/* Section 2: Corporate Property Narrative */}
+            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 grid grid-cols-1 gap-10 md:grid-cols-12 items-center">
+              <div className="md:col-span-6 aspect-[16/10] w-full overflow-hidden border border-stone-300 ring-1 ring-inset ring-black/10">
                 <img
                   src={DEMO_IMAGES.nakaRoom}
                   alt="Kamar Deluxe King Naka Hotel Kupang"
                   className="h-full w-full object-cover"
                 />
               </div>
-              <div className="space-y-4">
+              <div className="md:col-span-6 space-y-4">
+                <div className="text-xs font-semibold text-[#9A7438]">Profil Properti &amp; Warisan</div>
                 <h2 className="font-playfair text-3xl font-bold text-[#1C1B19]">
-                  Istirahat tenang tanpa tergesa mengejar agenda pagi Anda.
+                  Istirahat tenang tanpa tergesa mengejar agenda pagi Anda di Kupang.
                 </h2>
                 <p className="text-sm leading-relaxed text-stone-700">
-                  Berjarak 12 menit dari Bandara Internasional El Tari dan 3 menit berjalan kaki menuju
-                  kawasan kuliner serta perkantoran di Jalan Frans Seda.
+                  Dikelola oleh PT Putra Gemilang Perkasa sebagai hotel bisnis bintang tiga di Fatululi,
+                  Naka Hotel memadukan akses cepat menuju Bandara Internasional El Tari dengan suasana
+                  kamar yang sunyi, pencahayaan hangat untuk persiapan materi rapat, serta pelayanan ramah khas NTT.
                 </p>
                 <div className="grid grid-cols-2 gap-3 pt-2 text-xs text-stone-800">
                   <div className="flex items-center gap-2">
@@ -305,6 +358,143 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
                     <span>Parkir Luas Dalam Area Hotel</span>
                   </div>
                 </div>
+                <div className="pt-2">
+                  <Link
+                    href={`/demo/${SLUG}/tentang`}
+                    className="inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-[#9A7438] hover:underline underline-offset-4"
+                  >
+                    <span>Baca Profil Hotel &amp; Visi Layanan</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+            </section>
+
+            {/* Section 3: Koleksi Kamar Pilihan */}
+            <section className="border-y border-stone-300 bg-white">
+              <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-8">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between border-b border-stone-200 pb-4">
+                  <div>
+                    <div className="text-xs font-semibold text-[#9A7438]">Akomodasi Tamu</div>
+                    <h2 className="font-playfair text-3xl font-bold">Koleksi Kamar &amp; Executive Suite</h2>
+                  </div>
+                  <Link href={`/demo/${SLUG}/layanan`} className="text-xs font-bold text-[#9A7438] underline underline-offset-4">
+                    Buka Kalkulator Menginap &rarr;
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                  {ROOMS.map((r) => (
+                    <article key={r.id} className="border border-stone-300 bg-[#F5F2EB] flex flex-col">
+                      <div className="aspect-[16/10] overflow-hidden ring-1 ring-inset ring-black/10">
+                        <img src={r.image} alt={r.name} className="h-full w-full object-cover" />
+                      </div>
+                      <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                        <div>
+                          <div className="text-xs text-stone-600">Luas {r.size} | {r.guests}</div>
+                          <h3 className="font-playfair text-xl font-bold mt-1">{r.name}</h3>
+                          <p className="mt-2 text-xs leading-relaxed text-stone-700">{r.perks}</p>
+                        </div>
+                        <div className="border-t border-stone-300 pt-3 flex items-center justify-between">
+                          <span className="font-mono text-base font-bold tabular-nums">{formatRp(r.rate)}</span>
+                          <Link
+                            href={`/demo/${SLUG}/layanan`}
+                            onClick={() => setSelectedRoomId(r.id)}
+                            className="text-xs font-bold text-[#9A7438] hover:underline underline-offset-4"
+                          >
+                            Pilih Kamar &rarr;
+                          </Link>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* Section 4 & 5: Standar Layanan & MICE Ballroom */}
+            <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-10">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+                {STANDARDS.map((st) => {
+                  const Icon = st.icon;
+                  return (
+                    <div key={st.title} className="border border-stone-300 bg-white p-5 space-y-2">
+                      <Icon className="h-5 w-5 text-[#9A7438]" />
+                      <h3 className="font-playfair text-lg font-bold">{st.title}</h3>
+                      <p className="text-xs leading-relaxed text-stone-700">{st.desc}</p>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="border border-stone-300 bg-white p-6 sm:p-8 grid grid-cols-1 gap-8 lg:grid-cols-12 items-center">
+                <div className="lg:col-span-7 space-y-3">
+                  <div className="text-xs font-semibold text-[#9A7438]">Ruang Rapat &amp; Jamuan Resmi</div>
+                  <h2 className="font-playfair text-2xl sm:text-3xl font-bold">
+                    Timor Ballroom &amp; Ruang Pertemuan Cendana Siap Seminar Instansi
+                  </h2>
+                  <p className="text-sm leading-relaxed text-stone-700">
+                    Mendukung kegiatan rapat koordinasi dinas provinsi, pelatihan perusahaan swasta, hingga
+                    perjamuan makan malam keluarga dengan kapasitas mulai 30 hingga 120 kursi.
+                  </p>
+                </div>
+                <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-3">
+                  <Link
+                    href={`/demo/${SLUG}/galeri`}
+                    className="inline-flex min-h-[46px] items-center bg-[#1C1B19] px-5 text-xs font-bold text-white hover:bg-[#9A7438]"
+                  >
+                    Lihat Paket &amp; Tarif Ballroom
+                  </Link>
+                  <Link
+                    href={`/demo/${SLUG}/kontak`}
+                    className="inline-flex min-h-[46px] items-center border border-[#1C1B19] px-5 text-xs font-bold text-[#1C1B19] hover:bg-stone-100"
+                  >
+                    Cek Ketersediaan Tanggal
+                  </Link>
+                </div>
+              </div>
+            </section>
+
+            {/* Section 6: Ulasan Tamu */}
+            <section className="border-t border-stone-300 bg-[#EFECE3]">
+              <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-8">
+                <div className="border-b border-stone-300 pb-4">
+                  <div className="text-xs font-semibold text-[#9A7438]">Pengalaman Tamu</div>
+                  <h2 className="font-playfair text-3xl font-bold">Kesan Tamu Dinas, Korporasi &amp; Keluarga</h2>
+                </div>
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                  {GUEST_NOTES.map((g) => (
+                    <blockquote key={g.segment} className="border border-stone-300 bg-white p-6 flex flex-col justify-between space-y-4">
+                      <div className="space-y-2">
+                        <div className="text-xs font-bold text-[#9A7438]">{g.segment}</div>
+                        <p className="text-sm leading-relaxed text-stone-700">&ldquo;{g.quote}&rdquo;</p>
+                      </div>
+                      <footer className="text-xs text-stone-500 border-t border-stone-200 pt-3">
+                        {g.author}
+                      </footer>
+                    </blockquote>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* Section 7: Final Corporate CTA Band */}
+            <section className="bg-[#1C1B19] text-white border-t border-stone-800">
+              <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+                <div className="space-y-1.5">
+                  <h2 className="font-playfair text-2xl sm:text-3xl font-bold">
+                    Rencanakan agenda menginap atau seminar perusahaan Anda di Fatululi.
+                  </h2>
+                  <p className="text-xs sm:text-sm text-stone-300">
+                    Hubungi resepsionis kami 24 jam atau kunci bukti reservasi kamar langsung dari halaman kontak.
+                  </p>
+                </div>
+                <Link
+                  href={`/demo/${SLUG}/kontak`}
+                  className="inline-flex min-h-[48px] shrink-0 items-center bg-[#9A7438] px-6 text-sm font-bold text-white hover:bg-[#7D5D2B] active:scale-[0.96] transition-transform duration-150 ease-out"
+                >
+                  Buat Reservasi Sekarang
+                </Link>
               </div>
             </section>
           </>
@@ -313,17 +503,35 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
         {page === 'tentang' && (
           <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-10">
             <div className="border-b border-stone-300 pb-6 space-y-3">
+              <div className="text-xs font-semibold text-[#9A7438]">Profil Perusahaan &amp; Properti</div>
               <h1 className="font-playfair text-3xl font-bold sm:text-4xl">
                 Tentang Naka Hotel Kupang
               </h1>
               <p className="max-w-[65ch] text-base leading-relaxed text-stone-700">
-                Menghadirkan keramahtamahan khas Nusa Tenggara Timur sejak beroperasinya properti di
-                Jalan Frans Seda, Fatululi. Menjadi pilihan utama tamu dinas kementerian, praktisi bisnis,
-                hingga keluarga yang sedang singgah di Kota Kupang.
+                Beroperasi sejak April 2016 di bawah manajemen PT Putra Gemilang Perkasa, Naka Hotel
+                Kupang hadir sebagai akomodasi urban berstandar bintang tiga di Jalan Frans Seda
+                No. 21, Fatululi, melayani tamu kedinasan kementerian, pelaku bisnis, dan wisatawan keluarga.
               </p>
             </div>
 
-            {/* Interactive Facility Switcher */}
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="border border-stone-300 bg-white p-6 space-y-2">
+                <h2 className="font-playfair text-xl font-bold">Visi Hospitality</h2>
+                <p className="text-sm leading-relaxed text-stone-700">
+                  Menjadi hotel pilihan utama tamu dinas dan penyelenggara pertemuan bisnis di Kota Kupang
+                  dengan kehangatan layanan lokal dan konsistensi standar kebersihan kamar.
+                </p>
+              </div>
+              <div className="border border-stone-300 bg-white p-6 space-y-2">
+                <h2 className="font-playfair text-xl font-bold">Misi Pelayanan</h2>
+                <ul className="space-y-1.5 text-sm text-stone-700 list-disc pl-5">
+                  <li>Menyediakan kamar bersih kedap bising dengan dukungan akses Wi-Fi stabil bagi pekerja bisnis.</li>
+                  <li>Mendukung kelancaran acara seminar melalui ruang rapat bermutu dengan sajian dapur sendiri.</li>
+                  <li>Mempermudah proses reservasi serta administrasi dokumen SPJ dinas secara jujur dan cepat.</li>
+                </ul>
+              </div>
+            </div>
+
             <div className="space-y-5">
               <div className="flex flex-wrap gap-2 border-b border-stone-300 pb-3">
                 {(
@@ -591,21 +799,49 @@ export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
         )}
       </main>
 
+      {/* 4-Column Hospitality Corporate Footer */}
       <footer className="border-t border-stone-300 bg-[#1C1B19] text-stone-300">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs">
-          <div className="flex items-center gap-3">
-            <BrandLogo slug={SLUG} size={32} />
-            <div>
-              <div className="font-playfair text-lg font-bold text-white">Naka Hotel Kupang</div>
-              <div className="mt-1 text-stone-400">{showcase.address}</div>
-            </div>
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4 sm:px-6 text-xs">
+          <div className="space-y-3">
+            <BrandLogo slug={SLUG} size={34} />
+            <div className="font-playfair text-base font-bold text-white">Naka Hotel Kupang</div>
+            <p className="leading-relaxed text-stone-400">
+              Dikelola oleh PT Putra Gemilang Perkasa di jantung bisnis Fatululi, Kota Kupang, NTT.
+            </p>
           </div>
-          <div className="flex flex-wrap gap-4">
-            {navItems.map((n) => (
-              <Link key={n.key} href={n.href} className="hover:text-white underline-offset-4 hover:underline">
-                {n.label}
-              </Link>
-            ))}
+          <div>
+            <div className="font-bold text-white text-sm mb-3">Navigasi</div>
+            <ul className="space-y-2">
+              {navItems.map((n) => (
+                <li key={n.key}>
+                  <Link href={n.href} className="hover:text-white underline-offset-4 hover:underline">
+                    {n.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <div className="font-bold text-white text-sm mb-3">Akomodasi &amp; Acara</div>
+            <ul className="space-y-2 text-stone-400">
+              <li>Superior &amp; Deluxe King Business</li>
+              <li>Naka Executive Suite</li>
+              <li>Timor Ballroom (120 Tamu)</li>
+              <li>Ruang Rapat Cendana &amp; Katering</li>
+            </ul>
+          </div>
+          <div className="space-y-2">
+            <div className="font-bold text-white text-sm mb-3">Lokasi &amp; Resepsionis</div>
+            <div className="text-stone-400">{showcase.address}</div>
+            <div className="text-stone-400">Resepsionis Siaga 24 Jam</div>
+            <a
+              href="https://wa.me/6281338219957"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block font-semibold text-[#D4B072] hover:underline pt-1"
+            >
+              WhatsApp +62 813-3821-9957
+            </a>
           </div>
         </div>
       </footer>

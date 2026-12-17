@@ -81,22 +81,21 @@ export function CatalogClient() {
         <section className="grid grid-cols-1 gap-8 border-b border-stone-300 pb-12 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7 space-y-5">
             <div className="flex items-center gap-3 text-xs font-medium text-stone-700">
-              <span>Indeks Karya Web Kupang</span>
+              <span>Portofolio Company Profile Kupang</span>
               <span aria-hidden="true">/</span>
-              <span className="font-mono tabular-nums text-blue-700">10 Bisnis Aktif</span>
+              <span className="font-mono tabular-nums text-blue-700">10 Bisnis Resmi</span>
               <span aria-hidden="true">/</span>
-              <span className="font-mono tabular-nums">50 Halaman Terbangun</span>
+              <span className="font-mono tabular-nums">50 Halaman Aktif</span>
             </div>
 
             <h1 className="font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-[#111111] sm:text-6xl text-balance">
-              Arsip rancangan web untuk perusahaan nyata di Kota Kupang.
+              Portofolio website company profile untuk perusahaan nyata di Kota Kupang.
             </h1>
 
             <p className="max-w-[60ch] text-base leading-relaxed text-stone-700 sm:text-lg">
-              Setiap situs di bawah ini dirancang terpisah mengikuti karakter industrinya, bukan
-              template seragam. Masing-masing memiliki lima halaman fungsional lengkap dari
-              halaman utama, profil perusahaan, kalkulator atau layanan, galeri teknis, hingga
-              halaman pemesanan berlokasi Google Maps.
+              Setiap website dibangun sebagai company profile penuh berlogo resmi masing-masing
+              perusahaan dan arsitektur khusus industrinya: profil perusahaan, visi misi, layanan
+              interaktif, galeri karya, hingga halaman kontak berlokasi Google Maps.
             </p>
 
             <div className="flex flex-wrap items-center gap-6 pt-2 text-sm text-stone-800 border-t border-stone-300/80">
