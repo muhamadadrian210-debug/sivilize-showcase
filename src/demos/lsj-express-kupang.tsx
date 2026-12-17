@@ -1,479 +1,602 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { PackageCheck, Plane, Search, Ship, Truck } from 'lucide-react';
-import { DemoSubpage } from '@/data/showcases';
+import { ArrowRight, Box, Minus, PackageCheck, Plus, Search, Ship, Truck } from 'lucide-react';
+import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
-import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
 import { saveDraft } from '@/lib/booking-store';
 import { KontakBookingSection } from '@/components/KontakBookingSection';
 
-type ModeType = 'LAUT' | 'UDARA';
+const SLUG = 'lsj-express-kupang';
 
-interface RouteOption {
-  id: string;
-  label: string;
-  seaRatePerKg: number;
-  airRatePerKg: number;
-  seaEta: string;
-  airEta: string;
-}
-
-const ROUTES: RouteOption[] = [
-  {
-    id: 'jkt-koe',
-    label: 'Jakarta - Kupang (KOE)',
-    seaRatePerKg: 7500,
-    airRatePerKg: 34000,
-    seaEta: '7 - 10 Hari',
-    airEta: '1 - 2 Hari',
-  },
-  {
-    id: 'sub-koe',
-    label: 'Surabaya - Kupang (Pelabuhan Tenau)',
-    seaRatePerKg: 5800,
-    airRatePerKg: 26500,
-    seaEta: '5 - 7 Hari',
-    airEta: '1 - 2 Hari',
-  },
-  {
-    id: 'koe-ntt',
-    label: 'Kupang - Wilayah Timor & Pulau NTT',
-    seaRatePerKg: 4500,
-    airRatePerKg: 19500,
-    seaEta: '2 - 4 Hari',
-    airEta: '1 Hari',
-  },
+const ROUTES = [
+  { origin: 'Jakarta', mode: 'Kapal Laut Cepat (Container / Roro)', ratePerKg: 7500, minKg: 50, eta: '6 - 8 Hari' },
+  { origin: 'Surabaya', mode: 'Kapal Laut Rutin Tanjung Perak - Tenau', ratePerKg: 5500, minKg: 50, eta: '4 - 6 Hari' },
+  { origin: 'Makassar', mode: 'Kargo Laut & Udara', ratePerKg: 6000, minKg: 30, eta: '3 - 5 Hari' },
 ];
 
-interface TrackingRecord {
-  awb: string;
-  route: string;
-  service: string;
-  weight: string;
-  status: string;
-  steps: { time: string; loc: string; desc: string; done: boolean }[];
-}
-
-const TRACKING_DATA: Record<string, TrackingRecord> = {
+const RESI_DB: Record<
+  string,
+  {
+    code: string;
+    sender: string;
+    route: string;
+    weight: string;
+    status: string;
+    steps: string[];
+  }
+> = {
   'LSJ-2601': {
-    awb: 'LSJ-2601',
-    route: 'Surabaya -> Pelabuhan Tenau Kupang',
-    service: 'Kargo Kapal Laut LCL',
-    weight: '120 Kg',
-    status: 'Tiba di Gudang Kupang (Siap Antar)',
+    code: 'LSJ-2601',
+    sender: 'Distributor Bahan Bangunan Surabaya',
+    route: 'Surabaya -> Pelabuhan Tenau, Kupang',
+    weight: '420 Kg (12 Koli)',
+    status: 'Siap Diambil / Jadwal Antar Oebobo',
     steps: [
-      { time: 'Hari 1, 09.15', loc: 'Gudang Surabaya', desc: 'Kargo ditimbang & dipacking ulang', done: true },
-      { time: 'Hari 2, 18.00', loc: 'Tanjung Perak', desc: 'Pemuatan kontainer menuju Tenau', done: true },
-      { time: 'Hari 6, 08.10', loc: 'Pelabuhan Tenau Kupang', desc: 'Bongkar muat selesai, sortir antar', done: true },
+      '14 Des: Barang diterima & ditimbang di Gudang Surabaya',
+      '16 Des: Pemuatan Kontainer Kapal Roro',
+      '19 Des: Kapal bersandar di Pelabuhan Tenau Kupang',
+      '20 Des: Sortir gudang Kupang, siap kirim ke alamat penerima',
     ],
   },
   'LSJ-2602': {
-    awb: 'LSJ-2602',
-    route: 'Jakarta -> Bandara El Tari Kupang',
-    service: 'Kargo Udara Cepat',
-    weight: '28 Kg',
-    status: 'Dalam Pengantaran Area Kota Kupang',
+    code: 'LSJ-2602',
+    sender: 'Toko Elektronik Glodok Jakarta',
+    route: 'Jakarta -> Kupang Kota',
+    weight: '145 Kg (Packing Kayu 3 Peti)',
+    status: 'Dalam Pelayaran Menuju Laut Jawa',
     steps: [
-      { time: 'Hari 1, 14.10', loc: 'Cargo Soetta Jakarta', desc: 'Pemeriksaan X-Ray & SMU terbit', done: true },
-      { time: 'Hari 2, 06.30', loc: 'Bandara El Tari Kupang', desc: 'Kargo mendarat & rilis gudang', done: true },
-      { time: 'Hari 2, 09.45', loc: 'Kota Kupang', desc: 'Dalam perjalanan kurir pengantaran', done: true },
+      '17 Des: Pick-up kurir & packing kayu pengaman Jakarta',
+      '18 Des: Masuk manifest kapal keberangkatan Tanjung Priok',
     ],
   },
   'LSJ-2603': {
-    awb: 'LSJ-2603',
-    route: 'Jakarta -> Kota Kupang',
-    service: 'Pengiriman Sepeda Motor',
-    weight: '135 Kg',
-    status: 'Menunggu Pelayaran Kapal Cepat',
+    code: 'LSJ-2603',
+    sender: 'Kirim Motor Yamaha NMAX 155cc',
+    route: 'Surabaya -> Kupang (Door to Door)',
+    weight: '1 Unit Motor (Bungkus Kardus + Bubble)',
+    status: 'Terkirim ke Penerima di Kelapa Lima',
     steps: [
-      { time: 'Hari 1, 11.20', loc: 'Depo Jakarta', desc: 'Unit motor selesai wrapping & packing', done: true },
-      { time: 'Hari 1, 20.00', loc: 'Pelabuhan Muat', desc: 'Antrean naik kapal menuju Kupang', done: false },
+      '10 Des: Cek fisik motor & pengemasan pelindung di Surabaya',
+      '14 Des: Tiba di Pelabuhan Tenau Kupang tanpa lecet',
+      '15 Des: Diserahterimakan kepada pemilik di Kelapa Lima',
     ],
   },
 };
 
-function formatIDR(v: number) {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(v);
+const MOTORBIKE_RATES = [
+  { type: 'Motor Bebek & Matic Kecil (Beat, Mio, Supra)', jkt: 1550000, sby: 1150000 },
+  { type: 'Skutik Besar (NMAX, PCX, ADV, Vespa)', jkt: 1850000, sby: 1400000 },
+  { type: 'Motor Sport / Trail (KLX 150, CRF, R15)', jkt: 2150000, sby: 1650000 },
+];
+
+function formatRp(n: number) {
+  return `Rp ${n.toLocaleString('id-ID')}`;
 }
 
 export function LsjExpressKupangDemo({ page }: { page: DemoSubpage }) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'tarif' | 'lacak'>('tarif');
-  const [routeId, setRouteId] = useState('jkt-koe');
-  const [mode, setMode] = useState<ModeType>('LAUT');
-  const [weight, setWeight] = useState(50);
-  const [awbInput, setAwbInput] = useState('LSJ-2601');
+  const showcase = getShowcaseBySlug(SLUG)!;
 
-  const activeRoute = useMemo(
-    () => ROUTES.find((r) => r.id === routeId) ?? ROUTES[0],
-    [routeId]
-  );
+  const [tab, setTab] = useState<'tarif' | 'lacak'>('tarif');
+  const [selectedOrigin, setSelectedOrigin] = useState('Surabaya');
+  const [weightKg, setWeightKg] = useState(100);
+  const [resiInput, setResiInput] = useState('LSJ-2601');
+  const [resiResult, setResiResult] = useState(RESI_DB['LSJ-2601']);
+  const [resiNotFound, setResiNotFound] = useState(false);
 
-  const tariffEstimate = useMemo(() => {
-    const rate = mode === 'LAUT' ? activeRoute.seaRatePerKg : activeRoute.airRatePerKg;
-    const minKg = mode === 'LAUT' ? 30 : 10;
-    const billableKg = Math.max(weight, minKg);
-    return {
-      rate,
-      billableKg,
-      total: rate * billableKg,
-      eta: mode === 'LAUT' ? activeRoute.seaEta : activeRoute.airEta,
-    };
-  }, [activeRoute, mode, weight]);
+  const activeRoute = ROUTES.find((r) => r.origin === selectedOrigin) ?? ROUTES[1];
+  const billedWeight = Math.max(activeRoute.minKg, weightKg);
+  const totalCargo = billedWeight * activeRoute.ratePerKg;
 
-  const tracked = TRACKING_DATA[awbInput.trim().toUpperCase()];
-
-  const handleBookCargo = () => {
-    saveDraft('lsj-express-kupang', {
-      itemTitle: `Pengiriman ${mode === 'LAUT' ? 'Kargo Laut' : 'Kargo Udara'}: ${activeRoute.label}`,
-      details: `Berat tagih ${tariffEstimate.billableKg} Kg · Estimasi tiba ${tariffEstimate.eta}`,
-      estimatedTotal: formatIDR(tariffEstimate.total),
-      updatedAt: new Date().toISOString(),
-    });
-    router.push('/demo/lsj-express-kupang/kontak');
+  const handleTrackResi = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = resiInput.trim().toUpperCase();
+    const hit = RESI_DB[cleaned];
+    if (hit) {
+      setResiResult(hit);
+      setResiNotFound(false);
+    } else {
+      setResiNotFound(true);
+    }
   };
 
+  const handleQuickResiHome = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = resiInput.trim().toUpperCase();
+    const hit = RESI_DB[cleaned];
+    if (hit) {
+      setResiResult(hit);
+      setResiNotFound(false);
+    } else {
+      setResiNotFound(true);
+    }
+    setTab('lacak');
+    router.push(`/demo/${SLUG}/layanan`);
+  };
+
+  const handleBookCargo = () => {
+    saveDraft(SLUG, {
+      itemTitle: `Pengiriman Kargo ${activeRoute.origin} -> Kupang`,
+      details: `Berat: ${billedWeight} Kg | Estimasi tiba ${activeRoute.eta}`,
+      estimatedTotal: formatRp(totalCargo),
+      updatedAt: new Date().toISOString(),
+    });
+    router.push(`/demo/${SLUG}/kontak`);
+  };
+
+  const navItems: { key: DemoSubpage; label: string; href: string }[] = [
+    { key: 'beranda', label: 'Beranda', href: `/demo/${SLUG}` },
+    { key: 'tentang', label: showcase.navLabels.tentang, href: `/demo/${SLUG}/tentang` },
+    { key: 'layanan', label: showcase.navLabels.layanan, href: `/demo/${SLUG}/layanan` },
+    { key: 'galeri', label: showcase.navLabels.galeri, href: `/demo/${SLUG}/galeri` },
+    { key: 'kontak', label: showcase.navLabels.kontak, href: `/demo/${SLUG}/kontak` },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#0B1120] text-white flex flex-col">
-      <DemoHeader
-        slug="lsj-express-kupang"
-        brandName="LSJ Express Kargo Kupang"
-        subtitle="Ekspedisi Kapal Laut, Motor & Kargo Grosir ke Kupang"
-        serviceTabLabel="Tarif & Lacak Resi"
-        ctaLabel="Jemput Kargo"
-        page={page}
-        logo={
-          <div className="h-9 w-9 shrink-0 rounded bg-[#EAB308] text-slate-950 flex items-center justify-center font-mono font-bold text-xs">
-            LSJ
-          </div>
-        }
-        headerClassName="border-slate-800 bg-[#0B1120]/95"
-        titleClassName="font-bold text-base text-white"
-        subtitleClassName="font-mono text-slate-400"
-        activeTabClassName="bg-[#2563EB] text-white"
-        inactiveTabClassName="text-slate-300 hover:bg-slate-800"
-        ctaClassName="bg-[#EAB308] text-slate-950 hover:bg-yellow-400"
-      />
+    <div className="min-h-screen bg-[#F1F5F9] text-[#0B1120]">
+      {/* Maritime Navy Portal Header */}
+      <header className="sticky top-0 z-40 bg-[#0B1120] text-white border-b-2 border-[#EAB308]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center bg-[#2563EB] text-white">
+              <Ship className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="font-space text-lg font-bold leading-tight">LSJ EXPRESS</div>
+              <div className="text-xs text-[#EAB308]">Kargo Laut &amp; Udara Jakarta - Surabaya - Kupang</div>
+            </div>
+          </Link>
 
-      <main className="flex-1">
+          <nav aria-label="Navigasi LSJ Express" className="flex flex-wrap items-center gap-1 sm:gap-2">
+            {navItems.map((item) => {
+              const active = page === item.key;
+              return (
+                <Link
+                  key={item.key}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`inline-flex min-h-[44px] items-center rounded-md px-3 text-xs sm:text-sm font-bold transition-colors duration-150 ${
+                    active
+                      ? 'bg-[#EAB308] text-[#0B1120]'
+                      : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      <main>
         {page === 'beranda' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-6">
-                <span className="inline-flex items-center gap-2 rounded bg-slate-800 border border-slate-700 px-3 py-1 font-mono text-xs text-[#EAB308] mb-4">
-                  <Truck className="h-4 w-4" />
-                  <span>Koridor Pengiriman Jawa ke Kota Kupang</span>
-                </span>
-                <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-balance break-words min-w-0">
-                  Kargo laut, pengiriman motor, dan barang grosir rute Jakarta-Surabaya ke Kupang.
-                </h1>
-                <p className="mt-4 text-base text-slate-300 leading-relaxed max-w-[65ch] text-pretty">
-                  LSJ Express Kargo Kupang melayani pengiriman kargo kontainer kapal laut, sepeda
-                  motor, material toko, serta barang dagangan secara door-to-door menuju seluruh
-                  Kota Kupang dan NTT.
-                </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Link
-                    href="/demo/lsj-express-kupang/layanan"
-                    className="inline-flex min-h-[44px] items-center rounded-lg bg-[#2563EB] px-5 text-sm font-bold text-white hover:bg-blue-500 active:scale-[0.96] transition-transform duration-150 ease-out"
-                  >
-                    Hitung Tarif & Lacak Resi
-                  </Link>
-                  <Link
-                    href="/demo/lsj-express-kupang/kontak"
-                    className="inline-flex min-h-[44px] items-center rounded-lg border border-slate-700 px-5 text-sm font-semibold text-white hover:bg-slate-800 active:scale-[0.96] transition-transform duration-150 ease-out"
-                  >
-                    Jadwalkan Jemput Kargo
-                  </Link>
-                </div>
-              </div>
+          <>
+            <section className="bg-[#0B1120] text-white">
+              <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+                <div className="lg:col-span-6 space-y-5">
+                  <div className="inline-block bg-[#2563EB] px-3 py-1 font-mono text-xs font-bold">
+                    PENGIRIMAN RUTE JAWA KE KUPANG
+                  </div>
+                  <h1 className="font-space text-4xl font-bold leading-tight sm:text-5xl text-balance">
+                    Kirim kargo grosir, alat proyek, dan motor dari Jawa langsung ke Kupang.
+                  </h1>
+                  <p className="text-base leading-relaxed text-slate-300 max-w-[55ch]">
+                    Jadwal kapal kontainer rutin dari Jakarta dan Surabaya langsung bersandar di
+                    Pelabuhan Tenau dengan opsi jemput barang gratis di gudang pengirim.
+                  </p>
 
-              <div className="lg:col-span-6 space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl ring-1 ring-inset ring-white/10">
+                  {/* Inline Resi Tracker on Homepage */}
+                  <form onSubmit={handleQuickResiHome} className="bg-slate-900 border border-slate-700 p-3 flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      aria-label="Masukkan nomor resi LSJ"
+                      value={resiInput}
+                      onChange={(e) => setResiInput(e.target.value)}
+                      placeholder="Masukkan resi (contoh: LSJ-2601)"
+                      className="min-h-[44px] flex-1 bg-[#0B1120] border border-slate-700 px-3 text-sm font-mono text-white placeholder:text-slate-500"
+                    />
+                    <button
+                      type="submit"
+                      className="min-h-[44px] bg-[#EAB308] px-5 text-xs font-bold text-[#0B1120] hover:bg-yellow-400 active:scale-[0.96] transition-transform duration-150 ease-out inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Search className="h-4 w-4" />
+                      <span>Lacak Resi</span>
+                    </button>
+                  </form>
+
+                  <div className="flex flex-wrap gap-3">
+                    <Link
+                      href={`/demo/${SLUG}/layanan`}
+                      className="inline-flex min-h-[48px] items-center gap-2 bg-[#2563EB] px-6 text-sm font-bold text-white hover:bg-blue-700 active:scale-[0.96] transition-transform duration-150 ease-out"
+                    >
+                      <span>Hitung Ongkir Kargo / Kg</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href={`/demo/${SLUG}/galeri`}
+                      className="inline-flex min-h-[48px] items-center border border-slate-500 px-5 text-sm font-bold text-white hover:border-white active:scale-[0.96] transition-transform duration-150 ease-out"
+                    >
+                      Tarif Kirim Motor
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-6 grid grid-cols-2 gap-3">
+                  <div className="col-span-2 aspect-[16/9] overflow-hidden ring-1 ring-inset ring-white/10">
                     <img
                       src={DEMO_IMAGES.lsjPort}
-                      alt="Kapal kontainer dan gantry crane pelabuhan pengiriman barang"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl ring-1 ring-inset ring-white/10">
-                    <img
-                      src={DEMO_IMAGES.lsjWarehouse}
-                      alt="Gudang distribusi palet kargo logistik"
+                      alt="Kapal Kontainer Pengiriman LSJ Express Menuju Kupang"
                       className="h-full w-full object-cover"
                     />
                   </div>
                 </div>
+              </div>
+            </section>
 
-                <div className="grid grid-cols-3 gap-3 font-mono tabular-nums text-center">
-                  <div className="rounded-xl border border-slate-800 bg-slate-900 p-3.5">
-                    <div className="text-[11px] text-slate-400">Rute Utama</div>
-                    <div className="text-sm font-bold text-[#EAB308] mt-1">JKT / SUB - KOE</div>
+            {/* Quick Route Table */}
+            <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 space-y-6">
+              <h2 className="font-space text-2xl font-bold">Jadwal &amp; Tarif Dasar Rute Utama ke Kupang</h2>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                {ROUTES.map((r) => (
+                  <article key={r.origin} className="border border-slate-300 bg-white p-5 space-y-3">
+                    <div className="text-xs font-bold text-[#2563EB]">{r.origin} &rarr; Kota Kupang</div>
+                    <h3 className="font-space text-lg font-bold">{r.mode}</h3>
+                    <div className="text-xs text-slate-600">
+                      Estimasi Tiba: {r.eta} | Min. {r.minKg} Kg
+                    </div>
+                    <div className="border-t border-slate-200 pt-3 flex items-center justify-between">
+                      <span className="font-mono text-lg font-bold tabular-nums text-[#0B1120]">
+                        {formatRp(r.ratePerKg)} / kg
+                      </span>
+                      <Link
+                        href={`/demo/${SLUG}/layanan`}
+                        onClick={() => setSelectedOrigin(r.origin)}
+                        className="text-xs font-bold text-[#2563EB] underline underline-offset-4"
+                      >
+                        Hitung Berat &rarr;
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          </>
+        )}
+
+        {page === 'tentang' && (
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-10">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center border-b border-slate-300 pb-10">
+              <div className="lg:col-span-6 space-y-4">
+                <h1 className="font-space text-3xl font-bold sm:text-4xl">
+                  Fasilitas Gudang, Packing Kayu &amp; Armada Pengantaran Tenau
+                </h1>
+                <p className="text-base leading-relaxed text-slate-700">
+                  LSJ Express mengoperasikan gudang konsolidasi di Surabaya, Jakarta, serta tim bongkar
+                  muat mandiri di Pelabuhan Tenau dan Kota Kupang untuk memastikan barang toko maupun
+                  material proyek tiba utuh.
+                </p>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-2 text-xs">
+                  <div className="border border-slate-300 bg-white p-4 space-y-1">
+                    <Box className="h-5 w-5 text-[#2563EB]" />
+                    <div className="font-bold text-sm">Packing Kayu &amp; Karung Bal</div>
+                    <p className="text-slate-600">
+                      Perlindungan ekstra untuk barang pecah belah, mesin kopi, atau suku cadang elektronik.
+                    </p>
                   </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-900 p-3.5">
-                    <div className="text-[11px] text-slate-400">Min. Muatan Laut</div>
-                    <div className="text-sm font-bold text-[#EAB308] mt-1">30 Kg</div>
-                  </div>
-                  <div className="rounded-xl border border-slate-800 bg-slate-900 p-3.5">
-                    <div className="text-[11px] text-slate-400">Jenis Barang</div>
-                    <div className="text-sm font-bold text-[#EAB308] mt-1">Grosir & Motor</div>
+                  <div className="border border-slate-300 bg-white p-4 space-y-1">
+                    <Truck className="h-5 w-5 text-[#2563EB]" />
+                    <div className="font-bold text-sm">Pick-Up &amp; Door Delivery</div>
+                    <p className="text-slate-600">
+                      Layanan jemput barang dari gudang supplier dan pengantaran ke ruko di Kupang.
+                    </p>
                   </div>
                 </div>
+              </div>
+              <div className="lg:col-span-6 aspect-[16/10] overflow-hidden border border-slate-300 ring-1 ring-inset ring-black/10">
+                <img
+                  src={DEMO_IMAGES.lsjWarehouse}
+                  alt="Gudang Sortir dan Konsolidasi Kargo LSJ Express Kupang"
+                  className="h-full w-full object-cover"
+                />
               </div>
             </div>
           </section>
         )}
 
         {page === 'layanan' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
-            <h1 className="text-3xl font-bold mb-6">Kalkulator Tarif Kargo & Pelacak Resi</h1>
-            <div className="rounded-2xl bg-white text-slate-900 overflow-hidden shadow-xl">
-              <div className="flex border-b border-slate-200 bg-slate-100">
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
+            <div className="flex flex-col gap-4 border-b border-slate-300 pb-5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 className="font-space text-3xl font-bold sm:text-4xl">
+                  Kalkulator Tarif Kargo &amp; Pelacak Resi Pengiriman
+                </h1>
+                <p className="mt-1 text-sm text-slate-600">
+                  Hitung ongkos kirim berdasarkan kota asal atau pantau status resi LSJ Anda secara langsung.
+                </p>
+              </div>
+              <div className="flex gap-2">
                 <button
                   type="button"
-                  onClick={() => setActiveTab('tarif')}
-                  className={`flex-1 min-h-[52px] text-sm font-bold flex items-center justify-center gap-2 ${
-                    activeTab === 'tarif'
-                      ? 'bg-white text-slate-950 border-t-4 border-[#2563EB]'
-                      : 'text-slate-600'
+                  onClick={() => setTab('tarif')}
+                  className={`min-h-[44px] px-4 text-xs font-bold border ${
+                    tab === 'tarif'
+                      ? 'border-[#0B1120] bg-[#0B1120] text-white'
+                      : 'border-slate-300 bg-white text-[#0B1120]'
                   }`}
                 >
-                  <Ship className="h-4 w-4" />
-                  <span>Cek Tarif Pengiriman</span>
+                  Cek Tarif Kargo
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('lacak')}
-                  className={`flex-1 min-h-[52px] text-sm font-bold flex items-center justify-center gap-2 ${
-                    activeTab === 'lacak'
-                      ? 'bg-white text-slate-950 border-t-4 border-[#EAB308]'
-                      : 'text-slate-600'
+                  onClick={() => setTab('lacak')}
+                  className={`min-h-[44px] px-4 text-xs font-bold border ${
+                    tab === 'lacak'
+                      ? 'border-[#0B1120] bg-[#0B1120] text-white'
+                      : 'border-slate-300 bg-white text-[#0B1120]'
                   }`}
                 >
-                  <Search className="h-4 w-4" />
-                  <span>Lacak Nomor Resi</span>
+                  Lacak Nomor Resi
                 </button>
               </div>
+            </div>
 
-              {activeTab === 'tarif' ? (
-                <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-                  <div className="lg:col-span-7 space-y-5">
-                    <div>
-                      <label htmlFor="lsj-route" className="block text-xs font-bold text-slate-700 mb-1.5">
-                        Rute Pengiriman
-                      </label>
-                      <select
-                        id="lsj-route"
-                        value={routeId}
-                        onChange={(e) => setRouteId(e.target.value)}
-                        className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-base sm:text-sm font-semibold"
-                      >
-                        {ROUTES.map((r) => (
-                          <option key={r.id} value={r.id}>
-                            {r.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <span className="block text-xs font-bold text-slate-700 mb-1.5">
-                        Moda Transportasi
-                      </span>
-                      <div className="grid grid-cols-2 gap-3">
+            {tab === 'tarif' ? (
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+                <div className="lg:col-span-7 border border-slate-300 bg-white p-6 space-y-6">
+                  <div>
+                    <div className="text-xs font-bold text-slate-700 mb-2">Kota Asal Keberangkatan</div>
+                    <div className="grid grid-cols-3 gap-2">
+                      {ROUTES.map((r) => (
                         <button
+                          key={r.origin}
                           type="button"
-                          onClick={() => setMode('LAUT')}
-                          className={`min-h-[48px] rounded-lg border text-sm font-bold flex items-center justify-center gap-2 ${
-                            mode === 'LAUT'
-                              ? 'bg-[#0B1120] text-white border-[#0B1120]'
-                              : 'bg-slate-50 text-slate-800 border-slate-300'
+                          onClick={() => setSelectedOrigin(r.origin)}
+                          className={`min-h-[44px] border text-xs font-bold ${
+                            selectedOrigin === r.origin
+                              ? 'border-[#2563EB] bg-[#2563EB] text-white'
+                              : 'border-slate-300 bg-slate-50 text-[#0B1120]'
                           }`}
                         >
-                          <Ship className="h-4 w-4" />
-                          <span>Kapal Laut</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setMode('UDARA')}
-                          className={`min-h-[48px] rounded-lg border text-sm font-bold flex items-center justify-center gap-2 ${
-                            mode === 'UDARA'
-                              ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                              : 'bg-slate-50 text-slate-800 border-slate-300'
-                          }`}
-                        >
-                          <Plane className="h-4 w-4" />
-                          <span>Kargo Udara</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
-                        <label htmlFor="lsj-weight">Berat Barang (Kg)</label>
-                        <span className="font-mono text-sm text-slate-950 tabular-nums">
-                          {weight} Kg
-                        </span>
-                      </div>
-                      <input
-                        id="lsj-weight"
-                        type="range"
-                        min={10}
-                        max={500}
-                        step={5}
-                        value={weight}
-                        onChange={(e) => setWeight(Number(e.target.value))}
-                        className="w-full accent-[#2563EB] cursor-pointer"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="lg:col-span-5 rounded-xl bg-slate-950 text-white p-6 flex flex-col justify-between font-mono tabular-nums">
-                    <div className="space-y-3 text-sm">
-                      <div className="text-xs text-[#EAB308]">Rincian Tarif</div>
-                      <div className="flex justify-between border-b border-slate-800 pb-2">
-                        <span className="text-slate-400">Tarif / Kg</span>
-                        <span>{formatIDR(tariffEstimate.rate)}</span>
-                      </div>
-                      <div className="flex justify-between border-b border-slate-800 pb-2">
-                        <span className="text-slate-400">Berat Min.</span>
-                        <span>{tariffEstimate.billableKg} Kg</span>
-                      </div>
-                      <div className="flex justify-between border-b border-slate-800 pb-2">
-                        <span className="text-slate-400">Estimasi Tiba</span>
-                        <span>{tariffEstimate.eta}</span>
-                      </div>
-                      <div className="pt-2">
-                        <div className="text-xs text-slate-400">Perkiraan Total</div>
-                        <div className="text-3xl font-bold text-[#EAB308] mt-1">
-                          {formatIDR(tariffEstimate.total)}
-                        </div>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={handleBookCargo}
-                      className="mt-6 w-full min-h-[48px] rounded-lg bg-[#2563EB] font-sans text-sm font-bold text-white hover:bg-blue-500 active:scale-[0.96] transition-transform duration-150 ease-out"
-                    >
-                      Pesan Pengiriman Ini
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="p-6 sm:p-8 space-y-6">
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <label htmlFor="lsj-awb" className="sr-only">
-                      Nomor Resi
-                    </label>
-                    <input
-                      id="lsj-awb"
-                      type="text"
-                      value={awbInput}
-                      onChange={(e) => setAwbInput(e.target.value)}
-                      className="min-h-[44px] flex-1 rounded-lg border border-slate-300 px-3.5 font-mono text-base sm:text-sm uppercase"
-                    />
-                    <div className="flex flex-wrap gap-2">
-                      {Object.keys(TRACKING_DATA).map((code) => (
-                        <button
-                          key={code}
-                          type="button"
-                          onClick={() => setAwbInput(code)}
-                          className={`min-h-[44px] rounded-lg px-3 font-mono text-xs font-bold border ${
-                            awbInput.toUpperCase() === code
-                              ? 'bg-[#0B1120] text-[#EAB308] border-[#0B1120]'
-                              : 'bg-slate-100 text-slate-800 border-slate-300'
-                          }`}
-                        >
-                          {code}
+                          {r.origin}
                         </button>
                       ))}
                     </div>
                   </div>
 
-                  {tracked ? (
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
-                        <div>
-                          <div className="font-mono text-xs text-slate-600">
-                            {tracked.awb} | {tracked.service} ({tracked.weight})
-                          </div>
-                          <div className="text-lg font-bold text-slate-950">{tracked.route}</div>
-                        </div>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-900">
-                          <PackageCheck className="h-4 w-4" />
-                          {tracked.status}
-                        </span>
-                      </div>
-                      <ol className="space-y-3">
-                        {tracked.steps.map((st, idx) => (
-                          <li key={idx} className="text-sm">
-                            <div className="font-mono text-xs text-slate-600">
-                              {st.time} | {st.loc}
-                            </div>
-                            <div className="font-semibold text-slate-900">{st.desc}</div>
-                          </li>
-                        ))}
-                      </ol>
+                  <div className="flex items-center justify-between border border-slate-300 bg-slate-50 p-4">
+                    <div>
+                      <div className="text-xs font-bold text-slate-700">Estimasi Berat Kargo (Kg)</div>
+                      <div className="text-xs text-slate-500">Minimum tagihan {activeRoute.minKg} Kg</div>
                     </div>
-                  ) : (
-                    <p className="text-sm text-slate-600">
-                      Masukkan salah satu nomor resi terdaftar: LSJ-2601, LSJ-2602, atau LSJ-2603.
-                    </p>
-                  )}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        aria-label="Kurangi berat 10 kg"
+                        onClick={() => setWeightKg((w) => Math.max(10, w - 10))}
+                        className="flex h-10 w-10 items-center justify-center border border-slate-300 bg-white"
+                      >
+                        <Minus className="h-4 w-4" />
+                      </button>
+                      <span className="w-20 text-center font-mono text-base font-bold tabular-nums">
+                        {weightKg} Kg
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Tambah berat 10 kg"
+                        onClick={() => setWeightKg((w) => Math.min(5000, w + 10))}
+                        className="flex h-10 w-10 items-center justify-center border border-slate-300 bg-white"
+                      >
+                        <Plus className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              )}
+
+                <aside className="lg:col-span-5 border-2 border-[#0B1120] bg-white p-6 space-y-4">
+                  <div className="text-xs font-bold text-[#2563EB]">Ringkasan Ongkos Kirim</div>
+                  <h2 className="font-space text-xl font-bold">
+                    {activeRoute.origin} &rarr; Kota Kupang
+                  </h2>
+                  <div className="space-y-2 border-t border-slate-200 pt-3 text-sm">
+                    <div className="flex justify-between">
+                      <span>Tarif / Kg</span>
+                      <span className="font-mono font-semibold tabular-nums">
+                        {formatRp(activeRoute.ratePerKg)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Berat Terhitung</span>
+                      <span className="font-mono font-semibold tabular-nums">{billedWeight} Kg</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Estimasi Kapal Tiba</span>
+                      <span className="font-semibold">{activeRoute.eta}</span>
+                    </div>
+                    <div className="flex justify-between border-t border-slate-200 pt-3 text-base font-bold">
+                      <span>Total Biaya</span>
+                      <span className="font-mono text-xl text-[#2563EB] tabular-nums">
+                        {formatRp(totalCargo)}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleBookCargo}
+                    className="min-h-[48px] w-full bg-[#2563EB] text-sm font-bold text-white hover:bg-blue-700 active:scale-[0.96] transition-transform duration-150 ease-out"
+                  >
+                    Jadwalkan Penjemputan Kargo &rarr;
+                  </button>
+                </aside>
+              </div>
+            ) : (
+              <div className="space-y-6 border border-slate-300 bg-white p-6">
+                <form onSubmit={handleTrackResi} className="flex flex-col sm:flex-row gap-3">
+                  <input
+                    type="text"
+                    value={resiInput}
+                    onChange={(e) => setResiInput(e.target.value)}
+                    placeholder="Masukkan resi (LSJ-2601, LSJ-2602, atau LSJ-2603)"
+                    className="min-h-[44px] flex-1 border border-slate-400 px-3 font-mono text-sm"
+                  />
+                  <button
+                    type="submit"
+                    className="min-h-[44px] bg-[#0B1120] px-6 text-xs font-bold text-white hover:bg-[#2563EB]"
+                  >
+                    Cek Status Resi
+                  </button>
+                </form>
+
+                <div className="flex flex-wrap gap-2 text-xs">
+                  <span className="text-slate-600 self-center">Contoh resi aktif:</span>
+                  {(['LSJ-2601', 'LSJ-2602', 'LSJ-2603'] as const).map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => {
+                        setResiInput(code);
+                        setResiResult(RESI_DB[code]);
+                        setResiNotFound(false);
+                      }}
+                      className="border border-slate-300 bg-slate-100 px-2.5 py-1 font-mono font-bold hover:border-[#2563EB]"
+                    >
+                      {code}
+                    </button>
+                  ))}
+                </div>
+
+                {resiNotFound ? (
+                  <div className="border border-red-300 bg-red-50 p-4 text-sm text-red-900">
+                    Nomor resi tidak ditemukan. Silakan periksa kembali atau coba contoh LSJ-2601 s/d LSJ-2603.
+                  </div>
+                ) : (
+                  <div className="border border-slate-300 bg-slate-50 p-5 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 pb-3">
+                      <div>
+                        <div className="font-mono text-lg font-bold text-[#2563EB]">
+                          {resiResult.code}
+                        </div>
+                        <div className="text-xs text-slate-600">
+                          {resiResult.route} | {resiResult.weight}
+                        </div>
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 bg-[#0B1120] px-3 py-1.5 text-xs font-bold text-[#EAB308]">
+                        <PackageCheck className="h-4 w-4" />
+                        {resiResult.status}
+                      </span>
+                    </div>
+                    <ul className="space-y-2 text-sm text-slate-800 list-disc pl-5">
+                      {resiResult.steps.map((s) => (
+                        <li key={s}>{s}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        )}
+
+        {page === 'galeri' && (
+          <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-8">
+            <div className="border-b border-slate-300 pb-5">
+              <h1 className="font-space text-3xl font-bold sm:text-4xl">
+                Tarif Pengiriman Sepeda Motor Antarpulau ke Kupang
+              </h1>
+              <p className="mt-1.5 text-sm text-slate-600 max-w-[65ch]">
+                Tarif di bawah sudah termasuk pembungkusan pelindung kardus dan bubble wrap penuh serta asuransi pelayaran dasar.
+              </p>
+            </div>
+
+            <div className="overflow-x-auto border border-slate-300 bg-white">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-slate-300 bg-[#0B1120] text-white text-xs">
+                  <tr>
+                    <th className="px-5 py-3.5">Kategori Sepeda Motor</th>
+                    <th className="px-5 py-3.5">Dari Jakarta</th>
+                    <th className="px-5 py-3.5">Dari Surabaya</th>
+                    <th className="px-5 py-3.5">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {MOTORBIKE_RATES.map((m) => (
+                    <tr key={m.type}>
+                      <td className="px-5 py-4 font-bold">{m.type}</td>
+                      <td className="px-5 py-4 font-mono font-bold tabular-nums">{formatRp(m.jkt)}</td>
+                      <td className="px-5 py-4 font-mono font-bold tabular-nums">{formatRp(m.sby)}</td>
+                      <td className="px-5 py-4">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            saveDraft(SLUG, {
+                              itemTitle: `Pengiriman Motor: ${m.type}`,
+                              details: 'Termasuk bungkus pelindung penuh ke Kupang',
+                              estimatedTotal: formatRp(m.sby) + ' (Surabaya) / ' + formatRp(m.jkt) + ' (Jakarta)',
+                              updatedAt: new Date().toISOString(),
+                            });
+                            router.push(`/demo/${SLUG}/kontak`);
+                          }}
+                          className="min-h-[38px] bg-[#2563EB] px-3 text-xs font-bold text-white hover:bg-blue-700"
+                        >
+                          Pesan Kirim
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
         )}
 
         {page === 'kontak' && (
           <KontakBookingSection
-            slug="lsj-express-kupang"
-            brandName="LSJ Express Kargo Kupang"
+            slug={SLUG}
+            brandName={showcase.brandName}
             prefix="LSJ"
-            theme="dark"
-            accentBgClass="bg-[#2563EB] hover:bg-blue-500"
-            address="Kota Kupang, Nusa Tenggara Timur (Pelabuhan Tenau & Kota)"
+            theme="light"
+            radiusClass="rounded-none"
+            accentBgClass="bg-[#2563EB] hover:bg-blue-700"
+            headingFontClass="font-space"
+            address={showcase.address}
             hours="Senin - Sabtu, 08.00 - 17.30 WITA"
-            mapsQuery="LSJ+Express+Kupang"
-            pageTitle="Hub Gudang & Jadwal Penjemputan Kargo"
-            pageIntro="Atur penjemputan barang grosir, sepeda motor, maupun material proyek menuju Pelabuhan Tenau dan alamat penerima di Kupang."
-            formTitle="Formulir Penjemputan Kargo"
-            nameLabel="Nama Pengirim / Toko"
-            namePlaceholder="Contoh: Toko Sinar Jaya / Supplier Surabaya"
-            dateLabel="Tanggal Rencana Jemput Barang"
-            notesPlaceholder="Jenis barang, ukuran koli, atau alamat lengkap pengambilan dan penerima"
-            submitLabel="Konfirmasi & Terbitkan Nomor Order Kargo"
-            defaultSummary="Pengiriman Kargo Laut / Udara LSJ Express Kupang"
-            defaultTotal="Tarif Per Kg"
+            mapsQuery={showcase.mapsQuery}
+            pageTitle="Jadwalkan Penjemputan Kargo & Surat Jalan"
+            pageIntro="Daftarkan alamat pengambilan barang di Jakarta, Surabaya, atau cabang penerima di Kupang."
+            formTitle="Formulir Order Pengiriman LSJ Express"
+            nameLabel="Nama Pengirim / Penerima di Kupang"
+            namePlaceholder="Contoh: Toko Sinar Baru Kupang"
+            dateLabel="Tanggal Rencana Pick-Up Barang"
+            notesPlaceholder="Tuliskan alamat gudang asal di Surabaya/Jakarta serta isi kemasan (elektronik, pakaian, suku cadang, atau motor)..."
+            submitLabel="Terbitkan Surat Order Penjemputan"
+            defaultSummary="Pengiriman Kargo Surabaya -> Kupang (100 Kg)"
+            defaultTotal="Rp 550.000"
             highlights={[
-              'Gratis penjemputan area kota untuk pengiriman berat minimum sesuai rute.',
-              'Tersedia layanan packing kayu untuk barang elektronik dan pecah belah.',
+              'Gratis penjemputan dalam kota Surabaya & Jakarta untuk berat di atas 100 Kg.',
+              'Laporan foto serah terima kendaraan/koli dikirim saat muat kapal.',
             ]}
           />
         )}
       </main>
 
-      <DemoFooter
-        slug="lsj-express-kupang"
-        brandName="LSJ Express Kargo Kupang"
-        address="Kota Kupang, Nusa Tenggara Timur (Koridor Jakarta - Surabaya - Kupang)"
-        hours="Senin - Sabtu, 08.00 - 17.30 WITA"
-        mapsQuery="LSJ+Express+Kupang"
-        serviceTabLabel="Tarif & Lacak Resi"
-        footerClassName="border-slate-800 bg-[#070B14] text-slate-200"
-        linkClassName="text-[#EAB308] hover:text-white"
-        mutedClassName="text-slate-400"
-      />
+      <footer className="border-t-2 border-[#EAB308] bg-[#0B1120] text-slate-300">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs">
+          <div>
+            <div className="font-space text-base font-bold text-white">LSJ Express Kargo Kupang</div>
+            <div className="mt-1 text-slate-400">{showcase.address}</div>
+          </div>
+          <div className="flex flex-wrap gap-4">
+            {navItems.map((n) => (
+              <Link key={n.key} href={n.href} className="hover:text-white underline-offset-4 hover:underline">
+                {n.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

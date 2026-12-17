@@ -2,16 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowUpRight,
-  Building2,
-  ExternalLink,
-  Layers,
-  MapPin,
-  Search,
-  Sparkles,
-} from 'lucide-react';
-import { SHOWCASES, ShowcaseCategory, ShowcaseItem } from '@/data/showcases';
+import { ArrowUpRight, MapPin, Phone, Search, X } from 'lucide-react';
+import { SHOWCASES, ShowcaseCategory } from '@/data/showcases';
 import { HERO_BY_SLUG } from '@/data/demo-images';
 
 const CATEGORIES: ('Semua' | ShowcaseCategory)[] = [
@@ -22,291 +14,351 @@ const CATEGORIES: ('Semua' | ShowcaseCategory)[] = [
   'Logistik & Otomotif',
 ];
 
-function CardPhoto({ item }: { item: ShowcaseItem }) {
-  const imageSrc = HERO_BY_SLUG[item.slug];
-
-  return (
-    <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-slate-200 bg-slate-900 ring-1 ring-inset ring-black/10">
-      <img
-        src={imageSrc}
-        alt={`${item.brandName} di ${item.address}`}
-        className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent" />
-      <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-2 text-white">
-        <div className="min-w-0">
-          <span className="inline-block rounded bg-white/15 backdrop-blur-sm border border-white/20 px-2 py-0.5 text-xs font-medium text-white">
-            {item.industryTag}
-          </span>
-          <p className="mt-1 text-base font-bold leading-tight text-white truncate">
-            {item.brandName}
-          </p>
-        </div>
-        <span className="font-mono text-xs font-semibold text-slate-200 shrink-0 tabular-nums">
-          {item.yearLabel}
-        </span>
-      </div>
-    </div>
-  );
-}
-
 export function CatalogClient() {
   const [selectedCategory, setSelectedCategory] = useState<'Semua' | ShowcaseCategory>('Semua');
-  const [query, setQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const featured = SHOWCASES[0];
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = searchQuery.trim().toLowerCase();
     return SHOWCASES.filter((item) => {
-      const matchCategory = selectedCategory === 'Semua' || item.category === selectedCategory;
-      const matchQuery =
-        !q ||
+      const catOk = selectedCategory === 'Semua' || item.category === selectedCategory;
+      if (!catOk) return false;
+      if (!q) return true;
+      return (
         item.brandName.toLowerCase().includes(q) ||
         item.industryTag.toLowerCase().includes(q) ||
-        item.address.toLowerCase().includes(q) ||
-        item.summary.toLowerCase().includes(q);
-      return matchCategory && matchQuery;
+        item.summary.toLowerCase().includes(q) ||
+        item.address.toLowerCase().includes(q)
+      );
     });
-  }, [selectedCategory, query]);
+  }, [selectedCategory, searchQuery]);
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 flex flex-col">
-      {/* Header Korporat */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-950 text-white">
-              <svg aria-hidden="true" viewBox="0 0 32 32" className="h-6 w-6" fill="none">
-                <rect x="4" y="4" width="10" height="10" fill="currentColor" />
-                <rect x="18" y="4" width="10" height="10" stroke="currentColor" strokeWidth="2.5" />
-                <rect x="4" y="18" width="24" height="10" fill="#2563EB" />
-              </svg>
+    <div className="min-h-screen bg-[#F7F6F2] text-[#111111] selection:bg-blue-700 selection:text-white">
+      {/* Masthead Editorial */}
+      <header className="sticky top-0 z-40 border-b border-stone-300 bg-[#F7F6F2]/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-8">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#111111] font-mono text-xs font-bold text-[#F7F6F2]">
+              SC
             </div>
-            <div className="min-w-0">
-              <div className="text-sm font-bold tracking-tight text-slate-950 truncate">
+            <div>
+              <div className="text-sm font-bold leading-tight text-[#111111]">
                 PT Sivilize Corp Indonesia
               </div>
-              <div className="text-xs text-slate-600 truncate">
-                Portofolio Pengembangan Web Bisnis Kota Kupang
+              <div className="text-xs text-stone-700">
+                Arsip Karya Digital Kota Kupang, NTT
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-5 text-sm">
             <a
-              href="https://sivilizecorp.com"
+              href="https://sivilize.space"
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 text-sm font-medium text-slate-800 hover:bg-slate-50 active:scale-[0.96] transition-transform duration-150 ease-out"
+              className="hidden sm:inline-flex min-h-[44px] items-center gap-1 font-medium text-stone-800 hover:text-blue-700 transition-colors duration-150"
             >
-              <span>Web Korporat</span>
-              <ExternalLink className="h-4 w-4" />
+              <span>sivilize.space</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
             <a
-              href="https://wa.me/6281338219957?text=Halo%20PT%20Sivilize%20Corp%2C%20saya%20melihat%20katalog%20portofolio%20web%20usaha%20Kupang%20dan%20ingin%20konsultasi%20pembuatan%20website."
+              href="https://wa.me/6281338219957?text=Halo%20PT%20Sivilize%20Corp%2C%20saya%20ingin%20konsultasi%20pembuatan%20website%20untuk%20bisnis%20saya."
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-slate-950 px-4 text-sm font-semibold text-white hover:bg-blue-700 active:scale-[0.96] transition-transform duration-150 ease-out"
+              className="inline-flex min-h-[44px] items-center gap-2 bg-[#111111] px-4 text-xs sm:text-sm font-semibold text-[#F7F6F2] hover:bg-blue-700 active:scale-[0.96] transition-transform duration-150 ease-out"
             >
-              <span>Konsultasi Proyek</span>
-              <ArrowUpRight className="h-4 w-4" />
+              <Phone className="h-3.5 w-3.5" />
+              <span>Hubungi Studio</span>
             </a>
           </div>
         </div>
       </header>
 
-      {/* Hero Galeri */}
-      <section className="border-b border-slate-200 bg-slate-50/70">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 mb-5">
-              <Layers className="h-3.5 w-3.5 text-blue-600" />
-              <span>10 Platform Website Bisnis Kota Kupang · 30 Halaman Aktif</span>
+      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-8 sm:py-14 space-y-12">
+        {/* Asymmetric Hero Spread */}
+        <section className="grid grid-cols-1 gap-8 border-b border-stone-300 pb-12 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7 space-y-5">
+            <div className="flex items-center gap-3 text-xs font-medium text-stone-700">
+              <span>Indeks Karya Web Kupang</span>
+              <span aria-hidden="true">/</span>
+              <span className="font-mono tabular-nums text-blue-700">10 Bisnis Aktif</span>
+              <span aria-hidden="true">/</span>
+              <span className="font-mono tabular-nums">50 Halaman Terbangun</span>
             </div>
-            <h1 className="font-space text-3xl sm:text-5xl font-bold tracking-tight text-slate-950 leading-[1.12] text-balance break-words min-w-0">
-              Arsitektur website multi-halaman untuk berbagai sektor usaha di Kota Kupang.
+
+            <h1 className="font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-[#111111] sm:text-6xl text-balance">
+              Arsip rancangan web untuk perusahaan nyata di Kota Kupang.
             </h1>
-            <p className="mt-4 text-base sm:text-lg text-slate-700 leading-relaxed max-w-[65ch] text-pretty">
-              Setiap website dibangun dengan 3 halaman penuh (Beranda, Layanan/Katalog, serta
-              Lokasi & Pemesanan), kalkulator tarif otomatis, penyimpanan tiket pemesanan, dan
-              peta lokasi Google Maps terintegrasi.
+
+            <p className="max-w-[60ch] text-base leading-relaxed text-stone-700 sm:text-lg">
+              Setiap situs di bawah ini dirancang terpisah mengikuti karakter industrinya, bukan
+              template seragam. Masing-masing memiliki lima halaman fungsional lengkap dari
+              halaman utama, profil perusahaan, kalkulator atau layanan, galeri teknis, hingga
+              halaman pemesanan berlokasi Google Maps.
             </p>
+
+            <div className="flex flex-wrap items-center gap-6 pt-2 text-sm text-stone-800 border-t border-stone-300/80">
+              <div>
+                <div className="text-xs text-stone-600">Domisili Studio</div>
+                <div className="font-semibold">Fatululi, Oebobo, Kota Kupang</div>
+              </div>
+              <div>
+                <div className="text-xs text-stone-600">Fokus Sektor</div>
+                <div className="font-semibold">Otomotif, Wisata, Sipil, Klinik, F&amp;B</div>
+              </div>
+              <div>
+                <div className="text-xs text-stone-600">Arsitektur</div>
+                <div className="font-semibold">App Router Multi-Halaman</div>
+              </div>
+            </div>
           </div>
 
-          <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {[
-              { label: 'Sektor Bisnis', value: '10 Website Usaha' },
-              { label: 'Struktur Rute', value: '30 Halaman Penuh' },
-              { label: 'Aset Visual', value: 'Foto Asli Lokal' },
-              { label: 'Alur Transaksi', value: 'Booking & Cetak' },
-            ].map((stat) => (
-              <div key={stat.label} className="rounded-xl border border-slate-200 bg-white p-4">
-                <div className="text-xs font-medium text-slate-600">{stat.label}</div>
-                <div className="mt-1 text-lg font-bold text-slate-950 tabular-nums">
-                  {stat.value}
+          {/* Featured Spotlight Plate */}
+          <div className="lg:col-span-5">
+            <article className="border border-stone-300 bg-white">
+              <Link href={`/demo/${featured.slug}`} className="group block">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-200 ring-1 ring-inset ring-black/10">
+                  <img
+                    src={HERO_BY_SLUG[featured.slug]}
+                    alt={`${featured.brandName} - Foto utama`}
+                    className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                  />
+                </div>
+              </Link>
+              <div className="p-5 space-y-3 border-t border-stone-300">
+                <div className="flex items-center justify-between text-xs text-stone-600">
+                  <span>Karya Unggulan No. {featured.yearLabel}</span>
+                  <span>{featured.industryTag}</span>
+                </div>
+                <h2 className="font-serif text-2xl font-semibold text-[#111111]">
+                  {featured.brandName}
+                </h2>
+                <p className="text-sm leading-relaxed text-stone-700">
+                  {featured.tagline}
+                </p>
+                <div className="flex items-center justify-between pt-2 border-t border-stone-200">
+                  <span className="text-xs font-medium text-stone-700">
+                    {featured.designDirection}
+                  </span>
+                  <Link
+                    href={`/demo/${featured.slug}`}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-blue-700 hover:underline underline-offset-4 active:scale-[0.96] transition-transform duration-150 ease-out"
+                  >
+                    <span>Buka Website</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </Link>
                 </div>
               </div>
-            ))}
+            </article>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Filter & Grid */}
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter kategori industri">
-            {CATEGORIES.map((category) => {
-              const active = selectedCategory === category;
-              return (
+        {/* Architectural Underline Filter + Search Bar */}
+        <section aria-label="Filter dan Pencarian Karya" className="space-y-4">
+          <div className="flex flex-col gap-4 border-b border-stone-300 pb-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+              {CATEGORIES.map((category) => {
+                const isActive = selectedCategory === category;
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setSelectedCategory(category)}
+                    className={`min-h-[44px] border-b-2 text-sm font-medium transition-colors duration-150 active:scale-[0.96] ${
+                      isActive
+                        ? 'border-blue-700 text-blue-700 font-semibold'
+                        : 'border-transparent text-stone-700 hover:text-[#111111]'
+                    }`}
+                  >
+                    {category}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative w-full lg:w-80">
+              <Search className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-600" />
+              <input
+                type="search"
+                aria-label="Cari bisnis atau industri di Kupang"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari bisnis, layanan, atau jalan..."
+                className="min-h-[44px] w-full border-b border-stone-400 bg-transparent pl-7 pr-9 text-sm text-[#111111] placeholder:text-stone-500 focus:border-blue-700 focus:outline-none"
+              />
+              {searchQuery && (
                 <button
-                  key={category}
                   type="button"
-                  onClick={() => setSelectedCategory(category)}
-                  className={`min-h-[44px] rounded-lg px-3.5 py-2 text-sm font-medium active:scale-[0.96] transition-transform duration-150 ease-out ${
-                    active
-                      ? 'bg-slate-950 text-white'
-                      : 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
-                  }`}
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Kosongkan pencarian"
+                  className="absolute right-0 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center text-stone-600 hover:text-[#111111]"
                 >
-                  {category}
+                  <X className="h-4 w-4" />
                 </button>
-              );
-            })}
+              )}
+            </div>
           </div>
 
-          <div className="relative w-full lg:w-80">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500"
-            />
-            <label htmlFor="catalog-search" className="sr-only">
-              Cari usaha Kupang, jalan, atau industri
-            </label>
-            <input
-              id="catalog-search"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari rental, hotel, klinik, jalan..."
-              className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white pl-10 pr-4 text-base sm:text-sm text-slate-900 placeholder:text-slate-500 focus:border-blue-600 focus:outline-none"
-            />
+          <div className="flex items-center justify-between text-xs text-stone-600">
+            <span className="tabular-nums">
+              Menampilkan {filtered.length} dari {SHOWCASES.length} perusahaan
+            </span>
+            <span>Klik tautan halaman di bawah tiap entri untuk masuk langsung</span>
           </div>
-        </div>
+        </section>
 
+        {/* 2-Column Hairline-Ruled Architectural Index Grid */}
         {filtered.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 p-12 text-center">
-            <p className="text-base font-semibold text-slate-900">
-              Tidak ada website usaha yang cocok dengan kata kunci pencarian Anda.
+          <div className="border border-stone-300 bg-white p-10 text-center space-y-3">
+            <p className="text-base font-medium text-[#111111]">
+              Tidak ditemukan perusahaan yang cocok dengan kata kunci tersebut.
             </p>
             <button
               type="button"
               onClick={() => {
                 setSelectedCategory('Semua');
-                setQuery('');
+                setSearchQuery('');
               }}
-              className="mt-4 inline-flex min-h-[44px] items-center rounded-lg bg-slate-950 px-4 text-sm font-medium text-white active:scale-[0.96] transition-transform duration-150 ease-out"
+              className="inline-flex min-h-[44px] items-center border border-[#111111] px-5 text-sm font-semibold text-[#111111] hover:bg-[#111111] hover:text-white active:scale-[0.96] transition-transform duration-150 ease-out"
             >
-              Reset Filter
+              Tampilkan Semua Bisnis
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <section className="grid grid-cols-1 gap-x-10 gap-y-12 md:grid-cols-2">
             {filtered.map((item) => (
               <article
                 key={item.slug}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-md hover:border-slate-300 transition-shadow duration-200 min-w-0"
+                className="flex flex-col border-t-2 border-[#111111] pt-5 space-y-4"
               >
-                <Link href={`/demo/${item.slug}`} className="block focus:outline-none">
-                  <CardPhoto item={item} />
+                <div className="flex items-baseline justify-between gap-4">
+                  <div className="flex items-baseline gap-2.5 text-xs text-stone-700">
+                    <span className="font-mono font-bold tabular-nums text-[#111111]">
+                      {item.yearLabel}
+                    </span>
+                    <span>/</span>
+                    <span className="font-medium">{item.industryTag}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5" aria-label="Palet warna situs">
+                    {item.palette.map((hex) => (
+                      <span
+                        key={hex}
+                        title={hex}
+                        className="h-3 w-3 border border-stone-400"
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <Link href={`/demo/${item.slug}`} className="group block">
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-stone-200 ring-1 ring-inset ring-black/10">
+                    <img
+                      src={HERO_BY_SLUG[item.slug]}
+                      alt={`${item.brandName} - Foto utama`}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                    />
+                  </div>
                 </Link>
 
-                <div className="flex flex-1 flex-col p-5 min-w-0">
-                  <div className="flex items-center justify-between gap-2 text-xs text-slate-600 mb-2">
-                    <span className="font-semibold text-blue-700">{item.industryTag}</span>
-                    <span className="font-mono">3 Halaman</span>
-                  </div>
-
-                  <h2 className="text-xl font-bold text-slate-950 tracking-tight break-words">
-                    {item.brandName}
-                  </h2>
-
-                  <div className="mt-1.5 flex items-start gap-1.5 text-xs text-slate-600">
-                    <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-500 mt-0.5" />
-                    <span>{item.address}</span>
-                  </div>
-
-                  <p className="mt-3 text-sm text-slate-700 leading-relaxed flex-1 text-pretty">
-                    {item.summary}
-                  </p>
-
-                  <div className="mt-4 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-800 flex items-start gap-2">
-                    <Sparkles className="h-3.5 w-3.5 text-blue-600 shrink-0 mt-0.5" />
-                    <span>
-                      <strong>Fitur:</strong> {item.interactiveFeature}
+                <div className="space-y-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <h2 className="font-serif text-2xl font-semibold text-[#111111] leading-snug">
+                      <Link
+                        href={`/demo/${item.slug}`}
+                        className="hover:text-blue-700 transition-colors duration-150"
+                      >
+                        {item.brandName}
+                      </Link>
+                    </h2>
+                    <span className="shrink-0 text-xs font-medium text-stone-600 pt-1">
+                      {item.designDirection}
                     </span>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-slate-100 grid grid-cols-3 gap-1.5">
+                  <p className="text-sm leading-relaxed text-stone-700">
+                    {item.summary}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-600 pt-1">
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-stone-700" />
+                      {item.address}
+                    </span>
+                    <span className="text-stone-400">|</span>
+                    <span className="font-medium text-stone-800">{item.interactiveFeature}</span>
+                  </div>
+                </div>
+
+                {/* 5 Real Pages Direct Navigation Bar */}
+                <div className="mt-auto border-t border-stone-300 pt-3 flex flex-wrap items-center justify-between gap-2">
+                  <nav aria-label={`Halaman ${item.brandName}`} className="flex flex-wrap items-center gap-1.5">
                     <Link
                       href={`/demo/${item.slug}`}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-slate-950 px-2 text-xs font-semibold text-white hover:bg-blue-700 active:scale-[0.96] transition-transform duration-150 ease-out"
+                      className="inline-flex min-h-[38px] items-center bg-[#111111] px-3 text-xs font-semibold text-[#F7F6F2] hover:bg-blue-700 active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
                       Beranda
                     </Link>
                     <Link
-                      href={`/demo/${item.slug}/layanan`}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 active:scale-[0.96] transition-transform duration-150 ease-out text-center"
+                      href={`/demo/${item.slug}/tentang`}
+                      className="inline-flex min-h-[38px] items-center border border-stone-300 bg-white px-2.5 text-xs font-medium text-stone-800 hover:border-[#111111] hover:text-[#111111] active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
-                      Layanan
+                      {item.navLabels.tentang}
+                    </Link>
+                    <Link
+                      href={`/demo/${item.slug}/layanan`}
+                      className="inline-flex min-h-[38px] items-center border border-stone-300 bg-white px-2.5 text-xs font-medium text-stone-800 hover:border-[#111111] hover:text-[#111111] active:scale-[0.96] transition-transform duration-150 ease-out"
+                    >
+                      {item.navLabels.layanan}
+                    </Link>
+                    <Link
+                      href={`/demo/${item.slug}/galeri`}
+                      className="inline-flex min-h-[38px] items-center border border-stone-300 bg-white px-2.5 text-xs font-medium text-stone-800 hover:border-[#111111] hover:text-[#111111] active:scale-[0.96] transition-transform duration-150 ease-out"
+                    >
+                      {item.navLabels.galeri}
                     </Link>
                     <Link
                       href={`/demo/${item.slug}/kontak`}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 active:scale-[0.96] transition-transform duration-150 ease-out"
+                      className="inline-flex min-h-[38px] items-center border border-blue-700/40 bg-blue-50 px-2.5 text-xs font-semibold text-blue-800 hover:bg-blue-700 hover:text-white active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
-                      Pemesanan
+                      {item.navLabels.kontak}
                     </Link>
-                  </div>
+                  </nav>
                 </div>
               </article>
             ))}
-          </div>
+          </section>
         )}
       </main>
 
-      {/* Footer Resmi PT Sivilize Corp */}
-      <footer className="border-t border-slate-200 bg-slate-950 text-slate-200">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div className="space-y-1.5 max-w-2xl">
-            <div className="flex items-center gap-2 text-base font-bold text-white">
-              <Building2 className="h-5 w-5 text-blue-400" />
-              <span>PT Sivilize Corp Indonesia</span>
+      <footer className="border-t border-stone-300 bg-[#EFECE6]">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8 text-sm text-stone-700">
+          <div>
+            <div className="font-semibold text-[#111111]">PT Sivilize Corp Indonesia</div>
+            <div className="text-xs text-stone-600 mt-0.5">
+              Fatululi, Kec. Oebobo, Kota Kupang, Nusa Tenggara Timur 85111
             </div>
-            <p className="text-sm text-slate-300">
-              Kelurahan Fatululi, Kecamatan Oebobo, Kota Kupang, Nusa Tenggara Timur | NIB:
-              0207260103661
-            </p>
-            <p className="text-xs text-slate-400">
-              Portofolio desain dan rekayasa perangkat lunak web oleh PT Sivilize Corp Indonesia
-              untuk berbagai sektor bisnis dan instansi di Nusa Tenggara Timur.
-            </p>
           </div>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-6 text-xs font-medium">
             <a
-              href="https://sivilizecorp.com"
+              href="https://sivilize.space"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800 active:scale-[0.96] transition-transform duration-150 ease-out"
+              className="hover:text-blue-700 underline underline-offset-4"
             >
-              <span>Kunjungi sivilizecorp.com</span>
-              <ExternalLink className="h-4 w-4" />
+              sivilize.space
             </a>
             <a
               href="https://wa.me/6281338219957"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-500 active:scale-[0.96] transition-transform duration-150 ease-out"
+              className="hover:text-blue-700 underline underline-offset-4"
             >
-              <span>WhatsApp +62 813-3821-9957</span>
+              WhatsApp +62 813-3821-9957
             </a>
           </div>
         </div>

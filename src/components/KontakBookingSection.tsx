@@ -34,6 +34,9 @@ interface KontakBookingSectionProps {
   defaultSummary: string;
   defaultTotal?: string;
   highlights?: string[];
+  radiusClass?: string;
+  surfaceOverrideClass?: string;
+  inputOverrideClass?: string;
 }
 
 export function KontakBookingSection({
@@ -57,6 +60,9 @@ export function KontakBookingSection({
   defaultSummary,
   defaultTotal = '',
   highlights = [],
+  radiusClass,
+  surfaceOverrideClass,
+  inputOverrideClass,
 }: KontakBookingSectionProps) {
   const [draft, setDraft] = useState<BookingDraft | null>(null);
   const [orders, setOrders] = useState<ConfirmedOrder[]>([]);
@@ -102,13 +108,20 @@ export function KontakBookingSection({
     setOrders(updated);
   };
 
-  const surfaceClass = isDark
-    ? 'border-zinc-800 bg-zinc-900 text-zinc-100'
-    : 'border-slate-300 bg-white text-slate-900';
+  const resolvedRadius = radiusClass ?? 'rounded-2xl';
+  const inputRadius = radiusClass === 'rounded-none' ? 'rounded-none' : 'rounded-lg';
 
-  const inputClass = isDark
-    ? 'min-h-[44px] w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 text-base sm:text-sm text-white placeholder:text-zinc-500'
-    : 'min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-500';
+  const surfaceClass =
+    surfaceOverrideClass ??
+    (isDark
+      ? 'border-zinc-800 bg-zinc-900 text-zinc-100'
+      : 'border-slate-300 bg-white text-slate-900');
+
+  const inputClass =
+    inputOverrideClass ??
+    (isDark
+      ? `min-h-[44px] w-full ${inputRadius} border border-zinc-700 bg-zinc-950 px-3.5 text-base sm:text-sm text-white placeholder:text-zinc-500`
+      : `min-h-[44px] w-full ${inputRadius} border border-slate-300 bg-white px-3.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-500`);
 
   const mutedText = isDark ? 'text-zinc-300' : 'text-slate-700';
 
@@ -126,7 +139,7 @@ export function KontakBookingSection({
             </p>
           </div>
 
-          <div className={`rounded-2xl border p-5 space-y-3 text-sm ${surfaceClass}`}>
+          <div className={`${resolvedRadius} border p-5 space-y-3 text-sm ${surfaceClass}`}>
             <div className="flex items-start gap-2.5">
               <MapPin className="h-4 w-4 shrink-0 mt-1 text-emerald-500" />
               <div>
@@ -168,7 +181,7 @@ export function KontakBookingSection({
           </div>
 
           {/* Google Maps Embed Nyata */}
-          <div className={`rounded-2xl border overflow-hidden ${surfaceClass}`}>
+          <div className={`${resolvedRadius} border overflow-hidden ${surfaceClass}`}>
             <div className="aspect-[16/10] w-full">
               <iframe
                 title={`Peta Lokasi ${brandName}`}
@@ -197,20 +210,20 @@ export function KontakBookingSection({
         <div className="lg:col-span-7 space-y-6">
           <form
             onSubmit={handleSubmit}
-            className={`rounded-2xl border p-6 sm:p-8 space-y-4 ${surfaceClass}`}
+            className={`${resolvedRadius} border p-6 sm:p-8 space-y-4 ${surfaceClass}`}
           >
             <h2 className={`${headingFontClass} text-2xl font-bold`}>{formTitle}</h2>
 
             {draft && (
               <div
-                className={`rounded-xl border p-4 flex items-start justify-between gap-3 text-sm ${
+                className={`${inputRadius} border p-4 flex items-start justify-between gap-3 text-sm ${
                   isDark
                     ? 'border-emerald-700/60 bg-emerald-950/40 text-emerald-100'
                     : 'border-emerald-700/40 bg-emerald-50 text-emerald-950'
                 }`}
               >
                 <div>
-                  <div className="text-xs font-bold uppercase tracking-wide opacity-80">
+                  <div className="text-xs font-bold opacity-80">
                     Pilihan Layanan Terlampir
                   </div>
                   <div className="font-bold mt-0.5">{draft.itemTitle}</div>
@@ -298,17 +311,21 @@ export function KontakBookingSection({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder={notesPlaceholder}
-                className={`w-full rounded-lg border p-3 text-base sm:text-sm ${
-                  isDark
-                    ? 'border-zinc-700 bg-zinc-950 text-white placeholder:text-zinc-500'
-                    : 'border-slate-300 bg-white text-slate-900 placeholder:text-slate-500'
-                }`}
+                className={
+                  inputOverrideClass
+                    ? inputOverrideClass.replace('min-h-[44px] ', '') + ' p-3'
+                    : `w-full ${inputRadius} border p-3 text-base sm:text-sm ${
+                        isDark
+                          ? 'border-zinc-700 bg-zinc-950 text-white placeholder:text-zinc-500'
+                          : 'border-slate-300 bg-white text-slate-900 placeholder:text-slate-500'
+                      }`
+                }
               />
             </div>
 
             {justSubmittedCode && (
               <div
-                className={`rounded-xl border p-4 text-sm flex items-start gap-2.5 ${
+                className={`${inputRadius} border p-4 text-sm flex items-start gap-2.5 ${
                   isDark
                     ? 'border-emerald-600 bg-emerald-950/60 text-emerald-100'
                     : 'border-emerald-700 bg-emerald-50 text-emerald-950'
@@ -325,7 +342,7 @@ export function KontakBookingSection({
 
             <button
               type="submit"
-              className={`min-h-[48px] w-full rounded-xl px-5 text-sm font-bold text-white active:scale-[0.96] transition-transform duration-150 ease-out ${accentBgClass}`}
+              className={`min-h-[48px] w-full ${inputRadius} px-5 text-sm font-bold text-white active:scale-[0.96] transition-transform duration-150 ease-out ${accentBgClass}`}
             >
               {submitLabel}
             </button>

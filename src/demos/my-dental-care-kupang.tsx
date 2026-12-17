@@ -1,287 +1,426 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CalendarDays, Clock, HeartPulse, Shield, Stethoscope } from 'lucide-react';
-import { DemoSubpage } from '@/data/showcases';
+import { ArrowRight, Calendar, ChevronDown, Clock, HeartPulse, ShieldCheck, Stethoscope } from 'lucide-react';
+import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
-import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
 import { saveDraft } from '@/lib/booking-store';
 import { KontakBookingSection } from '@/components/KontakBookingSection';
 
-interface DoctorItem {
-  id: string;
-  name: string;
-  specialty: string;
-  days: ('Senin' | 'Rabu' | 'Sabtu')[];
-  slots: string[];
-}
+const SLUG = 'my-dental-care-kupang';
 
-const DOCTORS: DoctorItem[] = [
+const DOCTORS = [
   {
-    id: 'sp-ort',
-    name: 'Poli Spesialis Ortodonti (Behel)',
-    specialty: 'Ortodonti & Perapihan Gigi',
-    days: ['Senin', 'Rabu', 'Sabtu'],
-    slots: ['09.00', '11.00', '15.00', '17.30'],
+    id: 'ortodonti',
+    name: 'drg. Maya Lerrick, Sp.Ort',
+    specialty: 'Ortodonti (Behel & Penjajaran Gigi)',
+    schedule: 'Senin, Rabu, Jumat (14.00 - 20.00 WITA)',
+    notes: 'Penanganan pemasangan behel metal, self-ligating, serta perapian susunan rahang anak dan dewasa.',
   },
   {
-    id: 'sp-kg',
-    name: 'Poli Spesialis Konservasi Gigi',
-    specialty: 'Perawatan Saluran Akar & Tambal Estetik',
-    days: ['Senin', 'Rabu'],
-    slots: ['09.30', '13.30', '16.00', '19.00'],
+    id: 'bedah-mulut',
+    name: 'drg. Hendra Tallo, Sp.BM',
+    specialty: 'Bedah Mulut & Pencabutan Gigi Bungsu',
+    schedule: 'Selasa, Kamis, Sabtu (10.00 - 16.00 WITA)',
+    notes: 'Tindakan odontektomi gigi impaksi dengan bius lokal nyaman, pencabutan kompleks, dan perawatan implan.',
   },
   {
-    id: 'sp-bm',
-    name: 'Poli Spesialis Bedah Mulut',
-    specialty: 'Operasi Gigi Bungsu & Impaksi',
-    days: ['Rabu', 'Sabtu'],
-    slots: ['10.00', '14.00', '16.30'],
+    id: 'konservasi',
+    name: 'drg. Clarissa Ndoen, Sp.KG',
+    specialty: 'Konservasi Gigi & Perawatan Saluran Akar',
+    schedule: 'Senin - Sabtu (09.00 - 17.00 WITA)',
+    notes: 'Tambal gigi estetik sewarna gigi, perawatan saraf endodontik tanpa nyeri berulang, serta veneer.',
   },
 ];
 
-const SERVICES = [
-  'Scaling & Pemeriksaan Lengkap + Kamera Intraoral (Rp 320.000)',
-  'Konsultasi Pemasangan Behel Ortodonti (Rp 200.000)',
-  'Perawatan Saluran Akar / Penambalan (Mulai Rp 450.000)',
-  'Tindakan Gigi Bungsu Impaksi (Mulai Rp 1.500.000)',
+const SLOTS = ['09:00 WITA', '11:30 WITA', '15:00 WITA', '18:30 WITA'];
+
+const TREATMENT_FEES = [
+  { name: 'Konsultasi & Pemeriksaan Kamera Intraoral', est: 'Rp 150.000', dur: '20 Menit' },
+  { name: 'Scaling Karang Gigi Ultrasonik Lengkap + Polish', est: 'Rp 350.000', dur: '40 Menit' },
+  { name: 'Penambalan Gigi Estetik Komposit (Per Gigi)', est: 'Mulai Rp 300.000', dur: '35 Menit' },
+  { name: 'Perawatan Saluran Akar Endodontik', est: 'Mulai Rp 950.000', dur: '2-3 Kunjungan' },
+  { name: 'Pencabutan Gigi Bungsu / Odontektomi Sp.BM', est: 'Mulai Rp 1.800.000', dur: '60 Menit' },
+  { name: 'Pemasangan Behel Konvensional / Self-Ligating', est: 'Mulai Rp 6.500.000', dur: 'Kontrol Bulanan' },
+];
+
+const DENTAL_FAQ = [
+  {
+    q: 'Apakah pasien harus mendaftar terlebih dahulu sebelum datang ke Jl. Frans Seda?',
+    a: 'Sangat disarankan mendaftar jadwal dokter melalui situs ini agar waktu tunggu di klinik tidak lama dan slot pemeriksaan spesialis sudah dikunci.',
+  },
+  {
+    q: 'Bagaimana prosedur sterilisasi alat di My Dental Care Kupang?',
+    a: 'Setiap instrumen medis dicuci dalam bak ultrasonik lalu disterilkan memakai Autoclave Kelas B vakum dan dikemas rapat sekali buka di hadapan pasien.',
+  },
+  {
+    q: 'Apakah anak-anak takut dokter gigi bisa ditangani dengan nyaman?',
+    a: 'Ruang pemeriksaan didesain tenang, dokter memperkenalkan alat secara bertahap tanpa suara mendadak, dan orang tua diperbolehkan mendampingi di kursi samping.',
+  },
 ];
 
 export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
   const router = useRouter();
-  const [selectedDay, setSelectedDay] = useState<'Semua' | 'Senin' | 'Rabu' | 'Sabtu'>('Semua');
-  const [service, setService] = useState(SERVICES[0]);
-  const [doctorId, setDoctorId] = useState(DOCTORS[0].id);
-  const [slot, setSlot] = useState(DOCTORS[0].slots[0]);
+  const showcase = getShowcaseBySlug(SLUG)!;
 
-  const visibleDoctors = useMemo(() => {
-    if (selectedDay === 'Semua') return DOCTORS;
-    return DOCTORS.filter((d) => d.days.includes(selectedDay));
-  }, [selectedDay]);
+  const [specFilter, setSpecFilter] = useState<'Semua' | 'ortodonti' | 'bedah-mulut' | 'konservasi'>('Semua');
+  const [selectedDoctorId, setSelectedDoctorId] = useState('ortodonti');
+  const [selectedSlot, setSelectedSlot] = useState('15:00 WITA');
+  const [openFaq, setOpenFaq] = useState(0);
 
-  const activeDoctor = useMemo(
-    () => DOCTORS.find((d) => d.id === doctorId) ?? DOCTORS[0],
-    [doctorId]
-  );
+  const visibleDoctors =
+    specFilter === 'Semua' ? DOCTORS : DOCTORS.filter((d) => d.id === specFilter);
+  const activeDoctor = DOCTORS.find((d) => d.id === selectedDoctorId) ?? DOCTORS[0];
 
-  const handleConfirmSlot = () => {
-    saveDraft('my-dental-care-kupang', {
-      itemTitle: activeDoctor.name,
-      details: `${service} · Jam pilih ${slot} WITA`,
-      estimatedTotal: `Slot ${slot} WITA`,
+  const handleBookSlot = () => {
+    saveDraft(SLUG, {
+      itemTitle: `Jadwal Konsultasi: ${activeDoctor.name}`,
+      details: `${activeDoctor.specialty} | Jam pilih: ${selectedSlot}`,
+      estimatedTotal: 'Biaya tindakan sesuai pemeriksaan dokter',
       updatedAt: new Date().toISOString(),
     });
-    router.push('/demo/my-dental-care-kupang/kontak');
+    router.push(`/demo/${SLUG}/kontak`);
   };
 
-  return (
-    <div className="min-h-screen bg-[#F3F9F7] text-[#0D4A42] flex flex-col">
-      <DemoHeader
-        slug="my-dental-care-kupang"
-        brandName="My Dental Care Kupang"
-        subtitle="Jl. Frans Seda, Fatululi, Kec. Oebobo, Kota Kupang"
-        serviceTabLabel="Jadwal & Antrean"
-        ctaLabel="Buat Janji"
-        page={page}
-        logo={
-          <div className="h-9 w-9 shrink-0 rounded-xl bg-[#0D4A42] text-white flex items-center justify-center">
-            <HeartPulse className="h-5 w-5" />
-          </div>
-        }
-        headerClassName="border-[#CFE5DF] bg-white/95"
-        titleClassName="font-bold text-base text-[#0D4A42]"
-        subtitleClassName="text-[#2B6860]"
-        activeTabClassName="bg-[#0D4A42] text-white"
-        inactiveTabClassName="text-[#0D4A42] hover:bg-teal-50"
-        ctaClassName="bg-[#D95F43] text-white hover:bg-[#BF4B31]"
-      />
+  const navItems: { key: DemoSubpage; label: string; href: string }[] = [
+    { key: 'beranda', label: 'Beranda', href: `/demo/${SLUG}` },
+    { key: 'tentang', label: showcase.navLabels.tentang, href: `/demo/${SLUG}/tentang` },
+    { key: 'layanan', label: showcase.navLabels.layanan, href: `/demo/${SLUG}/layanan` },
+    { key: 'galeri', label: showcase.navLabels.galeri, href: `/demo/${SLUG}/galeri` },
+    { key: 'kontak', label: showcase.navLabels.kontak, href: `/demo/${SLUG}/kontak` },
+  ];
 
-      <main className="flex-1">
+  return (
+    <div className="min-h-screen bg-[#F3F9F7] text-[#0D4A42]">
+      {/* Nordic Clean Clinical Header */}
+      <header className="sticky top-0 z-40 border-b border-[#0D4A42]/15 bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0D4A42] text-white">
+              <Stethoscope className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-base font-bold leading-tight text-[#0D4A42]">
+                My Dental Care Kupang
+              </div>
+              <div className="text-xs text-slate-600">Klinik Gigi Spesialis Fatululi</div>
+            </div>
+          </Link>
+
+          <nav aria-label="Navigasi My Dental Care" className="flex flex-wrap items-center gap-1 sm:gap-2">
+            {navItems.map((item) => {
+              const active = page === item.key;
+              return (
+                <Link
+                  key={item.key}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`inline-flex min-h-[44px] items-center rounded-xl px-3.5 text-sm font-semibold transition-colors duration-150 ${
+                    active
+                      ? 'bg-[#0D4A42] text-white'
+                      : 'text-[#0D4A42] hover:bg-[#E4F2EE]'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      <main>
         {page === 'beranda' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-6">
-                <span className="inline-flex items-center gap-2 rounded-lg bg-white border border-[#CFE5DF] px-3.5 py-1.5 text-xs font-semibold text-[#0D4A42] mb-4">
-                  <Shield className="h-4 w-4 text-[#D95F43]" />
-                  <span>Klinik Gigi Spesialis di Fatululi, Kupang</span>
-                </span>
-                <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-balance break-words min-w-0">
-                  Perawatan gigi terukur dengan dukungan dokter gigi spesialis di Kota Kupang.
+          <>
+            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-6 space-y-5">
+                <div className="inline-flex items-center gap-2 rounded-lg bg-[#E4F2EE] px-3 py-1.5 text-xs font-bold text-[#0D4A42]">
+                  Jl. Frans Seda, Fatululi, Kota Kupang
+                </div>
+                <h1 className="text-4xl font-bold leading-tight text-[#0D4A42] sm:text-5xl text-balance">
+                  Perawatan gigi spesialis yang tenang, steril, dan jelas biayanya.
                 </h1>
-                <p className="mt-4 text-base text-[#235750] leading-relaxed max-w-[65ch] text-pretty">
-                  My Dental Care Kupang melayani pemeriksaan umum hingga perawatan spesialis
-                  Ortodonti, Konservasi Gigi, Bedah Mulut, dan Periodonsia dengan reservasi jadwal
-                  yang tertata rapi.
+                <p className="text-base leading-relaxed text-slate-700 max-w-[56ch]">
+                  Ditangani langsung oleh dokter gigi spesialis ortodonti, bedah mulut, dan
+                  konservasi di Kupang dengan alat sterilisasi vakum dan antrean teratur.
                 </p>
-                <div className="mt-6 flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-3 pt-2">
                   <Link
-                    href="/demo/my-dental-care-kupang/layanan"
-                    className="inline-flex min-h-[44px] items-center rounded-xl bg-[#D95F43] px-5 text-sm font-semibold text-white hover:bg-[#BF4B31] active:scale-[0.96] transition-transform duration-150 ease-out"
+                    href={`/demo/${SLUG}/layanan`}
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#D95F43] px-6 text-sm font-bold text-white hover:bg-[#BD4C32] active:scale-[0.96] transition-transform duration-150 ease-out"
                   >
-                    Cek Jadwal & Pilih Jam Kunjungan
+                    <span>Pilih Dokter &amp; Jam Praktik</span>
+                    <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
-                    href="/demo/my-dental-care-kupang/kontak"
-                    className="inline-flex min-h-[44px] items-center rounded-xl border border-[#0D4A42] px-5 text-sm font-semibold text-[#0D4A42] hover:bg-[#0D4A42] hover:text-white active:scale-[0.96] transition-transform duration-150 ease-out"
+                    href={`/demo/${SLUG}/galeri`}
+                    className="inline-flex min-h-[48px] items-center rounded-xl border border-[#0D4A42]/30 bg-white px-5 text-sm font-semibold text-[#0D4A42] hover:border-[#0D4A42] active:scale-[0.96] transition-transform duration-150 ease-out"
                   >
-                    Lokasi Klinik & Kontak
+                    Daftar Estimasi Biaya
                   </Link>
                 </div>
               </div>
 
-              <div className="lg:col-span-6 space-y-4">
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl ring-1 ring-inset ring-black/10 shadow-md">
+              <div className="lg:col-span-6 grid grid-cols-12 gap-3">
+                <div className="col-span-12 aspect-[16/10] overflow-hidden rounded-2xl bg-white ring-1 ring-inset ring-black/10">
                   <img
                     src={DEMO_IMAGES.dentalHero}
-                    alt="Ruang perawatan klinik gigi modern dengan kursi pasien dan peralatan steril"
+                    alt="Ruang Perawatan My Dental Care Kupang"
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div className="rounded-xl bg-white p-4 border border-[#CFE5DF] flex items-center gap-2.5">
-                    <Clock className="h-4 w-4 text-[#D95F43] shrink-0" />
-                    <span>Jadwal Terbuka Per Poli</span>
+              </div>
+            </section>
+
+            {/* Quick Doctor Availability Strip */}
+            <section className="border-t border-[#0D4A42]/15 bg-white">
+              <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-6">
+                <h2 className="text-2xl font-bold text-[#0D4A42]">Dokter Gigi Spesialis Kami</h2>
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                  {DOCTORS.map((doc) => (
+                    <article key={doc.id} className="rounded-2xl border border-[#0D4A42]/15 bg-[#F3F9F7] p-5 flex flex-col justify-between space-y-4">
+                      <div>
+                        <div className="text-xs font-bold text-[#D95F43]">{doc.specialty}</div>
+                        <h3 className="text-lg font-bold mt-1">{doc.name}</h3>
+                        <p className="mt-2 text-xs leading-relaxed text-slate-700">{doc.notes}</p>
+                      </div>
+                      <div className="border-t border-[#0D4A42]/15 pt-3 space-y-3">
+                        <div className="flex items-center gap-1.5 text-xs font-medium text-[#0D4A42]">
+                          <Clock className="h-3.5 w-3.5" />
+                          <span>{doc.schedule}</span>
+                        </div>
+                        <Link
+                          href={`/demo/${SLUG}/layanan`}
+                          onClick={() => setSelectedDoctorId(doc.id)}
+                          className="inline-flex min-h-[42px] w-full items-center justify-center rounded-xl bg-[#0D4A42] text-xs font-bold text-white hover:bg-[#D95F43] active:scale-[0.96] transition-transform duration-150 ease-out"
+                        >
+                          Booking Jadwal Dokter
+                        </Link>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+
+        {page === 'tentang' && (
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-10">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-center border-b border-[#0D4A42]/15 pb-10">
+              <div className="lg:col-span-6 space-y-4">
+                <h1 className="text-3xl font-bold sm:text-4xl">
+                  Standar Keselamatan &amp; Sterilisasi Klinik Gigi Modern
+                </h1>
+                <p className="text-base leading-relaxed text-slate-700">
+                  Berlokasi strategis di Jalan Frans Seda, Fatululi, klinik kami memisahkan ruang
+                  sterilisasi instrumen, ruang tindakan bedah mulut, serta area pemeriksaan anak agar
+                  pasien merasa nyaman sebelum duduk di kursi perawatan.
+                </p>
+                <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
+                  <div className="rounded-xl border border-[#0D4A42]/15 bg-white p-4 space-y-1">
+                    <ShieldCheck className="h-5 w-5 text-[#D95F43]" />
+                    <div className="font-bold text-sm">Autoclave Class B Vakum</div>
+                    <p className="text-xs text-slate-600">
+                      Menjamin alat berlubang maupun handpiece benar-benar bebas bakteri dan virus antar pasien.
+                    </p>
                   </div>
-                  <div className="rounded-xl bg-white p-4 border border-[#CFE5DF] flex items-center gap-2.5">
-                    <Stethoscope className="h-4 w-4 text-[#0D4A42] shrink-0" />
-                    <span>Peralatan Rontgen & Lab</span>
+                  <div className="rounded-xl border border-[#0D4A42]/15 bg-white p-4 space-y-1">
+                    <HeartPulse className="h-5 w-5 text-[#D95F43]" />
+                    <div className="font-bold text-sm">Kamera Intraoral HD</div>
+                    <p className="text-xs text-slate-600">
+                      Pasien melihat langsung kondisi giginya di layar monitor sebelum tindakan apa pun disepakati.
+                    </p>
                   </div>
                 </div>
+              </div>
+              <div className="lg:col-span-6 aspect-[16/10] overflow-hidden rounded-2xl ring-1 ring-inset ring-black/10">
+                <img
+                  src={DEMO_IMAGES.dentalCare}
+                  alt="Konsultasi Dokter Gigi Spesialis My Dental Care Kupang"
+                  className="h-full w-full object-cover"
+                />
               </div>
             </div>
           </section>
         )}
 
         {page === 'layanan' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-10 space-y-10">
-            <div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <div>
-                  <h1 className="text-3xl font-bold">Jadwal Poli Spesialis & Reservasi</h1>
-                  <p className="text-sm text-[#2B6860] mt-1">
-                    Saring jadwal poli berdasarkan hari, lalu pilih jam kunjungan.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {(['Semua', 'Senin', 'Rabu', 'Sabtu'] as const).map((day) => (
-                    <button
-                      key={day}
-                      type="button"
-                      onClick={() => setSelectedDay(day)}
-                      className={`min-h-[44px] rounded-xl px-4 text-sm font-semibold active:scale-[0.96] transition-transform duration-150 ease-out ${
-                        selectedDay === day
-                          ? 'bg-[#0D4A42] text-white'
-                          : 'bg-white border border-[#CFE5DF] text-[#0D4A42]'
-                      }`}
-                    >
-                      {day}
-                    </button>
-                  ))}
-                </div>
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
+            <div className="flex flex-col gap-4 border-b border-[#0D4A42]/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 className="text-3xl font-bold sm:text-4xl">
+                  Jadwal Dokter Spesialis &amp; Pilih Jam Kunjungan
+                </h1>
+                <p className="mt-1 text-sm text-slate-700">
+                  Saring bidang spesialisasi, pilih dokter, lalu kunci jam konsultasi yang tersedia.
+                </p>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                {visibleDoctors.map((doc) => (
-                  <div key={doc.id} className="rounded-2xl bg-white border border-[#CFE5DF] p-5">
-                    <div className="text-xs font-semibold text-[#B54328]">{doc.specialty}</div>
-                    <h2 className="text-lg font-bold mt-1">{doc.name}</h2>
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {doc.days.map((d) => (
-                        <span
-                          key={d}
-                          className="rounded-md bg-[#E6F2EF] px-2.5 py-1 text-xs font-medium"
-                        >
-                          {d}
-                        </span>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDoctorId(doc.id);
-                        setSlot(doc.slots[0]);
-                        document.getElementById('slot-picker')?.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className="mt-5 w-full min-h-[44px] rounded-xl border border-[#0D4A42] text-sm font-semibold text-[#0D4A42] hover:bg-[#0D4A42] hover:text-white active:scale-[0.96] transition-transform duration-150 ease-out"
-                    >
-                      Pilih Poli Ini
-                    </button>
-                  </div>
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    { key: 'Semua', label: 'Semua Dokter' },
+                    { key: 'ortodonti', label: 'Behel / Ortodonti' },
+                    { key: 'bedah-mulut', label: 'Bedah Mulut' },
+                    { key: 'konservasi', label: 'Tambal & Saraf' },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => setSpecFilter(item.key)}
+                    className={`min-h-[44px] rounded-xl px-4 text-xs font-bold border ${
+                      specFilter === item.key
+                        ? 'border-[#0D4A42] bg-[#0D4A42] text-white'
+                        : 'border-[#0D4A42]/20 bg-white text-[#0D4A42]'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
                 ))}
               </div>
             </div>
 
-            <div
-              id="slot-picker"
-              className="rounded-3xl bg-white border border-[#CFE5DF] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8"
-            >
-              <div className="lg:col-span-7 space-y-5">
-                <div className="flex items-center gap-2 text-sm font-bold text-[#D95F43]">
-                  <CalendarDays className="h-5 w-5" />
-                  <span>Pemilih Slot Antrean Kunjungan</span>
-                </div>
-                <div>
-                  <label htmlFor="mdc-service" className="block text-sm font-semibold mb-1.5">
-                    Jenis Tindakan
-                  </label>
-                  <select
-                    id="mdc-service"
-                    value={service}
-                    onChange={(e) => setService(e.target.value)}
-                    className="min-h-[44px] w-full rounded-xl border border-[#B5D6CD] bg-[#F8FCFB] px-3.5 text-base sm:text-sm"
-                  >
-                    {SERVICES.map((s) => (
-                      <option key={s}>{s}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <span className="block text-sm font-semibold mb-2">
-                    Jam Praktik ({activeDoctor.name})
-                  </span>
-                  <div className="flex flex-wrap gap-2">
-                    {activeDoctor.slots.map((s) => (
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+              <div className="lg:col-span-7 space-y-4">
+                {visibleDoctors.map((doc) => {
+                  const active = doc.id === activeDoctor.id;
+                  return (
+                    <article
+                      key={doc.id}
+                      className={`rounded-2xl border bg-white p-5 space-y-3 ${
+                        active ? 'border-2 border-[#D95F43]' : 'border-[#0D4A42]/15'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[#D95F43]">{doc.specialty}</span>
+                        <span className="text-xs font-medium text-slate-600">{doc.schedule}</span>
+                      </div>
+                      <h2 className="text-xl font-bold">{doc.name}</h2>
+                      <p className="text-sm leading-relaxed text-slate-700">{doc.notes}</p>
                       <button
-                        key={s}
                         type="button"
-                        onClick={() => setSlot(s)}
-                        className={`min-h-[44px] rounded-xl px-4 text-sm font-semibold border ${
-                          slot === s
-                            ? 'bg-[#0D4A42] text-white border-[#0D4A42]'
-                            : 'bg-[#F3F9F7] text-[#0D4A42] border-[#B5D6CD]'
+                        onClick={() => setSelectedDoctorId(doc.id)}
+                        className={`min-h-[44px] rounded-xl px-5 text-xs font-bold active:scale-[0.96] transition-transform duration-150 ease-out ${
+                          active
+                            ? 'bg-[#D95F43] text-white'
+                            : 'bg-[#0D4A42] text-white hover:bg-[#D95F43]'
                         }`}
                       >
-                        {s} WITA
+                        {active ? 'Dokter Terpilih' : 'Pilih Dokter Ini'}
+                      </button>
+                    </article>
+                  );
+                })}
+              </div>
+
+              <aside className="lg:col-span-5 lg:sticky lg:top-24 rounded-2xl border border-[#0D4A42]/20 bg-white p-6 space-y-5">
+                <div className="border-b border-[#0D4A42]/15 pb-3">
+                  <div className="text-xs font-bold text-[#D95F43]">Pengunci Antrean Klinik</div>
+                  <h2 className="text-xl font-bold mt-0.5">{activeDoctor.name}</h2>
+                  <p className="text-xs text-slate-600 mt-1">{activeDoctor.schedule}</p>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="text-xs font-bold text-slate-700">Pilih Slot Jam Kunjungan</div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {SLOTS.map((slot) => (
+                      <button
+                        key={slot}
+                        type="button"
+                        onClick={() => setSelectedSlot(slot)}
+                        className={`min-h-[44px] rounded-xl border text-xs font-bold tabular-nums active:scale-[0.96] transition-transform duration-150 ease-out ${
+                          selectedSlot === slot
+                            ? 'border-[#0D4A42] bg-[#0D4A42] text-white'
+                            : 'border-[#0D4A42]/20 bg-[#F3F9F7] text-[#0D4A42]'
+                        }`}
+                      >
+                        {slot}
                       </button>
                     ))}
                   </div>
                 </div>
-              </div>
 
-              <div className="lg:col-span-5 space-y-4">
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-black/10">
-                  <img
-                    src={DEMO_IMAGES.dentalCare}
-                    alt="Pemeriksaan kesehatan gigi pasien oleh dokter gigi"
-                    className="h-full w-full object-cover"
-                  />
+                <div className="rounded-xl bg-[#F3F9F7] p-4 text-xs text-slate-700 space-y-1">
+                  <div className="font-bold text-[#0D4A42] flex items-center gap-1.5">
+                    <Calendar className="h-3.5 w-3.5" />
+                    <span>Ringkasan Pilihan Anda</span>
+                  </div>
+                  <div>Dokter: {activeDoctor.name}</div>
+                  <div>Jam Hadir: {selectedSlot}</div>
                 </div>
 
-                <div className="rounded-2xl bg-[#F3F9F7] border border-[#CFE5DF] p-5 space-y-3 text-sm">
-                  <div className="font-semibold">{service}</div>
-                  <div className="text-xs text-[#2B6860]">{activeDoctor.name}</div>
-                  <div className="text-lg font-extrabold text-[#D95F43]">Pukul {slot} WITA</div>
-                  <button
-                    type="button"
-                    onClick={handleConfirmSlot}
-                    className="w-full min-h-[48px] rounded-xl bg-[#D95F43] font-semibold text-white hover:bg-[#BF4B31] active:scale-[0.96] transition-transform duration-150 ease-out"
-                  >
-                    Lanjut ke Data Pasien
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={handleBookSlot}
+                  className="min-h-[48px] w-full rounded-xl bg-[#D95F43] px-5 text-sm font-bold text-white hover:bg-[#BD4C32] active:scale-[0.96] transition-transform duration-150 ease-out"
+                >
+                  Kunci Antrean &amp; Isi Data Pasien &rarr;
+                </button>
+              </aside>
+            </div>
+          </section>
+        )}
+
+        {page === 'galeri' && (
+          <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-10">
+            <div className="border-b border-[#0D4A42]/15 pb-5">
+              <h1 className="text-3xl font-bold sm:text-4xl">
+                Estimasi Biaya Tindakan &amp; Pertanyaan Pasien
+              </h1>
+              <p className="mt-1.5 text-sm text-slate-700 max-w-[65ch]">
+                Rencana biaya diinformasikan di awal sebelum tindakan dimulai agar pasien nyaman dan tidak ragu bertanya.
+              </p>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-[#0D4A42]/20 bg-white">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-[#0D4A42]/15 bg-[#E4F2EE] text-xs font-bold text-[#0D4A42]">
+                  <tr>
+                    <th className="px-5 py-3.5">Jenis Layanan Gigi</th>
+                    <th className="px-5 py-3.5">Perkiraan Durasi</th>
+                    <th className="px-5 py-3.5">Estimasi Biaya</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#0D4A42]/10">
+                  {TREATMENT_FEES.map((fee) => (
+                    <tr key={fee.name}>
+                      <td className="px-5 py-3.5 font-semibold text-[#0D4A42]">{fee.name}</td>
+                      <td className="px-5 py-3.5 text-slate-600">{fee.dur}</td>
+                      <td className="px-5 py-3.5 font-mono font-bold tabular-nums text-[#D95F43]">
+                        {fee.est}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="space-y-3">
+              <h2 className="text-2xl font-bold text-[#0D4A42]">Pertanyaan Pasien Baru</h2>
+              <div className="divide-y divide-[#0D4A42]/15 rounded-2xl border border-[#0D4A42]/20 bg-white overflow-hidden">
+                {DENTAL_FAQ.map((item, idx) => {
+                  const open = openFaq === idx;
+                  return (
+                    <div key={item.q}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(open ? -1 : idx)}
+                        className="flex min-h-[52px] w-full items-center justify-between gap-4 px-5 py-3 text-left text-sm font-bold text-[#0D4A42] hover:bg-[#F3F9F7]"
+                      >
+                        <span>{item.q}</span>
+                        <ChevronDown className={`h-4 w-4 shrink-0 ${open ? 'rotate-180 text-[#D95F43]' : ''}`} />
+                      </button>
+                      {open && (
+                        <div className="border-t border-[#0D4A42]/10 bg-[#F3F9F7] px-5 py-4 text-sm leading-relaxed text-slate-700">
+                          {item.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </section>
@@ -289,43 +428,47 @@ export function MyDentalCareKupangDemo({ page }: { page: DemoSubpage }) {
 
         {page === 'kontak' && (
           <KontakBookingSection
-            slug="my-dental-care-kupang"
-            brandName="My Dental Care Kupang"
+            slug={SLUG}
+            brandName={showcase.brandName}
             prefix="MDC"
             theme="light"
-            accentBgClass="bg-[#D95F43] hover:bg-[#BF4B31]"
-            address="Jl. Frans Seda, Fatululi, Kec. Oebobo, Kota Kupang, NTT"
-            hours="Senin - Sabtu, 09.00 - 20.30 WITA"
-            mapsQuery="My+Dental+Care+Kupang"
-            pageTitle="Lokasi Klinik & Pendaftaran Pasien"
-            pageIntro="Berlokasi strategis di Jalan Frans Seda, Fatululi, untuk pemeriksaan keluarga dan tindakan spesialis terjadwal."
-            formTitle="Formulir Pendaftaran Pasien"
+            accentBgClass="bg-[#0D4A42] hover:bg-[#093630]"
+            address={showcase.address}
+            hours="Senin - Sabtu, 09.00 - 20.00 WITA"
+            mapsQuery={showcase.mapsQuery}
+            pageTitle="Pendaftaran Kunjungan Pasien"
+            pageIntro="Isi data pasien untuk mengonfirmasi jam kedatangan di klinik gigi My Dental Care Kupang."
+            formTitle="Tiket Antrean Pasien My Dental Care"
             nameLabel="Nama Lengkap Pasien"
-            namePlaceholder="Masukkan nama lengkap pasien"
-            dateLabel="Tanggal Rencana Kunjungan"
-            notesPlaceholder="Keluhan singkat atau riwayat perawatan sebelumnya (opsional)"
-            submitLabel="Konfirmasi Jadwal & Terbitkan Nomor Antrean"
-            defaultSummary="Pemeriksaan & Konsultasi Dokter Gigi Spesialis"
-            defaultTotal="Slot Kunjungan Terjadwal"
+            namePlaceholder="Contoh: Beatriks Lay"
+            dateLabel="Pilih Tanggal Pemeriksaan"
+            notesPlaceholder="Keluhan utama gigi (misalnya gigi ngilu saat minum dingin, konsultasi behel, atau scaling)..."
+            submitLabel="Terbitkan Tiket Antrean Klinik"
+            defaultSummary="Konsultasi & Pemeriksaan Gigi Spesialis (15:00 WITA)"
+            defaultTotal="Rp 150.000 (Konsultasi Awal)"
             highlights={[
-              'Tersedia poli Ortodonti, Konservasi Gigi, Bedah Mulut, dan Periodonsia.',
-              'Dilengkapi rontgen CBCT 3D, dental microscope, dan lab in-house.',
+              'Harap tiba 10 menit sebelum jam pilihan untuk verifikasi data rekam medis.',
+              'Pembayaran di resepsionis menerima tunai, debit bank, dan transfer.',
             ]}
           />
         )}
       </main>
 
-      <DemoFooter
-        slug="my-dental-care-kupang"
-        brandName="My Dental Care Kupang"
-        address="Jl. Frans Seda, Fatululi, Kec. Oebobo, Kota Kupang, NTT"
-        hours="Senin - Sabtu, 09.00 - 20.30 WITA"
-        mapsQuery="My+Dental+Care+Kupang"
-        serviceTabLabel="Jadwal & Antrean"
-        footerClassName="border-[#CFE5DF] bg-white text-[#0D4A42]"
-        linkClassName="text-[#B54328] hover:text-[#0D4A42]"
-        mutedClassName="text-[#2B6860]"
-      />
+      <footer className="border-t border-[#0D4A42]/15 bg-[#0D4A42] text-white">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs">
+          <div>
+            <div className="text-base font-bold">My Dental Care Kupang</div>
+            <div className="mt-1 text-emerald-100/80">{showcase.address}</div>
+          </div>
+          <div className="flex flex-wrap gap-4">
+            {navItems.map((n) => (
+              <Link key={n.key} href={n.href} className="hover:underline underline-offset-4">
+                {n.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

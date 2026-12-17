@@ -1,356 +1,479 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Calculator, Home, KeyRound, MapPin } from 'lucide-react';
-import { DemoSubpage } from '@/data/showcases';
+import { ArrowRight, CheckSquare, Home, ShieldCheck, Square } from 'lucide-react';
+import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
-import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
 import { saveDraft } from '@/lib/booking-store';
 import { KontakBookingSection } from '@/components/KontakBookingSection';
 
+const SLUG = 'perumahan-eza-jaya';
+
 interface HouseUnit {
-  id: 'subsidi' | 'komersial36' | 'klaster60';
+  id: string;
+  cluster: 'Subsidi FLPP' | 'Komersial';
   name: string;
-  cluster: string;
-  specs: string;
+  typeSize: string;
   price: number;
+  dpMinPercent: number;
+  rateAnnual: number;
   image: string;
+  specs: string;
 }
 
 const UNITS: HouseUnit[] = [
   {
-    id: 'subsidi',
-    name: 'Tipe 36 / 90 Hunian Subsidi',
-    cluster: 'Area Kupang Barat & Maulafa',
-    specs: '2 Kamar Tidur | 1 Kamar Mandi | Carport',
+    id: 'tipe-36',
+    cluster: 'Subsidi FLPP',
+    name: 'Klaster Timor Asri Tipe 36/84',
+    typeSize: 'LB 36 m2 / LT 84 m2 | 2 Kamar Tidur',
     price: 185000000,
+    dpMinPercent: 5,
+    rateAnnual: 5.0,
+    image: DEMO_IMAGES.ezaHero,
+    specs: 'Pondasi batu karang, dinding bata ringan plester aci, listrik 1.300 VA, sumur bor bersih komunal.',
+  },
+  {
+    id: 'tipe-45',
+    cluster: 'Komersial',
+    name: 'Klaster Eza Residence Tipe 45/105',
+    typeSize: 'LB 45 m2 / LT 105 m2 | 2 Kamar + Carport',
+    price: 385000000,
+    dpMinPercent: 10,
+    rateAnnual: 7.25,
     image: DEMO_IMAGES.ezaHouse2,
+    specs: 'Granit 60x60 cm, rangka atap baja ringan spandek pasir, kloset duduk, kanopi carport depan.',
   },
   {
-    id: 'komersial36',
-    name: 'Tipe 45 / 105 Komersial',
-    cluster: 'Klaster Penfui Timur',
-    specs: '2 Kamar Tidur | 1 Kamar Mandi | Halaman Belakang',
-    price: 465000000,
+    id: 'tipe-60',
+    cluster: 'Komersial',
+    name: 'Klaster Grand Eza Tipe 60/120',
+    typeSize: 'LB 60 m2 / LT 120 m2 | 3 Kamar + Ruang Taman',
+    price: 525000000,
+    dpMinPercent: 15,
+    rateAnnual: 7.25,
     image: DEMO_IMAGES.ezaHero,
-  },
-  {
-    id: 'klaster60',
-    name: 'Tipe 60 / 120 Sudut Taman',
-    cluster: 'Klaster Utama Kota Kupang',
-    specs: '3 Kamar Tidur | 2 Kamar Mandi | Teras Teduh',
-    price: 685000000,
-    image: DEMO_IMAGES.ezaHero,
+    specs: 'Plafon gypsum drop ceiling, 2 kamar mandi, pagar depan minimalis terpasang, sertifikat SHM pecah.',
   },
 ];
 
-function formatIDR(v: number) {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(v);
+const BUILDING_SPECS = [
+  { label: 'Pondasi Struktur', subsidi: 'Batu Karang Kokoh + Sloof Beton', komersial: 'Batu Karang + Footplat Sudut' },
+  { label: 'Dinding', subsidi: 'Batako Press Plester Aci Halus', komersial: 'Bata Ringan Hebel + Cat Tahan Cuaca' },
+  { label: 'Lantai Utama', subsidi: 'Keramik 40 x 40 cm', komersial: 'Homogeneous Tile Granit 60 x 60 cm' },
+  { label: 'Status Legalitas', subsidi: 'SHM & PBG/IMB Terbit Per Kavling', komersial: 'SHM Pecah Siap Balik Nama Bank' },
+];
+
+const KPR_DOCS = [
+  'Fotokopi e-KTP Pemohon & Pasangan (serta Kartu Keluarga terbaru)',
+  'Slip Gaji 3 Bulan Terakhir atau Surat Keterangan Usaha & Rekening Koran 6 Bulan',
+  'NPWP Pribadi & SPT Tahunan PPh 21',
+  'Pas Foto 3x4 dan Surat Keterangan Belum Memiliki Rumah (khusus FLPP)',
+];
+
+function formatRp(n: number) {
+  return `Rp ${Math.round(n).toLocaleString('id-ID')}`;
 }
 
 export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
   const router = useRouter();
-  const [filterUnit, setFilterUnit] = useState<'all' | HouseUnit['id']>('all');
-  const [calcUnitId, setCalcUnitId] = useState<HouseUnit['id']>('komersial36');
-  const [dpPercent, setDpPercent] = useState(15);
-  const [tenorYears, setTenorYears] = useState(15);
-  const [interestRate, setInterestRate] = useState(5.0);
+  const showcase = getShowcaseBySlug(SLUG)!;
 
-  const visibleUnits = useMemo(() => {
-    if (filterUnit === 'all') return UNITS;
-    return UNITS.filter((u) => u.id === filterUnit);
-  }, [filterUnit]);
+  const [clusterFilter, setClusterFilter] = useState<'Semua' | 'Subsidi FLPP' | 'Komersial'>('Semua');
+  const [selectedId, setSelectedId] = useState('tipe-36');
+  const [tenorYears, setTenorYears] = useState<10 | 15 | 20>(15);
+  const [checkedDocs, setCheckedDocs] = useState<Record<string, boolean>>({});
 
-  const selectedUnit = useMemo(
-    () => UNITS.find((u) => u.id === calcUnitId) ?? UNITS[1],
-    [calcUnitId]
-  );
+  const visibleUnits =
+    clusterFilter === 'Semua' ? UNITS : UNITS.filter((u) => u.cluster === clusterFilter);
+  const activeUnit = UNITS.find((u) => u.id === selectedId) ?? UNITS[0];
 
-  const kpr = useMemo(() => {
-    const dpAmount = Math.round((selectedUnit.price * dpPercent) / 100);
-    const principal = selectedUnit.price - dpAmount;
-    const r = interestRate / 100 / 12;
-    const n = tenorYears * 12;
-    const monthly =
-      r === 0 ? principal / n : (principal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
-    return { dpAmount, principal, monthly: Math.round(monthly) };
-  }, [selectedUnit, dpPercent, tenorYears, interestRate]);
+  const dpAmount = (activeUnit.price * activeUnit.dpMinPercent) / 100;
+  const principal = activeUnit.price - dpAmount;
+  const monthlyRate = activeUnit.rateAnnual / 100 / 12;
+  const months = tenorYears * 12;
+  const monthlyInstallment =
+    (principal * (monthlyRate * Math.pow(1 + monthlyRate, months))) /
+    (Math.pow(1 + monthlyRate, months) - 1);
 
-  const handleBookSurvey = () => {
-    saveDraft('perumahan-eza-jaya', {
-      itemTitle: `Survei & Pengajuan KPR: ${selectedUnit.name}`,
-      details: `DP ${dpPercent}% (${formatIDR(kpr.dpAmount)}) · Tenor ${tenorYears} Tahun · Bunga ${interestRate}%`,
-      estimatedTotal: `${formatIDR(kpr.monthly)} / bulan`,
-      updatedAt: new Date().toISOString(),
-    });
-    router.push('/demo/perumahan-eza-jaya/kontak');
+  const toggleDoc = (doc: string) => {
+    setCheckedDocs((prev) => ({ ...prev, [doc]: !prev[doc] }));
   };
 
-  return (
-    <div className="min-h-screen bg-[#F2F1EE] text-[#1B3B2B] flex flex-col">
-      <DemoHeader
-        slug="perumahan-eza-jaya"
-        brandName="Perumahan Eza Jaya Kupang"
-        subtitle="Hunian Keluarga Subsidi & Komersial Kupang"
-        serviceTabLabel="Klaster & KPR"
-        ctaLabel="Ajukan Survei"
-        page={page}
-        logo={
-          <div className="h-9 w-9 shrink-0 rounded-lg bg-[#1B3B2B] text-[#F2F1EE] flex items-center justify-center">
-            <Home className="h-5 w-5" />
-          </div>
-        }
-        headerClassName="border-[#DCD9D0] bg-[#F2F1EE]/95"
-        titleClassName="font-syne font-bold text-base text-[#1B3B2B]"
-        subtitleClassName="text-[#436152]"
-        activeTabClassName="bg-[#1B3B2B] text-white"
-        inactiveTabClassName="text-[#1B3B2B] hover:bg-stone-200"
-        ctaClassName="bg-[#9E7630] text-white hover:bg-[#826024]"
-      />
+  const readyDocsCount = Object.values(checkedDocs).filter(Boolean).length;
 
-      <main className="flex-1">
+  const handleBookSurvey = () => {
+    saveDraft(SLUG, {
+      itemTitle: `Survei Unit ${activeUnit.name}`,
+      details: `Skema ${activeUnit.cluster} | Uang Muka ${activeUnit.dpMinPercent}% (${formatRp(
+        dpAmount
+      )}) | Tenor ${tenorYears} Tahun`,
+      estimatedTotal: `Estimasi ${formatRp(monthlyInstallment)} / bulan`,
+      updatedAt: new Date().toISOString(),
+    });
+    router.push(`/demo/${SLUG}/kontak`);
+  };
+
+  const navItems: { key: DemoSubpage; label: string; href: string }[] = [
+    { key: 'beranda', label: 'Beranda', href: `/demo/${SLUG}` },
+    { key: 'tentang', label: showcase.navLabels.tentang, href: `/demo/${SLUG}/tentang` },
+    { key: 'layanan', label: showcase.navLabels.layanan, href: `/demo/${SLUG}/layanan` },
+    { key: 'galeri', label: showcase.navLabels.galeri, href: `/demo/${SLUG}/galeri` },
+    { key: 'kontak', label: showcase.navLabels.kontak, href: `/demo/${SLUG}/kontak` },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#F2F1EE] text-[#1B3B2B]">
+      {/* Architectural Real Estate Header */}
+      <header className="sticky top-0 z-40 border-b border-stone-300 bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#1B3B2B] text-[#E6D5B8]">
+              <Home className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="font-merriweather text-base font-bold leading-tight text-[#1B3B2B]">
+                Perumahan Eza Jaya
+              </div>
+              <div className="text-xs text-stone-600">Hunian Subsidi &amp; Komersial Kota Kupang</div>
+            </div>
+          </Link>
+
+          <nav aria-label="Navigasi Perumahan Eza Jaya" className="flex flex-wrap items-center gap-1 sm:gap-2">
+            {navItems.map((item) => {
+              const active = page === item.key;
+              return (
+                <Link
+                  key={item.key}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`inline-flex min-h-[44px] items-center rounded-lg px-3 text-sm font-semibold transition-colors duration-150 ${
+                    active
+                      ? 'bg-[#1B3B2B] text-white'
+                      : 'text-[#1B3B2B] hover:bg-stone-100'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      <main>
         {page === 'beranda' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-6">
-                <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#7F5D21] mb-3">
-                  <KeyRound className="h-4 w-4" />
-                  <span>KPR Subsidi FLPP & Komersial Kota Kupang</span>
+          <>
+            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-6 space-y-5">
+                <div className="inline-block border-l-4 border-[#9E7630] pl-3 text-xs font-bold text-[#9E7630]">
+                  Lingkungan Bebas Banjir | Sertifikat Hak Milik Pecah
                 </div>
-                <h1 className="font-syne text-4xl sm:text-5xl font-bold leading-[1.1] text-balance break-words min-w-0">
-                  Rumah keluarga terjangkau dengan akses mudah di Kota Kupang.
+                <h1 className="font-merriweather text-3xl font-bold leading-tight text-[#1B3B2B] sm:text-5xl text-balance">
+                  Miliki rumah sendiri di Kupang dengan cicilan tetap hingga lunas.
                 </h1>
-                <p className="mt-4 text-base text-[#355344] leading-relaxed max-w-[65ch] text-pretty">
-                  Perumahan Eza Jaya Kupang menyediakan hunian keluarga dengan legalitas SHM siap
-                  proses KPR melalui perbankan rekanan seperti BTN maupun Bank NTT.
+                <p className="text-base leading-relaxed text-stone-700 max-w-[56ch]">
+                  Pilihan klaster rumah subsidi FLPP untuk keluarga muda dan tipe komersial berhalaman
+                  luas dengan pendampingan pengajuan KPR bank sampai akad kredit.
                 </p>
-                <div className="mt-6 flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-3 pt-2">
                   <Link
-                    href="/demo/perumahan-eza-jaya/layanan"
-                    className="inline-flex min-h-[44px] items-center rounded-lg bg-[#1B3B2B] px-5 text-sm font-semibold text-white hover:bg-[#9E7630] active:scale-[0.96] transition-transform duration-150 ease-out"
+                    href={`/demo/${SLUG}/layanan`}
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-[#1B3B2B] px-6 text-sm font-bold text-white hover:bg-[#132B1F] active:scale-[0.96] transition-transform duration-150 ease-out"
                   >
-                    Buka Pilihan Tipe & Hitung KPR
+                    <span>Hitung Cicilan KPR Unit</span>
+                    <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
-                    href="/demo/perumahan-eza-jaya/kontak"
-                    className="inline-flex min-h-[44px] items-center rounded-lg border border-[#1B3B2B] px-5 text-sm font-semibold text-[#1B3B2B] hover:bg-stone-200 active:scale-[0.96] transition-transform duration-150 ease-out"
+                    href={`/demo/${SLUG}/galeri`}
+                    className="inline-flex min-h-[48px] items-center rounded-lg border border-[#1B3B2B] px-5 text-sm font-semibold text-[#1B3B2B] hover:bg-white active:scale-[0.96] transition-transform duration-150 ease-out"
                   >
-                    Syarat Berkas KPR
+                    Cek Syarat Berkas KPR
                   </Link>
                 </div>
               </div>
 
-              <div className="lg:col-span-6 space-y-4">
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-black/10 shadow-md">
+              <div className="lg:col-span-6 grid grid-cols-12 gap-3">
+                <div className="col-span-12 aspect-[16/10] overflow-hidden rounded-xl border border-stone-300 ring-1 ring-inset ring-black/10">
                   <img
                     src={DEMO_IMAGES.ezaHero}
-                    alt="Tampak depan rumah tinggal klaster modern Perumahan Eza Jaya Kupang"
+                    alt="Klaster Hunian Perumahan Eza Jaya Kupang"
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <div className="rounded-2xl bg-[#1B3B2B] text-[#F2F1EE] p-5 grid grid-cols-3 gap-3 text-center text-xs">
-                  <div>
-                    <div className="text-[#D4B475]">Sertifikat</div>
-                    <div className="font-bold text-sm mt-0.5">SHM Pecah</div>
-                  </div>
-                  <div>
-                    <div className="text-[#D4B475]">Skema Bayar</div>
-                    <div className="font-bold text-sm mt-0.5">KPR & Tunai</div>
-                  </div>
-                  <div>
-                    <div className="text-[#D4B475]">Lingkungan</div>
-                    <div className="font-bold text-sm mt-0.5">Jalan Cor</div>
-                  </div>
+              </div>
+            </section>
+
+            {/* Quick Units Strip */}
+            <section className="border-t border-stone-300 bg-white">
+              <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-6">
+                <h2 className="font-merriweather text-2xl font-bold">Pilihan Tipe Rumah Tersedia</h2>
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                  {UNITS.map((u) => (
+                    <article key={u.id} className="rounded-xl border border-stone-300 bg-[#F2F1EE] overflow-hidden flex flex-col">
+                      <div className="aspect-[16/10] overflow-hidden ring-1 ring-inset ring-black/10">
+                        <img src={u.image} alt={u.name} className="h-full w-full object-cover" />
+                      </div>
+                      <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                        <div>
+                          <div className="text-xs font-bold text-[#9E7630]">{u.cluster}</div>
+                          <h3 className="font-merriweather text-lg font-bold mt-1">{u.name}</h3>
+                          <p className="text-xs text-stone-600 mt-1">{u.typeSize}</p>
+                        </div>
+                        <div className="border-t border-stone-300 pt-3 flex items-center justify-between">
+                          <span className="font-mono text-base font-bold tabular-nums">{formatRp(u.price)}</span>
+                          <Link
+                            href={`/demo/${SLUG}/layanan`}
+                            onClick={() => setSelectedId(u.id)}
+                            className="text-xs font-bold text-[#1B3B2B] underline underline-offset-4"
+                          >
+                            Hitung KPR &rarr;
+                          </Link>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
                 </div>
               </div>
+            </section>
+          </>
+        )}
+
+        {page === 'tentang' && (
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-10">
+            <div className="border-b border-stone-300 pb-6 space-y-3">
+              <h1 className="font-merriweather text-3xl font-bold sm:text-4xl">
+                Profil Pengembang &amp; Standar Bangunan
+              </h1>
+              <p className="max-w-[65ch] text-base leading-relaxed text-stone-700">
+                Perumahan Eza Jaya Kupang memastikan legalitas sertifikat tanah pecah dan Izin
+                Mendirikan Bangunan (PBG) tuntas di awal agar proses akad KPR di bank rekanan berjalan cepat.
+              </p>
+            </div>
+
+            <div className="overflow-x-auto rounded-xl border border-stone-300 bg-white">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-stone-300 bg-[#1B3B2B] text-white text-xs">
+                  <tr>
+                    <th className="px-5 py-3.5">Komponen Bangunan</th>
+                    <th className="px-5 py-3.5">Klaster Subsidi FLPP</th>
+                    <th className="px-5 py-3.5">Klaster Komersial</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-200">
+                  {BUILDING_SPECS.map((sp) => (
+                    <tr key={sp.label}>
+                      <td className="px-5 py-3.5 font-bold">{sp.label}</td>
+                      <td className="px-5 py-3.5 text-stone-700">{sp.subsidi}</td>
+                      <td className="px-5 py-3.5 text-stone-700">{sp.komersial}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
         )}
 
         {page === 'layanan' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-10 space-y-10">
-            <div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <h1 className="font-syne text-3xl font-bold">Pilihan Tipe Rumah & Kalkulator KPR</h1>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    { id: 'all', label: 'Semua Tipe' },
-                    { id: 'subsidi', label: 'Subsidi 36' },
-                    { id: 'komersial36', label: 'Tipe 45' },
-                    { id: 'klaster60', label: 'Tipe 60' },
-                  ].map((b) => (
-                    <button
-                      key={b.id}
-                      type="button"
-                      onClick={() => setFilterUnit(b.id as 'all' | HouseUnit['id'])}
-                      className={`min-h-[44px] rounded-lg px-4 text-sm font-semibold border active:scale-[0.96] transition-transform duration-150 ease-out ${
-                        filterUnit === b.id
-                          ? 'bg-[#1B3B2B] text-white border-[#1B3B2B]'
-                          : 'bg-white text-[#1B3B2B] border-[#C9C4B8]'
-                      }`}
-                    >
-                      {b.label}
-                    </button>
-                  ))}
-                </div>
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
+            <div className="flex flex-col gap-4 border-b border-stone-300 pb-5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 className="font-merriweather text-3xl font-bold sm:text-4xl">
+                  Katalog Unit &amp; Kalkulator Cicilan KPR
+                </h1>
+                <p className="mt-1 text-sm text-stone-700">
+                  Bandingkan tipe unit rumah lalu pilih jangka waktu angsuran untuk menghitung estimasi KPR bulanan.
+                </p>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {visibleUnits.map((unit) => (
-                  <div
-                    key={unit.id}
-                    className="rounded-2xl bg-white border border-[#DCD9D0] overflow-hidden flex flex-col justify-between"
+              <div className="flex flex-wrap gap-2">
+                {(['Semua', 'Subsidi FLPP', 'Komersial'] as const).map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setClusterFilter(cat)}
+                    className={`min-h-[44px] rounded-lg px-4 text-xs font-bold border ${
+                      clusterFilter === cat
+                        ? 'border-[#1B3B2B] bg-[#1B3B2B] text-white'
+                        : 'border-stone-300 bg-white text-[#1B3B2B]'
+                    }`}
                   >
-                    <div>
-                      <div className="relative aspect-[16/10] w-full overflow-hidden ring-1 ring-inset ring-black/10">
-                        <img src={unit.image} alt={unit.name} className="h-full w-full object-cover" />
-                      </div>
-                      <div className="p-5">
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-[#7F5D21]">
-                          <MapPin className="h-3.5 w-3.5" />
-                          <span>{unit.cluster}</span>
-                        </div>
-                        <h2 className="font-syne text-lg font-bold mt-1.5">{unit.name}</h2>
-                        <p className="text-xs text-[#355344] mt-2">{unit.specs}</p>
-                      </div>
-                    </div>
-                    <div className="p-5 pt-4 border-t border-[#EAE7DF] flex items-center justify-between">
-                      <span className="font-bold text-base tabular-nums">{formatIDR(unit.price)}</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCalcUnitId(unit.id);
-                          setInterestRate(unit.id === 'subsidi' ? 5.0 : 7.25);
-                          document.getElementById('kpr-calc')?.scrollIntoView({ behavior: 'smooth' });
-                        }}
-                        className="min-h-[44px] rounded-lg bg-[#F2F1EE] px-3.5 text-xs font-bold hover:bg-[#9E7630] hover:text-white active:scale-[0.96] transition-transform duration-150 ease-out"
-                      >
-                        Hitung KPR
-                      </button>
-                    </div>
-                  </div>
+                    {cat}
+                  </button>
                 ))}
               </div>
             </div>
 
-            <div
-              id="kpr-calc"
-              className="rounded-3xl bg-white border border-[#DCD9D0] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8"
-            >
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
               <div className="lg:col-span-7 space-y-5">
-                <div className="flex items-center gap-2 text-sm font-bold text-[#7F5D21]">
-                  <Calculator className="h-5 w-5" />
-                  <span>Kalkulator Angsuran KPR</span>
-                </div>
-
-                <div>
-                  <label htmlFor="eza-unit" className="block text-sm font-semibold mb-1.5">
-                    Pilih Unit
-                  </label>
-                  <select
-                    id="eza-unit"
-                    value={calcUnitId}
-                    onChange={(e) => setCalcUnitId(e.target.value as HouseUnit['id'])}
-                    className="min-h-[44px] w-full rounded-lg border border-[#C9C4B8] bg-[#F8F7F4] px-3.5 text-base sm:text-sm"
-                  >
-                    {UNITS.map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.name} ({formatIDR(u.price)})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-sm mb-1.5">
-                    <label htmlFor="eza-dp" className="font-semibold">
-                      Uang Muka (DP)
-                    </label>
-                    <span className="font-mono font-bold tabular-nums">
-                      {dpPercent}% ({formatIDR(kpr.dpAmount)})
-                    </span>
-                  </div>
-                  <input
-                    id="eza-dp"
-                    type="range"
-                    min={5}
-                    max={40}
-                    step={5}
-                    value={dpPercent}
-                    onChange={(e) => setDpPercent(Number(e.target.value))}
-                    className="w-full accent-[#1B3B2B] cursor-pointer"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <span className="block text-sm font-semibold mb-1.5">Tenor</span>
-                    <div className="grid grid-cols-4 gap-1.5">
-                      {[5, 10, 15, 20].map((t) => (
-                        <button
-                          key={t}
-                          type="button"
-                          onClick={() => setTenorYears(t)}
-                          className={`min-h-[44px] rounded-lg text-sm font-semibold border ${
-                            tenorYears === t
-                              ? 'bg-[#1B3B2B] text-white border-[#1B3B2B]'
-                              : 'bg-[#F8F7F4] text-[#1B3B2B] border-[#C9C4B8]'
-                          }`}
-                        >
-                          {t} Th
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <label htmlFor="eza-rate" className="block text-sm font-semibold mb-1.5">
-                      Suku Bunga
-                    </label>
-                    <select
-                      id="eza-rate"
-                      value={interestRate}
-                      onChange={(e) => setInterestRate(Number(e.target.value))}
-                      className="min-h-[44px] w-full rounded-lg border border-[#C9C4B8] bg-[#F8F7F4] px-3 text-base sm:text-sm"
+                {visibleUnits.map((unit) => {
+                  const active = unit.id === activeUnit.id;
+                  return (
+                    <article
+                      key={unit.id}
+                      className={`grid grid-cols-1 sm:grid-cols-12 rounded-xl border bg-white overflow-hidden ${
+                        active ? 'border-2 border-[#9E7630]' : 'border-stone-300'
+                      }`}
                     >
-                      <option value={5.0}>5,00% (KPR Subsidi FLPP)</option>
-                      <option value={7.25}>7,25% (Komersial Fixed)</option>
-                      <option value={9.0}>9,00% (Estimasi Floating)</option>
-                    </select>
-                  </div>
-                </div>
+                      <div className="sm:col-span-5 aspect-[16/10] sm:aspect-auto overflow-hidden ring-1 ring-inset ring-black/10">
+                        <img src={unit.image} alt={unit.name} className="h-full w-full object-cover" />
+                      </div>
+                      <div className="sm:col-span-7 p-5 flex flex-col justify-between space-y-3">
+                        <div>
+                          <div className="text-xs font-bold text-[#9E7630]">{unit.cluster}</div>
+                          <h2 className="font-merriweather text-lg font-bold mt-0.5">{unit.name}</h2>
+                          <div className="text-xs font-medium text-stone-600 mt-1">{unit.typeSize}</div>
+                          <p className="mt-2 text-xs leading-relaxed text-stone-700">{unit.specs}</p>
+                        </div>
+                        <div className="flex items-center justify-between border-t border-stone-200 pt-3">
+                          <span className="font-mono text-base font-bold tabular-nums">
+                            {formatRp(unit.price)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedId(unit.id)}
+                            className={`min-h-[40px] rounded-lg px-4 text-xs font-bold active:scale-[0.96] transition-transform duration-150 ease-out ${
+                              active
+                                ? 'bg-[#9E7630] text-white'
+                                : 'bg-[#1B3B2B] text-white hover:bg-[#9E7630]'
+                            }`}
+                          >
+                            {active ? 'Unit Dipilih' : 'Hitung KPR'}
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
 
-              <div className="lg:col-span-5 rounded-2xl bg-[#1B3B2B] text-[#F2F1EE] p-6 flex flex-col justify-between">
-                <div className="space-y-3 text-sm">
-                  <div className="flex justify-between border-b border-[#315442] pb-2">
-                    <span>Pokok Pinjaman</span>
-                    <span className="font-mono font-semibold tabular-nums">
-                      {formatIDR(kpr.principal)}
-                    </span>
-                  </div>
-                  <div>
-                    <div className="text-xs text-[#C7D6CD]">Perkiraan Cicilan / Bulan</div>
-                    <div className="font-syne text-3xl font-bold text-[#E6C98F] mt-1 tabular-nums">
-                      {formatIDR(kpr.monthly)}
-                    </div>
+              <aside className="lg:col-span-5 lg:sticky lg:top-24 rounded-xl border border-stone-300 bg-white p-6 space-y-5">
+                <div className="border-b border-stone-200 pb-3">
+                  <div className="text-xs font-bold text-[#9E7630]">Kalkulator KPR Transparan</div>
+                  <h2 className="font-merriweather text-xl font-bold mt-0.5">{activeUnit.name}</h2>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="text-xs font-bold text-stone-700">Pilih Jangka Waktu (Tenor)</div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {([10, 15, 20] as const).map((yr) => (
+                      <button
+                        key={yr}
+                        type="button"
+                        onClick={() => setTenorYears(yr)}
+                        className={`min-h-[44px] rounded-lg border text-xs font-bold tabular-nums ${
+                          tenorYears === yr
+                            ? 'border-[#1B3B2B] bg-[#1B3B2B] text-white'
+                            : 'border-stone-300 bg-[#F2F1EE] text-[#1B3B2B]'
+                        }`}
+                      >
+                        {yr} Tahun
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                <div className="mt-6">
-                  <button
-                    type="button"
-                    onClick={handleBookSurvey}
-                    className="w-full min-h-[48px] rounded-xl bg-[#9E7630] font-bold text-white hover:bg-[#B2873B] active:scale-[0.96] transition-transform duration-150 ease-out"
-                  >
-                    Ajukan Survei Unit Ini
-                  </button>
+                <div className="space-y-2 border-t border-stone-200 pt-4 text-sm">
+                  <div className="flex justify-between text-stone-700">
+                    <span>Harga Jual Unit</span>
+                    <span className="font-mono font-semibold tabular-nums">{formatRp(activeUnit.price)}</span>
+                  </div>
+                  <div className="flex justify-between text-stone-700">
+                    <span>Uang Muka Minimal ({activeUnit.dpMinPercent}%)</span>
+                    <span className="font-mono font-semibold tabular-nums">{formatRp(dpAmount)}</span>
+                  </div>
+                  <div className="flex justify-between text-stone-700">
+                    <span>Plafon Kredit Bank</span>
+                    <span className="font-mono font-semibold tabular-nums">{formatRp(principal)}</span>
+                  </div>
+                  <div className="flex justify-between text-stone-700">
+                    <span>Acuan Suku Bunga / Tahun</span>
+                    <span className="font-mono font-semibold tabular-nums">{activeUnit.rateAnnual}%</span>
+                  </div>
+                  <div className="flex justify-between border-t border-stone-200 pt-3 text-base font-bold">
+                    <span>Cicilan per Bulan</span>
+                    <span className="font-mono text-xl text-[#9E7630] tabular-nums">
+                      {formatRp(monthlyInstallment)}
+                    </span>
+                  </div>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={handleBookSurvey}
+                  className="min-h-[48px] w-full rounded-lg bg-[#1B3B2B] px-5 text-sm font-bold text-white hover:bg-[#9E7630] active:scale-[0.96] transition-transform duration-150 ease-out"
+                >
+                  Jadwalkan Survei Unit ke Lokasi &rarr;
+                </button>
+              </aside>
+            </div>
+          </section>
+        )}
+
+        {page === 'galeri' && (
+          <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-8">
+            <div className="border-b border-stone-300 pb-5">
+              <h1 className="font-merriweather text-3xl font-bold sm:text-4xl">
+                Checklist Kelengkapan Berkas Pengajuan KPR Bank
+              </h1>
+              <p className="mt-1.5 text-sm text-stone-700 max-w-[65ch]">
+                Centang dokumen yang sudah Anda miliki untuk memastikan pengajuan ke bank rekanan tidak bolak-balik.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-stone-300 bg-white p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-stone-200 pb-3">
+                <div className="flex items-center gap-2 font-bold text-sm">
+                  <ShieldCheck className="h-5 w-5 text-[#9E7630]" />
+                  <span>Status Kesiapan Berkas Anda</span>
+                </div>
+                <span className="font-mono text-sm font-bold tabular-nums text-[#1B3B2B]">
+                  {readyDocsCount} / {KPR_DOCS.length} Lengkap
+                </span>
+              </div>
+
+              <div className="space-y-2.5">
+                {KPR_DOCS.map((doc) => {
+                  const checked = !!checkedDocs[doc];
+                  return (
+                    <button
+                      key={doc}
+                      type="button"
+                      onClick={() => toggleDoc(doc)}
+                      className={`flex min-h-[48px] w-full items-center gap-3 rounded-lg border p-3.5 text-left text-sm transition-colors duration-150 ${
+                        checked
+                          ? 'border-[#1B3B2B] bg-emerald-50 text-[#1B3B2B] font-medium'
+                          : 'border-stone-300 bg-[#F2F1EE]/50 text-stone-800 hover:bg-white'
+                      }`}
+                    >
+                      {checked ? (
+                        <CheckSquare className="h-5 w-5 shrink-0 text-[#1B3B2B]" />
+                      ) : (
+                        <Square className="h-5 w-5 shrink-0 text-stone-500" />
+                      )}
+                      <span>{doc}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    saveDraft(SLUG, {
+                      itemTitle: `Konsultasi Berkas KPR (${readyDocsCount}/${KPR_DOCS.length} Dokumen Siap)`,
+                      details: `Rencana pengajuan unit ${activeUnit.name}`,
+                      estimatedTotal: formatRp(monthlyInstallment) + ' / bln',
+                      updatedAt: new Date().toISOString(),
+                    });
+                    router.push(`/demo/${SLUG}/kontak`);
+                  }}
+                  className="min-h-[46px] rounded-lg bg-[#9E7630] px-5 text-sm font-bold text-white hover:bg-[#826025] active:scale-[0.96] transition-transform duration-150 ease-out"
+                >
+                  Kirim Jadwal Konsultasi KPR &rarr;
+                </button>
               </div>
             </div>
           </section>
@@ -358,44 +481,48 @@ export function PerumahanEzaJayaDemo({ page }: { page: DemoSubpage }) {
 
         {page === 'kontak' && (
           <KontakBookingSection
-            slug="perumahan-eza-jaya"
-            brandName="Perumahan Eza Jaya Kupang"
+            slug={SLUG}
+            brandName={showcase.brandName}
             prefix="EZA"
             theme="light"
-            accentBgClass="bg-[#1B3B2B] hover:bg-[#9E7630]"
-            headingFontClass="font-syne"
-            address="Kota Kupang, Nusa Tenggara Timur"
+            accentBgClass="bg-[#1B3B2B] hover:bg-[#132B1F]"
+            headingFontClass="font-merriweather"
+            address={showcase.address}
             hours="Setiap Hari, 08.30 - 17.00 WITA"
-            mapsQuery="Perumahan+Eza+Jaya+Kupang"
-            pageTitle="Lokasi Proyek & Pendaftaran Survei KPR"
-            pageIntro="Jadwalkan kunjungan ke rumah contoh dan konsultasikan kelengkapan berkas KPR subsidi maupun komersial."
-            formTitle="Formulir Survei & Pengajuan Unit"
-            nameLabel="Nama Lengkap Calon Pembeli"
-            namePlaceholder="Masukkan nama lengkap sesuai KTP"
+            mapsQuery={showcase.mapsQuery}
+            pageTitle="Penjadwalan Survei Lokasi & Cek BI Checking"
+            pageIntro="Temui marketing lapangan kami di kantor pemasaran Perumahan Eza Jaya Kupang untuk melihat unit contoh dan berkonsultasi kredit bank."
+            formTitle="Formulir Jadwal Survei Perumahan"
+            nameLabel="Nama Calon Pemilik Rumah"
+            namePlaceholder="Contoh: Samuel Radja / PNS Pemprov"
             dateLabel="Tanggal Rencana Survei Lokasi"
-            notesPlaceholder="Informasi pekerjaan (ASN / Swasta / Wirausaha) atau bank pilihan"
-            submitLabel="Konfirmasi Jadwal Survei"
-            defaultSummary="Survei Unit Perumahan Eza Jaya Kupang"
-            defaultTotal="Mulai Rp 185.000.000 (Subsidi)"
+            notesPlaceholder="Tuliskan tipe rumah yang diminati (Subsidi 36 atau Komersial 45/60) serta bank KPR yang diinginkan..."
+            submitLabel="Jadwalkan Pendampingan Survei"
+            defaultSummary="Survei Klaster Timor Asri Tipe 36/84 (Subsidi FLPP)"
+            defaultTotal="Rp 1.280.000 / bulan (est. 15 th)"
             highlights={[
-              'Syarat KPR: Fotokopi KTP, KK, NPWP, slip gaji 3 bulan terakhir, dan rekening koran.',
-              'Pendampingan pemberkasan ke BTN dan Bank NTT hingga akad kredit.',
+              'Gratis pengecekan SLIK OJK / BI Checking di kantor pemasaran.',
+              'Didampingi langsung saat melihat kondisi bangunan asli di lapangan.',
             ]}
           />
         )}
       </main>
 
-      <DemoFooter
-        slug="perumahan-eza-jaya"
-        brandName="Perumahan Eza Jaya Kupang"
-        address="Kota Kupang, Nusa Tenggara Timur"
-        hours="Setiap Hari, 08.30 - 17.00 WITA"
-        mapsQuery="Perumahan+Eza+Jaya+Kupang"
-        serviceTabLabel="Klaster & KPR"
-        footerClassName="border-[#DCD9D0] bg-[#E7E4DC] text-[#1B3B2B]"
-        linkClassName="text-[#7F5D21] hover:text-[#1B3B2B]"
-        mutedClassName="text-[#355344]"
-      />
+      <footer className="border-t border-stone-300 bg-[#1B3B2B] text-[#F2F1EE]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs">
+          <div>
+            <div className="font-merriweather text-base font-bold">Perumahan Eza Jaya Kupang</div>
+            <div className="mt-1 text-stone-300">{showcase.address}</div>
+          </div>
+          <div className="flex flex-wrap gap-4">
+            {navItems.map((n) => (
+              <Link key={n.key} href={n.href} className="hover:underline underline-offset-4">
+                {n.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -1,386 +1,607 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { BedDouble, Check, Coffee, MapPin, PlaneLanding, Utensils } from 'lucide-react';
-import { DemoSubpage } from '@/data/showcases';
+import { ArrowRight, BedDouble, CalendarCheck, Coffee, MapPin, Minus, Plus, Users, Wifi } from 'lucide-react';
+import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
-import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
 import { saveDraft } from '@/lib/booking-store';
 import { KontakBookingSection } from '@/components/KontakBookingSection';
 
-interface RoomType {
-  id: 'deluxe' | 'executive' | 'family';
-  name: string;
-  size: string;
-  capacity: string;
-  rate: number;
-  summary: string;
-  image: string;
-  perks: string[];
-}
+const SLUG = 'naka-hotel-kupang';
 
-const ROOMS: RoomType[] = [
+const ROOMS = [
+  {
+    id: 'superior',
+    name: 'Superior Twin / Queen',
+    size: '24 m2',
+    guests: '2 Tamu',
+    rate: 520000,
+    image: DEMO_IMAGES.nakaRoom,
+    perks: 'Sarapan 2 orang, Wi-Fi cepat, AC, meja kerja kayu, pembuat kopi.',
+  },
   {
     id: 'deluxe',
-    name: 'Superior & Deluxe Room',
-    size: '28 m2',
-    capacity: '2 Tamu',
-    rate: 620000,
-    summary: 'Kamar fungsional dengan meja kerja, Wi-Fi stabil, dan akses cepat ke area parkir utama.',
-    image: DEMO_IMAGES.nakaRoom,
-    perks: ['Tempat tidur Queen / Twin', 'Kopi & teh dalam kamar', 'Pemanas air 24 jam'],
-  },
-  {
-    id: 'executive',
-    name: 'Executive Business Suite',
-    size: '42 m2',
-    capacity: '2 Tamu + Sofa Tamu',
-    rate: 940000,
-    summary: 'Dirancang bagi tamu dinas pemerintahan dan perusahaan di koridor Jalan Frans Seda.',
-    image: DEMO_IMAGES.nakaRoom,
-    perks: ['Area duduk terpisah', 'Prioritas check-in', 'Sarapan untuk 2 orang'],
-  },
-  {
-    id: 'family',
-    name: 'Pool & Balcony Pavilion',
-    size: '52 m2',
-    capacity: '3 Tamu',
-    rate: 1280000,
-    summary: 'Ruang ekstra lapang dengan balkon santai untuk kunjungan keluarga maupun akhir pekan.',
+    name: 'Deluxe King Business',
+    size: '30 m2',
+    guests: '2 Tamu + Anak',
+    rate: 690000,
     image: DEMO_IMAGES.nakaHero,
-    perks: ['Balkon hadap area terbuka', 'Bathtub terpisah', 'Layanan antar bandara opsional'],
+    perks: 'Menghadap kota Fatululi, sofa santai, minibar, sarapan prasmanan 2 orang.',
+  },
+  {
+    id: 'suite',
+    name: 'Naka Executive Suite',
+    size: '46 m2',
+    guests: '2-4 Tamu',
+    rate: 1150000,
+    image: DEMO_IMAGES.nakaRoom,
+    perks: 'Ruang tamu terpisah, bathtub, prioritas check-in awal, antar jemput El Tari.',
   },
 ];
 
-function formatIDR(v: number) {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(v);
+const MEETING_PACKAGES = [
+  {
+    id: 'cendana',
+    title: 'Ruang Rapat Cendana (Half Day)',
+    capacity: 'Kapasitas 30 Kursi (U-Shape / Classroom)',
+    price: 1850000,
+    includes: 'Coffee break 1x, makan siang prasmanan, layar proyektor HD, sound system wireless.',
+  },
+  {
+    id: 'timor-ballroom',
+    title: 'Timor Ballroom Full Day Meeting',
+    capacity: 'Kapasitas 120 Kursi (Seminar / Rapat Dinas)',
+    price: 4900000,
+    includes: 'Coffee break 2x, makan siang, panggung modular, pencahayaan presentasi, Wi-Fi dedikasi.',
+  },
+  {
+    id: 'gala-dinner',
+    title: 'Paket Jamuan Makan Malam & Resepsi',
+    capacity: 'Minimal 100 Tamu Undangan',
+    price: 14500000,
+    includes: 'Dekorasi meja standar hotel, 6 menu utama Nusantara & Timor, tim tata layanan penuh.',
+  },
+];
+
+function formatRp(n: number) {
+  return `Rp ${n.toLocaleString('id-ID')}`;
 }
 
 export function NakaHotelKupangDemo({ page }: { page: DemoSubpage }) {
   const router = useRouter();
-  const [activeRoomId, setActiveRoomId] = useState<'deluxe' | 'executive' | 'family'>('deluxe');
+  const showcase = getShowcaseBySlug(SLUG)!;
+
+  const [selectedRoomId, setSelectedRoomId] = useState('deluxe');
   const [nights, setNights] = useState(2);
-  const [addBreakfast, setAddBreakfast] = useState(true);
-  const [addPickup, setAddPickup] = useState(false);
+  const [airportPickup, setAirportPickup] = useState(true);
+  const [facilityTab, setFacilityTab] = useState<'kamar' | 'rapat' | 'kuliner'>('kamar');
 
-  const activeRoom = useMemo(
-    () => ROOMS.find((r) => r.id === activeRoomId) ?? ROOMS[0],
-    [activeRoomId]
-  );
+  const activeRoom = ROOMS.find((r) => r.id === selectedRoomId) ?? ROOMS[1];
+  const pickupFee = airportPickup && activeRoom.id !== 'suite' ? 120000 : 0;
+  const totalStay = activeRoom.rate * nights + pickupFee;
 
-  const total = useMemo(() => {
-    const room = activeRoom.rate * nights;
-    const breakfast = addBreakfast ? 150000 * nights : 0;
-    const pickup = addPickup ? 180000 : 0;
-    return { room, breakfast, pickup, grand: room + breakfast + pickup };
-  }, [activeRoom, nights, addBreakfast, addPickup]);
-
-  const handleProceedReservation = () => {
-    const extras: string[] = [`${nights} malam`];
-    if (addBreakfast) extras.push('Sarapan 2 Tamu');
-    if (addPickup) extras.push('Jemput El Tari');
-
-    saveDraft('naka-hotel-kupang', {
-      itemTitle: activeRoom.name,
-      details: extras.join(' · '),
-      estimatedTotal: formatIDR(total.grand),
+  const handleReserveRoom = () => {
+    saveDraft(SLUG, {
+      itemTitle: `${activeRoom.name} (${nights} Malam)`,
+      details: `${activeRoom.size} | ${
+        airportPickup ? 'Termasuk jemput Bandara El Tari' : 'Check-in mandiri di resepsionis'
+      }`,
+      estimatedTotal: formatRp(totalStay),
       updatedAt: new Date().toISOString(),
     });
-    router.push('/demo/naka-hotel-kupang/kontak');
+    router.push(`/demo/${SLUG}/kontak`);
   };
 
+  const handleBookMeeting = (pkg: (typeof MEETING_PACKAGES)[number]) => {
+    saveDraft(SLUG, {
+      itemTitle: pkg.title,
+      details: `${pkg.capacity} | ${pkg.includes}`,
+      estimatedTotal: formatRp(pkg.price),
+      updatedAt: new Date().toISOString(),
+    });
+    router.push(`/demo/${SLUG}/kontak`);
+  };
+
+  const navItems: { key: DemoSubpage; label: string; href: string }[] = [
+    { key: 'beranda', label: 'Beranda', href: `/demo/${SLUG}` },
+    { key: 'tentang', label: showcase.navLabels.tentang, href: `/demo/${SLUG}/tentang` },
+    { key: 'layanan', label: showcase.navLabels.layanan, href: `/demo/${SLUG}/layanan` },
+    { key: 'galeri', label: showcase.navLabels.galeri, href: `/demo/${SLUG}/galeri` },
+    { key: 'kontak', label: showcase.navLabels.kontak, href: `/demo/${SLUG}/kontak` },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#F5F2EB] text-[#1C1B19] flex flex-col">
-      <DemoHeader
-        slug="naka-hotel-kupang"
-        brandName="Naka Hotel Kupang"
-        subtitle="Jl. Frans Seda No. 21, Fatululi, Oebobo"
-        serviceTabLabel="Kamar & Reservasi"
-        ctaLabel="Booking Kamar"
-        page={page}
-        logo={
-          <div className="h-9 w-9 shrink-0 border border-[#1C1B19] bg-[#1C1B19] text-[#F5F2EB] flex items-center justify-center font-cormorant text-xl font-bold">
-            N
+    <div className="min-h-screen bg-[#F5F2EB] text-[#1C1B19]">
+      {/* Classical Hospitality Centered Header */}
+      <header className="sticky top-0 z-40 border-b border-stone-300 bg-[#F5F2EB]/95 backdrop-blur-sm">
+        <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+          <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
+            <div className="text-xs text-stone-600 hidden sm:block">
+              Jl. Frans Seda No. 21, Fatululi, Kupang
+            </div>
+            <Link href={`/demo/${SLUG}`} className="text-center">
+              <div className="font-playfair text-2xl font-bold tracking-tight text-[#1C1B19]">
+                Naka Hotel
+              </div>
+              <div className="text-[11px] font-medium text-[#9A7438]">Kupang, Nusa Tenggara Timur</div>
+            </Link>
+            <Link
+              href={`/demo/${SLUG}/kontak`}
+              className="hidden sm:inline-flex min-h-[40px] items-center bg-[#9A7438] px-4 text-xs font-semibold text-white hover:bg-[#7D5D2B] active:scale-[0.96] transition-transform duration-150 ease-out"
+            >
+              Reservasi Kamar
+            </Link>
           </div>
-        }
-        headerClassName="border-[#DFD8CA] bg-[#F5F2EB]/95"
-        titleClassName="font-cormorant text-xl font-semibold text-[#1C1B19]"
-        subtitleClassName="text-[#575248]"
-        activeTabClassName="bg-[#1C1B19] text-[#F5F2EB]"
-        inactiveTabClassName="text-[#1C1B19] hover:bg-[#E7E0D2]"
-        ctaClassName="bg-[#9A7438] text-white hover:bg-[#82602B]"
-      />
 
-      <main className="flex-1">
-        {page === 'beranda' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 pt-12 pb-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-              <div className="lg:col-span-8">
-                <p className="text-sm font-semibold text-[#83602B] mb-3">
-                  Akomodasi Pusat Kota Kupang
-                </p>
-                <h1 className="font-cormorant text-4xl sm:text-6xl font-semibold leading-[1.06] text-balance break-words min-w-0">
-                  Istirahat nyaman di koridor bisnis Jalan Frans Seda, Fatululi.
-                </h1>
-              </div>
-              <div className="lg:col-span-4 border-l-2 border-[#9A7438] pl-5">
-                <p className="text-sm text-[#4A463F] leading-relaxed text-pretty">
-                  Berlokasi strategis dekat perkantoran pemerintahan, pusat perbelanjaan, dan hanya
-                  sekitar 15 menit menuju Bandara El Tari Kupang.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-8 relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-black/10 shadow-md">
-              <img
-                src={DEMO_IMAGES.nakaHero}
-                alt="Area kolam dan suasana tenang Naka Hotel Kupang"
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1C1B19]/75 via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#F5F2EB]">
-                <span className="font-semibold">Jl. Frans Seda No. 21, Fatululi, Kota Kupang</span>
+          <nav
+            aria-label="Navigasi Naka Hotel Kupang"
+            className="mt-2.5 flex flex-wrap items-center justify-center gap-1 border-t border-stone-300/70 pt-2 sm:gap-4"
+          >
+            {navItems.map((item) => {
+              const active = page === item.key;
+              return (
                 <Link
-                  href="/demo/naka-hotel-kupang/layanan"
-                  className="rounded-lg bg-[#9A7438] px-4 py-2 font-semibold text-white hover:bg-[#AD8442]"
+                  key={item.key}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`inline-flex min-h-[44px] items-center border-b-2 px-2.5 text-sm font-medium transition-colors duration-150 ${
+                    active
+                      ? 'border-[#9A7438] text-[#9A7438] font-bold'
+                      : 'border-transparent text-stone-700 hover:text-[#1C1B19]'
+                  }`}
                 >
-                  Cek Tipe Kamar & Tarif
+                  {item.label}
                 </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      <main>
+        {page === 'beranda' && (
+          <>
+            {/* Editorial Full-Bleed Hospitality Hero */}
+            <section className="relative bg-[#1C1B19] text-white">
+              <div className="mx-auto grid max-w-6xl grid-cols-1 lg:grid-cols-12">
+                <div className="lg:col-span-6 p-6 py-12 sm:p-10 lg:py-16 flex flex-col justify-center space-y-5">
+                  <div className="text-xs font-semibold text-[#D4B072]">
+                    Pusat Bisnis Fatululi, Kota Kupang
+                  </div>
+                  <h1 className="font-playfair text-4xl font-bold leading-tight sm:text-5xl text-balance">
+                    Kenyamanan menginap lima menit dari gedung pemerintahan dan perbelanjaan.
+                  </h1>
+                  <p className="text-sm leading-relaxed text-stone-300 max-w-[54ch]">
+                    Nikmati kamar berpenyejuk tenang, sarapan pagi hangat bercita rasa lokal NTT, serta
+                    dukungan ruang rapat untuk agenda dinas maupun keluarga Anda.
+                  </p>
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    <Link
+                      href={`/demo/${SLUG}/layanan`}
+                      className="inline-flex min-h-[48px] items-center gap-2 bg-[#9A7438] px-6 text-sm font-semibold text-white hover:bg-[#7D5D2B] active:scale-[0.96] transition-transform duration-150 ease-out"
+                    >
+                      <span>Lihat Kamar &amp; Tarif</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href={`/demo/${SLUG}/galeri`}
+                      className="inline-flex min-h-[48px] items-center border border-stone-500 px-5 text-sm font-medium text-stone-100 hover:border-white active:scale-[0.96] transition-transform duration-150 ease-out"
+                    >
+                      Paket Ruang Rapat
+                    </Link>
+                  </div>
+                </div>
+                <div className="lg:col-span-6">
+                  <div className="h-full min-h-[300px] w-full overflow-hidden ring-1 ring-inset ring-white/10">
+                    <img
+                      src={DEMO_IMAGES.nakaHero}
+                      alt="Fasad dan area lobi Naka Hotel Kupang"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                </div>
               </div>
+            </section>
+
+            {/* Quick Interactive Check-In Widget Bar */}
+            <section className="mx-auto max-w-6xl px-4 -mt-6 relative z-10 sm:px-6">
+              <div className="border border-stone-300 bg-white p-5 grid grid-cols-1 gap-4 sm:grid-cols-4 sm:items-end">
+                <div>
+                  <label htmlFor="quick-room" className="block text-xs font-semibold text-stone-600 mb-1.5">
+                    Pilih Tipe Kamar
+                  </label>
+                  <select
+                    id="quick-room"
+                    value={selectedRoomId}
+                    onChange={(e) => setSelectedRoomId(e.target.value)}
+                    className="min-h-[44px] w-full border border-stone-300 bg-[#F5F2EB] px-3 text-sm font-medium"
+                  >
+                    {ROOMS.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.name} ({formatRp(r.rate)})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <div className="text-xs font-semibold text-stone-600 mb-1.5">Lama Menginap</div>
+                  <div className="flex min-h-[44px] items-center justify-between border border-stone-300 bg-[#F5F2EB] px-3">
+                    <button
+                      type="button"
+                      aria-label="Kurangi malam"
+                      onClick={() => setNights((n) => Math.max(1, n - 1))}
+                      className="h-8 w-8 flex items-center justify-center hover:bg-stone-200"
+                    >
+                      <Minus className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="font-mono text-sm font-bold tabular-nums">{nights} Malam</span>
+                    <button
+                      type="button"
+                      aria-label="Tambah malam"
+                      onClick={() => setNights((n) => Math.min(14, n + 1))}
+                      className="h-8 w-8 flex items-center justify-center hover:bg-stone-200"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="text-xs font-semibold text-stone-600 mb-1.5">Estimasi Total</div>
+                  <div className="min-h-[44px] flex items-center font-mono text-lg font-bold tabular-nums text-[#9A7438]">
+                    {formatRp(totalStay)}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleReserveRoom}
+                  className="min-h-[44px] w-full bg-[#1C1B19] px-4 text-sm font-semibold text-white hover:bg-[#9A7438] active:scale-[0.96] transition-transform duration-150 ease-out"
+                >
+                  Pesan Kamar Ini
+                </button>
+              </div>
+            </section>
+
+            {/* Editorial Showcase Spread */}
+            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 grid grid-cols-1 gap-8 md:grid-cols-2 items-center">
+              <div className="aspect-[16/10] w-full overflow-hidden border border-stone-300 ring-1 ring-inset ring-black/10">
+                <img
+                  src={DEMO_IMAGES.nakaRoom}
+                  alt="Kamar Deluxe King Naka Hotel Kupang"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="space-y-4">
+                <h2 className="font-playfair text-3xl font-bold text-[#1C1B19]">
+                  Istirahat tenang tanpa tergesa mengejar agenda pagi Anda.
+                </h2>
+                <p className="text-sm leading-relaxed text-stone-700">
+                  Berjarak 12 menit dari Bandara Internasional El Tari dan 3 menit berjalan kaki menuju
+                  kawasan kuliner serta perkantoran di Jalan Frans Seda.
+                </p>
+                <div className="grid grid-cols-2 gap-3 pt-2 text-xs text-stone-800">
+                  <div className="flex items-center gap-2">
+                    <Coffee className="h-4 w-4 text-[#9A7438]" />
+                    <span>Sarapan Prasmanan 06.00 WITA</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Wifi className="h-4 w-4 text-[#9A7438]" />
+                    <span>Wi-Fi Fiber Tiap Lantai</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <BedDouble className="h-4 w-4 text-[#9A7438]" />
+                    <span>48 Kamar Bebas Bising</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <MapPin className="h-4 w-4 text-[#9A7438]" />
+                    <span>Parkir Luas Dalam Area Hotel</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+
+        {page === 'tentang' && (
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-10">
+            <div className="border-b border-stone-300 pb-6 space-y-3">
+              <h1 className="font-playfair text-3xl font-bold sm:text-4xl">
+                Tentang Naka Hotel Kupang
+              </h1>
+              <p className="max-w-[65ch] text-base leading-relaxed text-stone-700">
+                Menghadirkan keramahtamahan khas Nusa Tenggara Timur sejak beroperasinya properti di
+                Jalan Frans Seda, Fatululi. Menjadi pilihan utama tamu dinas kementerian, praktisi bisnis,
+                hingga keluarga yang sedang singgah di Kota Kupang.
+              </p>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                { icon: MapPin, t: 'Pusat Bisnis Oebobo', d: 'Dekat kantor dinas, perbankan, dan restoran di Jalan Frans Seda.' },
-                { icon: Utensils, t: 'Restoran & Ruang Rapat', d: 'Tersedia paket sarapan dan aula pertemuan untuk kegiatan instansi.' },
-                { icon: PlaneLanding, t: 'Akses Bandara El Tari', d: 'Mobilitas cepat sekitar 15 menit dari dan menuju bandara.' },
-              ].map((f) => {
-                const Icon = f.icon;
-                return (
-                  <div key={f.t} className="rounded-xl border border-[#DFD8CA] bg-white p-6">
-                    <Icon className="h-5 w-5 text-[#9A7438] mb-3" />
-                    <h2 className="font-bold text-base">{f.t}</h2>
-                    <p className="text-sm text-[#575248] mt-1 leading-relaxed">{f.d}</p>
-                  </div>
-                );
-              })}
+            {/* Interactive Facility Switcher */}
+            <div className="space-y-5">
+              <div className="flex flex-wrap gap-2 border-b border-stone-300 pb-3">
+                {(
+                  [
+                    { key: 'kamar', label: 'Standar Kamar Tidur' },
+                    { key: 'rapat', label: 'Ballroom & Ruang Rapat' },
+                    { key: 'kuliner', label: 'Restoran & Sarapan' },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setFacilityTab(tab.key)}
+                    className={`min-h-[44px] px-4 text-xs font-bold transition-colors duration-150 ${
+                      facilityTab === tab.key
+                        ? 'bg-[#1C1B19] text-white'
+                        : 'border border-stone-300 bg-white text-stone-700 hover:text-[#1C1B19]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 gap-8 border border-stone-300 bg-white p-6 md:grid-cols-12 items-center">
+                <div className="md:col-span-5 aspect-[4/3] overflow-hidden bg-stone-200 ring-1 ring-inset ring-black/10">
+                  <img
+                    src={facilityTab === 'kamar' ? DEMO_IMAGES.nakaRoom : DEMO_IMAGES.nakaHero}
+                    alt="Fasilitas Naka Hotel Kupang"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="md:col-span-7 space-y-3">
+                  {facilityTab === 'kamar' && (
+                    <>
+                      <h2 className="font-playfair text-2xl font-bold">Desain Kamar Tenang &amp; Bersih</h2>
+                      <p className="text-sm leading-relaxed text-stone-700">
+                        Setiap kamar dilengkapi seprai katun 300-thread-count, pencahayaan hangat yang
+                        nyaman untuk membaca dokumen malam, serta brankas elektronik.
+                      </p>
+                    </>
+                  )}
+                  {facilityTab === 'rapat' && (
+                    <>
+                      <h2 className="font-playfair text-2xl font-bold">Ruang Pertemuan Hingga 120 Orang</h2>
+                      <p className="text-sm leading-relaxed text-stone-700">
+                        Dilengkapi sistem audio jernih, proyektor resolusi tinggi, dan akses langsung dari
+                        lobi agar tamu seminar tidak perlu mencari arah menuju ruang rapat.
+                      </p>
+                    </>
+                  )}
+                  {facilityTab === 'kuliner' && (
+                    <>
+                      <h2 className="font-playfair text-2xl font-bold">Sajian Hangat Pagi Hari</h2>
+                      <p className="text-sm leading-relaxed text-stone-700">
+                        Restoran lantai dasar menyajikan pilihan sarapan Nusantara, se&apos;i sapi hangat,
+                        bubur manado, roti panggang, dan kopi lokal Flores setiap pukul 06.00 WITA.
+                      </p>
+                    </>
+                  )}
+                </div>
+              </div>
             </div>
           </section>
         )}
 
         {page === 'layanan' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
-            <div className="mb-8">
-              <h1 className="font-cormorant text-3xl sm:text-5xl font-semibold text-balance">
-                Pilihan Kamar & Kalkulator Menginap
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
+            <div className="border-b border-stone-300 pb-5">
+              <h1 className="font-playfair text-3xl font-bold sm:text-4xl">
+                Pilihan Kamar &amp; Kalkulator Menginap
               </h1>
-              <p className="text-sm text-[#575248] mt-1">
-                Pilih tipe kamar dan durasi malam lalu lanjutkan ke halaman konfirmasi reservasi.
+              <p className="mt-1 text-sm text-stone-700">
+                Pilih tipe kamar, tentukan malam menginap, dan atur kebutuhan jemputan Bandara El Tari.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
               <div className="lg:col-span-7 space-y-5">
-                <div className="flex flex-wrap gap-2">
-                  {ROOMS.map((room) => (
-                    <button
+                {ROOMS.map((room) => {
+                  const active = room.id === activeRoom.id;
+                  return (
+                    <article
                       key={room.id}
-                      type="button"
-                      onClick={() => setActiveRoomId(room.id)}
-                      className={`min-h-[44px] px-4 rounded-lg text-sm font-medium border active:scale-[0.96] transition-transform duration-150 ease-out ${
-                        activeRoomId === room.id
-                          ? 'bg-[#1C1B19] text-[#F5F2EB] border-[#1C1B19]'
-                          : 'bg-white text-[#1C1B19] border-[#D1C8B6] hover:bg-stone-50'
+                      className={`grid grid-cols-1 sm:grid-cols-12 border bg-white ${
+                        active ? 'border-2 border-[#9A7438]' : 'border-stone-300'
                       }`}
                     >
-                      {room.name}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="rounded-2xl border border-[#DFD8CA] bg-white overflow-hidden">
-                  <div className="relative aspect-[16/9] w-full overflow-hidden ring-1 ring-inset ring-black/10">
-                    <img
-                      src={activeRoom.image}
-                      alt={activeRoom.name}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <div className="p-6 sm:p-8">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#EFECE4] pb-4">
-                      <div>
-                        <h2 className="font-cormorant text-3xl font-semibold">{activeRoom.name}</h2>
-                        <div className="text-xs text-[#575248] mt-1 flex items-center gap-3">
-                          <span className="inline-flex items-center gap-1">
-                            <BedDouble className="h-3.5 w-3.5" /> {activeRoom.size}
+                      <div className="sm:col-span-5 aspect-[16/10] sm:aspect-auto overflow-hidden bg-stone-200 ring-1 ring-inset ring-black/10">
+                        <img src={room.image} alt={room.name} className="h-full w-full object-cover" />
+                      </div>
+                      <div className="sm:col-span-7 p-5 flex flex-col justify-between space-y-3">
+                        <div>
+                          <div className="text-xs text-stone-500">
+                            Luas {room.size} / {room.guests}
+                          </div>
+                          <h2 className="font-playfair text-xl font-bold mt-0.5">{room.name}</h2>
+                          <p className="mt-1.5 text-xs leading-relaxed text-stone-700">{room.perks}</p>
+                        </div>
+                        <div className="flex items-center justify-between border-t border-stone-200 pt-3">
+                          <span className="font-mono text-base font-bold tabular-nums text-[#1C1B19]">
+                            {formatRp(room.rate)} / malam
                           </span>
-                          <span>Kapasitas {activeRoom.capacity}</span>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedRoomId(room.id)}
+                            className={`min-h-[40px] px-4 text-xs font-bold active:scale-[0.96] transition-transform duration-150 ease-out ${
+                              active
+                                ? 'bg-[#9A7438] text-white'
+                                : 'bg-[#1C1B19] text-white hover:bg-[#9A7438]'
+                            }`}
+                          >
+                            {active ? 'Kamar Terpilih' : 'Pilih Kamar'}
+                          </button>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <div className="text-xl font-bold text-[#83602B] tabular-nums">
-                          {formatIDR(activeRoom.rate)}
-                        </div>
-                        <div className="text-xs text-[#575248]">per malam</div>
-                      </div>
-                    </div>
-
-                    <p className="mt-4 text-sm text-[#4A463F] leading-relaxed">{activeRoom.summary}</p>
-                    <ul className="mt-4 space-y-2">
-                      {activeRoom.perks.map((perk) => (
-                        <li key={perk} className="flex items-center gap-2 text-sm">
-                          <Check className="h-4 w-4 text-[#9A7438] shrink-0" />
-                          <span>{perk}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
+                    </article>
+                  );
+                })}
               </div>
 
-              <div className="lg:col-span-5 rounded-2xl bg-[#1C1B19] text-[#F5F2EB] p-6 sm:p-8 flex flex-col justify-between">
-                <div className="space-y-5">
-                  <div className="text-xs font-semibold text-[#D8B67C]">Rincian Tarif Kamar</div>
+              <aside className="lg:col-span-5 lg:sticky lg:top-28 border border-stone-300 bg-white p-6 space-y-5">
+                <div className="border-b border-stone-200 pb-3">
+                  <div className="text-xs font-semibold text-[#9A7438]">Rincian Reservasi</div>
+                  <h2 className="font-playfair text-2xl font-bold mt-0.5">{activeRoom.name}</h2>
+                </div>
 
-                  <div>
-                    <div className="flex justify-between text-sm mb-2">
-                      <span>Lama Menginap</span>
-                      <span className="font-semibold tabular-nums">{nights} Malam</span>
-                    </div>
-                    <div className="grid grid-cols-4 gap-2">
-                      {[1, 2, 3, 5].map((n) => (
-                        <button
-                          key={n}
-                          type="button"
-                          onClick={() => setNights(n)}
-                          className={`min-h-[44px] rounded-lg border text-sm font-medium ${
-                            nights === n
-                              ? 'bg-[#9A7438] border-[#9A7438] text-white'
-                              : 'border-[#403D37] text-[#F5F2EB] hover:bg-[#2B2925]'
-                          }`}
-                        >
-                          {n}M
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="space-y-2 pt-2 border-t border-[#34312C]">
-                    <label className="flex min-h-[44px] items-center justify-between gap-2 cursor-pointer text-sm">
-                      <span className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={addBreakfast}
-                          onChange={(e) => setAddBreakfast(e.target.checked)}
-                          className="h-4 w-4 accent-[#9A7438]"
-                        />
-                        <Coffee className="h-4 w-4 text-[#D8B67C]" />
-                        <span>Sarapan Pagi (2 Tamu)</span>
-                      </span>
-                      <span className="text-xs text-[#D5CEC2] tabular-nums">+Rp 150rb/mlm</span>
-                    </label>
-
-                    <label className="flex min-h-[44px] items-center justify-between gap-2 cursor-pointer text-sm">
-                      <span className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={addPickup}
-                          onChange={(e) => setAddPickup(e.target.checked)}
-                          className="h-4 w-4 accent-[#9A7438]"
-                        />
-                        <PlaneLanding className="h-4 w-4 text-[#D8B67C]" />
-                        <span>Antar-Jemput El Tari</span>
-                      </span>
-                      <span className="text-xs text-[#D5CEC2] tabular-nums">+Rp 180rb</span>
-                    </label>
-                  </div>
-
-                  <div className="space-y-2 border-t border-[#34312C] pt-4 text-sm">
-                    <div className="flex justify-between text-[#D5CEC2]">
-                      <span>Kamar x {nights} malam</span>
-                      <span className="tabular-nums">{formatIDR(total.room)}</span>
-                    </div>
-                    {addBreakfast && (
-                      <div className="flex justify-between text-[#D5CEC2]">
-                        <span>Paket sarapan</span>
-                        <span className="tabular-nums">{formatIDR(total.breakfast)}</span>
-                      </div>
-                    )}
-                    {addPickup && (
-                      <div className="flex justify-between text-[#D5CEC2]">
-                        <span>Jemput Bandara</span>
-                        <span className="tabular-nums">{formatIDR(total.pickup)}</span>
-                      </div>
-                    )}
-                    <div className="flex justify-between items-baseline pt-3 border-t border-[#34312C]">
-                      <span className="font-semibold">Total Biaya</span>
-                      <span className="font-cormorant text-3xl font-semibold text-[#E8C892] tabular-nums">
-                        {formatIDR(total.grand)}
-                      </span>
-                    </div>
+                <div className="flex items-center justify-between border border-stone-300 bg-[#F5F2EB] p-3">
+                  <span className="text-xs font-bold text-stone-800">Durasi Menginap</span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      aria-label="Kurangi malam"
+                      onClick={() => setNights((n) => Math.max(1, n - 1))}
+                      className="flex h-10 w-10 items-center justify-center border border-stone-300 bg-white active:scale-[0.96]"
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <span className="w-16 text-center font-mono text-sm font-bold tabular-nums">
+                      {nights} Malam
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Tambah malam"
+                      onClick={() => setNights((n) => Math.min(20, n + 1))}
+                      className="flex h-10 w-10 items-center justify-center border border-stone-300 bg-white active:scale-[0.96]"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
 
-                <div className="mt-6">
-                  <button
-                    type="button"
-                    onClick={handleProceedReservation}
-                    className="w-full min-h-[48px] rounded-lg bg-[#9A7438] text-sm font-semibold text-white hover:bg-[#AE8646] active:scale-[0.96] transition-transform duration-150 ease-out"
-                  >
-                    Lanjutkan ke Data Tamu
-                  </button>
+                <label className="flex min-h-[48px] cursor-pointer items-center justify-between border border-stone-300 px-4 py-2 text-xs font-medium">
+                  <span>Antar-Jemput Bandara El Tari</span>
+                  <input
+                    type="checkbox"
+                    checked={airportPickup}
+                    onChange={(e) => setAirportPickup(e.target.checked)}
+                    className="h-4 w-4 accent-[#9A7438]"
+                  />
+                </label>
+
+                <div className="space-y-2 border-t border-stone-200 pt-4 text-sm">
+                  <div className="flex justify-between text-stone-700">
+                    <span>Sewa Kamar ({nights} malam)</span>
+                    <span className="font-mono font-semibold tabular-nums">
+                      {formatRp(activeRoom.rate * nights)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-stone-700">
+                    <span>Jemput Bandara</span>
+                    <span className="font-mono font-semibold tabular-nums">
+                      {activeRoom.id === 'suite'
+                        ? 'Gratis (Suite)'
+                        : airportPickup
+                        ? formatRp(120000)
+                        : 'Rp 0'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between border-t border-stone-200 pt-2 text-base font-bold">
+                    <span>Total Menginap</span>
+                    <span className="font-mono text-xl text-[#9A7438] tabular-nums">
+                      {formatRp(totalStay)}
+                    </span>
+                  </div>
                 </div>
-              </div>
+
+                <button
+                  type="button"
+                  onClick={handleReserveRoom}
+                  className="min-h-[48px] w-full bg-[#9A7438] px-5 text-sm font-bold text-white hover:bg-[#7D5D2B] active:scale-[0.96] transition-transform duration-150 ease-out"
+                >
+                  Lanjut Isi Data Tamu &rarr;
+                </button>
+              </aside>
+            </div>
+          </section>
+        )}
+
+        {page === 'galeri' && (
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
+            <div className="border-b border-stone-300 pb-5">
+              <h1 className="font-playfair text-3xl font-bold sm:text-4xl">
+                Ruang Pertemuan, Ballroom &amp; Perjamuan Dinas
+              </h1>
+              <p className="mt-1.5 text-sm text-stone-700 max-w-[65ch]">
+                Tersedia tata ruang fleksibel untuk rapat koordinasi daerah, pelatihan perusahaan,
+                hingga jamuan makan malam resmi di Fatululi.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              {MEETING_PACKAGES.map((pkg) => (
+                <article key={pkg.id} className="flex flex-col border border-stone-300 bg-white p-6 space-y-4">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#9A7438]">
+                    <Users className="h-4 w-4" />
+                    <span>{pkg.capacity}</span>
+                  </div>
+                  <h2 className="font-playfair text-xl font-bold text-[#1C1B19]">{pkg.title}</h2>
+                  <p className="text-sm leading-relaxed text-stone-700">{pkg.includes}</p>
+                  <div className="mt-auto border-t border-stone-200 pt-4 flex items-center justify-between gap-3">
+                    <span className="font-mono text-base font-bold tabular-nums">
+                      {formatRp(pkg.price)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleBookMeeting(pkg)}
+                      className="min-h-[44px] bg-[#1C1B19] px-4 text-xs font-bold text-white hover:bg-[#9A7438] active:scale-[0.96] transition-transform duration-150 ease-out"
+                    >
+                      Ajukan Paket
+                    </button>
+                  </div>
+                </article>
+              ))}
             </div>
           </section>
         )}
 
         {page === 'kontak' && (
           <KontakBookingSection
-            slug="naka-hotel-kupang"
-            brandName="Naka Hotel Kupang"
-            prefix="NHK"
+            slug={SLUG}
+            brandName={showcase.brandName}
+            prefix="NAKA"
             theme="light"
-            accentBgClass="bg-[#1C1B19] hover:bg-[#9A7438]"
-            headingFontClass="font-cormorant"
-            address="Jl. Frans Seda No. 21, Fatululi, Kec. Oebobo, Kota Kupang, NTT"
-            hours="Resepsionis 24 Jam · Check-in 14.00 / Check-out 12.00 WITA"
-            mapsQuery="Naka+Hotel+Kupang"
-            pageTitle="Lokasi Hotel & Reservasi Kamar"
-            pageIntro="Terletak di Jalan Frans Seda No. 21, Fatululi, dekat kawasan perkantoran dan akses Bandara El Tari Kupang."
-            formTitle="Formulir Reservasi Menginap"
-            nameLabel="Nama Tamu / Instansi"
-            namePlaceholder="Contoh: Ibu Maria / Panitia Rapat Kupang"
-            dateLabel="Tanggal Check-in"
-            notesPlaceholder="Permintaan kamar tenang, extra bed, atau jam kedatangan pesawat"
-            submitLabel="Konfirmasi & Terbitkan Kode Booking"
-            defaultSummary="Superior & Deluxe Room (2 Malam · Sarapan 2 Tamu)"
-            defaultTotal="Mulai Rp 620.000 / malam"
+            accentBgClass="bg-[#9A7438] hover:bg-[#7D5D2B]"
+            headingFontClass="font-playfair"
+            address={showcase.address}
+            hours="Check-in 14.00 WITA | Check-out 12.00 WITA (Resepsionis 24 Jam)"
+            mapsQuery={showcase.mapsQuery}
+            pageTitle="Reservasi Kamar & Ruang Rapat"
+            pageIntro="Terbitkan bukti reservasi sementara atau ajukan penawaran sewa ruang pertemuan di Naka Hotel Kupang."
+            formTitle="Formulir Reservasi Tamu Naka Hotel"
+            nameLabel="Nama Tamu / Penyelenggara"
+            namePlaceholder="Contoh: Ibu Maria Goreti / Dinas Kesehatan NTT"
+            dateLabel="Tanggal Check-in / Acara"
+            notesPlaceholder="Permintaan kamar tenang jauh dari lift, lantai atas, atau kebutuhan konsumsi rapat..."
+            submitLabel="Terbitkan Bukti Reservasi"
+            defaultSummary="Deluxe King Business (1 Malam) + Sarapan"
+            defaultTotal="Rp 690.000"
             highlights={[
-              'Tersedia ruang pertemuan berkapasitas hingga 100 peserta rapat.',
-              'Gratis area parkir bagi tamu menginap dan kendaraan dinas.',
+              'Resepsionis 24 jam penuh di lobi utama Jl. Frans Seda.',
+              'Dapat menerbitkan kwitansi resmi untuk pertanggungjawaban SPJ dinas.',
             ]}
           />
         )}
       </main>
 
-      <DemoFooter
-        slug="naka-hotel-kupang"
-        brandName="Naka Hotel Kupang"
-        address="Jl. Frans Seda No. 21, Fatululi, Kec. Oebobo, Kota Kupang, NTT"
-        hours="Resepsionis 24 Jam · Check-in 14.00 / Check-out 12.00 WITA"
-        mapsQuery="Naka+Hotel+Kupang"
-        serviceTabLabel="Kamar & Reservasi"
-        footerClassName="border-[#DFD8CA] bg-[#EBE5D8] text-[#1C1B19]"
-        linkClassName="text-[#83602B] hover:text-[#1C1B19]"
-        mutedClassName="text-[#4A463F]"
-      />
+      <footer className="border-t border-stone-300 bg-[#1C1B19] text-stone-300">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs">
+          <div>
+            <div className="font-playfair text-lg font-bold text-white">Naka Hotel Kupang</div>
+            <div className="mt-1 text-stone-400">{showcase.address}</div>
+          </div>
+          <div className="flex flex-wrap gap-4">
+            {navItems.map((n) => (
+              <Link key={n.key} href={n.href} className="hover:text-white underline-offset-4 hover:underline">
+                {n.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -1,471 +1,552 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Anchor, Calendar, Compass, MapPin, Users } from 'lucide-react';
-import { DemoSubpage } from '@/data/showcases';
+import { ArrowRight, ChevronDown, Compass, MapPin, Minus, Plus, Ship, Users } from 'lucide-react';
+import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
-import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
 import { saveDraft } from '@/lib/booking-store';
 import { KontakBookingSection } from '@/components/KontakBookingSection';
 
-type DestId = 'all' | 'bajo' | 'komodo' | 'kupang';
+const SLUG = 'kevin-transport-tour';
 
-interface TourPkg {
-  id: string;
-  dest: Exclude<DestId, 'all'>;
-  title: string;
-  route: string;
-  duration: string;
-  pricePerPax: number;
-  highlight: string;
-  image: string;
-}
-
-const TOUR_PKGS: TourPkg[] = [
+const PACKAGES = [
   {
-    id: 'bajo-sailing',
-    dest: 'bajo',
-    title: 'Pelayaran Taman Nasional Labuan Bajo',
-    route: 'Labuan Bajo - Pulau Padar - Pink Beach',
+    id: 'bajo-3d2n',
+    route: 'Labuan Bajo',
+    title: 'Sailing Trip Labuan Bajo & Komodo 3H2M',
     duration: '3 Hari 2 Malam',
-    pricePerPax: 3450000,
-    highlight: 'Transportasi pelabuhan, kapal AC, makan selama pelayaran, dan pemandu resmi.',
+    basePerPax: 2850000,
     image: DEMO_IMAGES.kevinBajo,
+    spots: 'Pulau Padar, Pink Beach, Taman Nasional Komodo, Taka Makassar, Manta Point',
   },
   {
-    id: 'komodo-trek',
-    dest: 'komodo',
-    title: 'Ekspedisi Pulau Komodo & Rinca',
-    route: 'Loh Liang - Taka Makassar - Manta Point',
-    duration: '2 Hari 1 Malam',
-    pricePerPax: 2600000,
-    highlight: 'Pendampingan ranger taman nasional, alat snorkel, dan dokumentasi perjalanan.',
+    id: 'komodo-1day',
+    route: 'Labuan Bajo',
+    title: 'Speedboat Day Trip Komodo & Padar',
+    duration: '1 Hari Penuh (06.00 - 17.30)',
+    basePerPax: 1450000,
     image: DEMO_IMAGES.kevinKomodo,
+    spots: '6 destinasi unggulan dengan kapal cepat khusus dari Pelabuhan Labuan Bajo',
   },
   {
-    id: 'kupang-timor',
-    dest: 'kupang',
-    title: 'Tur Kota Kupang, Gua Kristal & Oenesu',
-    route: 'Bandara El Tari - Pantai Lasiana - Gua Kristal',
-    duration: 'Full Day / 2H1M',
-    pricePerPax: 950000,
-    highlight: 'Mobil ber-AC beserta pengemudi berpengalaman dan fleksibel untuk tamu kantor.',
+    id: 'timor-overland',
+    route: 'Pulau Timor',
+    title: 'Overland Tour Kupang - Camplong - Kolbano - Soe',
+    duration: '2 Hari 1 Malam',
+    basePerPax: 980000,
     image: DEMO_IMAGES.kevinKupang,
+    spots: 'Air Terjun Oenesu, Goa Kristal, Batu Warna Pantai Kolbano, Kampung Adat Boti',
   },
 ];
 
-function formatIDR(v: number) {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(v);
+const ITINERARIES = [
+  {
+    id: 'it-bajo',
+    title: 'Jadwal Harian: Sailing Liveaboard 3H2M Labuan Bajo',
+    image: DEMO_IMAGES.kevinBajo,
+    days: [
+      'Hari 1: Jemput Bandara Komodo, Pulau Kelor (trekking bukit), snorkeling Pulau Manjarite, bermalam di kapal area Kalong melihat kelelawar senja.',
+      'Hari 2: Sunrise puncak Pulau Padar, bersantai di Long Pink Beach, trekking Komodo bersama ranger di Pulau Komodo, berenang bersama Pari Manta.',
+      'Hari 3: Snorkeling perairan jernih Pulau Kanawa, makan siang di kapal, kembali ke Pelabuhan Labuan Bajo pukul 14.30 WITA.',
+    ],
+  },
+  {
+    id: 'it-kupang',
+    title: 'Jadwal Harian: Eksplorasi Pesisir Kupang & Timor Tengah Selatan',
+    image: DEMO_IMAGES.kevinKupang,
+    days: [
+      'Hari 1: Penjemputan di Kupang pukul 07.30 WITA menuju Pantai Batu Warna Kolbano dan menikmati santap siang lokal ikan bakar segar.',
+      "Hari 2: Mengunjungi Hutan Mamar Camplong atau Cagar Alam Fatumnasi sebelum kembali ke Kota Kupang untuk berburu oleh-oleh se'i dan tenun ikat.",
+    ],
+  },
+];
+
+const FAQS = [
+  {
+    q: 'Apakah penjemputan bisa dari hotel di Kota Kupang maupun Bandara Labuan Bajo?',
+    a: 'Bisa. Untuk paket darat Pulau Timor kami jemput di Kota Kupang/Bandara El Tari, sedangkan pelayaran Komodo kami koordinasikan penjemputan dari Bandara Komodo atau hotel sekitar Labuan Bajo.',
+  },
+  {
+    q: 'Bagaimana perhitungan biaya untuk rombongan kantor lebih dari 10 orang?',
+    a: 'Rombongan 10 orang ke atas otomatis mendapatkan potongan biaya per peserta pada kalkulator layanan atau dapat meminta penawaran carter kapal Phinisi penuh.',
+  },
+  {
+    q: 'Apakah tiket masuk Taman Nasional Komodo sudah termasuk?',
+    a: 'Paket meliputi penginapan kapal, makan 3 kali sehari, air mineral, alat snorkeling, dan pemandu wisata. Tiket resmi KLHK dibayar sesuai tarif KTP WNI atau paspor WNA saat registrasi pelabuhan.',
+  },
+];
+
+function formatRp(n: number) {
+  return `Rp ${n.toLocaleString('id-ID')}`;
 }
 
 export function KevinTransportTourDemo({ page }: { page: DemoSubpage }) {
   const router = useRouter();
-  const [filter, setFilter] = useState<DestId>('all');
-  const [selectedDest, setSelectedDest] = useState<'bajo' | 'komodo' | 'kupang'>('bajo');
-  const [duration, setDuration] = useState<'2D1N' | '3D2N'>('3D2N');
-  const [boatClass, setBoatClass] = useState<'standard' | 'private'>('private');
-  const [participants, setParticipants] = useState(6);
+  const showcase = getShowcaseBySlug(SLUG)!;
 
-  const visiblePackages = useMemo(() => {
-    if (filter === 'all') return TOUR_PKGS;
-    return TOUR_PKGS.filter((p) => p.dest === filter);
-  }, [filter]);
+  const [routeFilter, setRouteFilter] = useState<'Semua' | 'Labuan Bajo' | 'Pulau Timor'>('Semua');
+  const [selectedPkgId, setSelectedPkgId] = useState('bajo-3d2n');
+  const [pax, setPax] = useState(4);
+  const [tier, setTier] = useState<'Standar' | 'Private'>('Standar');
+  const [openFaq, setOpenFaq] = useState(0);
 
-  const estimate = useMemo(() => {
-    const base =
-      selectedDest === 'bajo' ? 2850000 : selectedDest === 'komodo' ? 2350000 : 850000;
-    const durMult = duration === '3D2N' ? 1.28 : 1;
-    const extra = boatClass === 'private' ? 650000 : 0;
-    const rawPerPax = Math.round(base * durMult + extra);
-    const discount = participants >= 10 ? 0.92 : participants >= 6 ? 0.95 : 1;
-    const finalPerPax = Math.round(rawPerPax * discount);
-    return {
-      perPerson: finalPerPax,
-      total: finalPerPax * participants,
-      hasDiscount: discount < 1,
-    };
-  }, [selectedDest, duration, boatClass, participants]);
+  const visiblePackages =
+    routeFilter === 'Semua' ? PACKAGES : PACKAGES.filter((p) => p.route === routeFilter);
+  const activePkg = PACKAGES.find((p) => p.id === selectedPkgId) ?? PACKAGES[0];
+  const groupDiscount = pax >= 8 ? 0.9 : 1;
+  const tierMultiplier = tier === 'Private' ? 1.35 : 1;
+  const perPax = Math.round(activePkg.basePerPax * tierMultiplier * groupDiscount);
+  const totalBudget = perPax * pax;
 
-  const handleSaveTrip = () => {
-    const destLabel =
-      selectedDest === 'bajo'
-        ? 'Paket Wisata Labuan Bajo'
-        : selectedDest === 'komodo'
-          ? 'Paket Wisata Pulau Komodo'
-          : 'Paket Tur Kota Kupang & Timor';
-
-    saveDraft('kevin-transport-tour', {
-      itemTitle: destLabel,
-      details: `${participants} orang · ${duration === '3D2N' ? '3 Hari 2 Malam' : '2 Hari 1 Malam'} · Layanan ${boatClass === 'private' ? 'Privat' : 'Sharing'}`,
-      estimatedTotal: formatIDR(estimate.total),
+  const handleBookTour = () => {
+    saveDraft(SLUG, {
+      itemTitle: `${activePkg.title} (${tier})`,
+      details: `${pax} peserta | ${activePkg.duration}`,
+      estimatedTotal: formatRp(totalBudget),
       updatedAt: new Date().toISOString(),
     });
-    router.push('/demo/kevin-transport-tour/kontak');
+    router.push(`/demo/${SLUG}/kontak`);
   };
 
-  return (
-    <div className="min-h-screen bg-[#EFE9DC] text-[#0F2A38] flex flex-col">
-      <DemoHeader
-        slug="kevin-transport-tour"
-        brandName="Kevin Transport & Tour Kupang"
-        subtitle="Sewa Mobil & Paket Wisata Kupang - Labuan Bajo"
-        serviceTabLabel="Paket Wisata"
-        ctaLabel="Pesan Trip"
-        page={page}
-        logo={
-          <div className="h-9 w-9 shrink-0 rounded-full bg-[#0F2A38] text-[#EFE9DC] flex items-center justify-center">
-            <Compass className="h-5 w-5" />
-          </div>
-        }
-        headerClassName="border-[#D7CEBA] bg-[#EFE9DC]/95"
-        titleClassName="font-playfair font-bold text-base sm:text-lg text-[#0F2A38]"
-        subtitleClassName="text-[#335262]"
-        activeTabClassName="bg-[#0F2A38] text-[#EFE9DC]"
-        inactiveTabClassName="text-[#0F2A38] hover:bg-[#E3DAC6]"
-        ctaClassName="bg-[#C85A32] text-white hover:bg-[#A84623]"
-      />
+  const navItems: { key: DemoSubpage; label: string; href: string }[] = [
+    { key: 'beranda', label: 'Beranda', href: `/demo/${SLUG}` },
+    { key: 'tentang', label: showcase.navLabels.tentang, href: `/demo/${SLUG}/tentang` },
+    { key: 'layanan', label: showcase.navLabels.layanan, href: `/demo/${SLUG}/layanan` },
+    { key: 'galeri', label: showcase.navLabels.galeri, href: `/demo/${SLUG}/galeri` },
+    { key: 'kontak', label: showcase.navLabels.kontak, href: `/demo/${SLUG}/kontak` },
+  ];
 
-      <main className="flex-1">
+  return (
+    <div className="min-h-screen bg-[#EFE9DC] text-[#0F2A38]">
+      {/* Warm Sand Editorial Travel Header */}
+      <header className="sticky top-0 z-40 border-b border-[#0F2A38]/20 bg-[#EFE9DC]/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <Link href={`/demo/${SLUG}`} className="flex items-center gap-2.5">
+            <Compass className="h-7 w-7 text-[#C85A32]" />
+            <div>
+              <div className="font-fraunces text-xl font-bold leading-tight text-[#0F2A38]">
+                Kevin Transport &amp; Tour
+              </div>
+              <div className="text-xs text-[#0F2A38]/70">Kupang &amp; Labuan Bajo, NTT</div>
+            </div>
+          </Link>
+
+          <nav aria-label="Navigasi Kevin Tour" className="flex flex-wrap items-center gap-1 sm:gap-2">
+            {navItems.map((item) => {
+              const active = page === item.key;
+              return (
+                <Link
+                  key={item.key}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`inline-flex min-h-[44px] items-center rounded-md px-3 text-sm font-semibold transition-colors duration-150 ${
+                    active
+                      ? 'bg-[#0F2A38] text-[#EFE9DC]'
+                      : 'text-[#0F2A38] hover:bg-[#0F2A38]/10'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      <main>
         {page === 'beranda' && (
           <>
-            <section className="mx-auto max-w-6xl px-4 sm:px-6 pt-12 pb-14">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                <div className="lg:col-span-6">
-                  <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#A2401E] mb-3">
-                    <MapPin className="h-4 w-4" />
-                    <span>Operasional Kupang dan Labuan Bajo</span>
-                  </p>
-                  <h1 className="font-playfair text-4xl sm:text-5xl font-bold leading-[1.1] text-balance break-words min-w-0">
-                    Transportasi darat Pulau Timor dan wisata bahari Labuan Bajo dalam satu kendali.
-                  </h1>
-                  <p className="mt-4 text-base text-[#264352] leading-relaxed max-w-[65ch] text-pretty">
-                    Dari penjemputan Bandara El Tari di Kupang hingga tur kapal di Taman Nasional
-                    Komodo, jadwal perjalanan ditata rapi untuk tamu dinas maupun keluarga.
-                  </p>
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    <Link
-                      href="/demo/kevin-transport-tour/layanan"
-                      className="inline-flex min-h-[44px] items-center rounded-full bg-[#C85A32] px-6 text-sm font-semibold text-white hover:bg-[#A84623] active:scale-[0.96] transition-transform duration-150 ease-out"
-                    >
-                      Pilih Paket & Hitung Biaya
-                    </Link>
-                    <Link
-                      href="/demo/kevin-transport-tour/kontak"
-                      className="inline-flex min-h-[44px] items-center rounded-full border border-[#0F2A38] px-6 text-sm font-semibold text-[#0F2A38] hover:bg-[#0F2A38] hover:text-white active:scale-[0.96] transition-transform duration-150 ease-out"
-                    >
-                      Konsultasi Rute
-                    </Link>
-                  </div>
+            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-6 space-y-5">
+                <div className="inline-block border-b-2 border-[#C85A32] pb-1 text-xs font-bold text-[#C85A32]">
+                  Operator Tur Darat Timor &amp; Pelayaran Flores
                 </div>
+                <h1 className="font-fraunces text-4xl font-bold leading-[1.12] sm:text-5xl text-balance">
+                  Menjelajah sisi terbaik Nusa Tenggara Timur dengan rute teruji.
+                </h1>
+                <p className="text-base leading-relaxed text-[#0F2A38]/85 max-w-[55ch]">
+                  Mulai dari perjalanan darat menyusuri pesisir selatan Timor hingga berlayar dengan
+                  kapal Phinisi ke Kepulauan Komodo bersama pemandu berpengalaman.
+                </p>
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <Link
+                    href={`/demo/${SLUG}/layanan`}
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-md bg-[#C85A32] px-6 text-sm font-bold text-white hover:bg-[#A94724] active:scale-[0.96] transition-transform duration-150 ease-out"
+                  >
+                    <span>Hitung Estimasi Biaya Grup</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    href={`/demo/${SLUG}/galeri`}
+                    className="inline-flex min-h-[48px] items-center rounded-md border border-[#0F2A38] px-5 text-sm font-semibold text-[#0F2A38] hover:bg-[#0F2A38] hover:text-white active:scale-[0.96] transition-transform duration-150 ease-out"
+                  >
+                    Baca Jadwal Harian
+                  </Link>
+                </div>
+              </div>
 
-                <div className="lg:col-span-6">
-                  <div className="rounded-3xl bg-[#0F2A38] text-[#EFE9DC] overflow-hidden shadow-lg ring-1 ring-inset ring-black/10">
-                    <div className="relative aspect-[16/10] w-full overflow-hidden">
-                      <img
-                        src={DEMO_IMAGES.kevinBajo}
-                        alt="Pelabuhan dan perahu wisata Labuan Bajo NTT"
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <div className="p-5 grid grid-cols-3 gap-3 text-center">
-                      <div>
-                        <div className="font-playfair text-xl font-bold">2 Kota</div>
-                        <div className="text-xs text-[#CBD5E1]">Kupang & Bajo</div>
-                      </div>
-                      <div>
-                        <div className="font-playfair text-xl font-bold">Privat</div>
-                        <div className="text-xs text-[#CBD5E1]">Grup & Dinas</div>
-                      </div>
-                      <div>
-                        <div className="font-playfair text-xl font-bold">Terjadwal</div>
-                        <div className="text-xs text-[#CBD5E1]">Jemput Bandara</div>
-                      </div>
-                    </div>
-                  </div>
+              <div className="lg:col-span-6 grid grid-cols-2 gap-3">
+                <div className="col-span-2 aspect-[16/9] overflow-hidden rounded-lg ring-1 ring-inset ring-black/10">
+                  <img
+                    src={DEMO_IMAGES.kevinBajo}
+                    alt="Pelayaran Labuan Bajo Kevin Transport & Tour"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="aspect-[16/10] overflow-hidden rounded-lg ring-1 ring-inset ring-black/10">
+                  <img
+                    src={DEMO_IMAGES.kevinKomodo}
+                    alt="Wisata Pulau Komodo dan Padar"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="aspect-[16/10] overflow-hidden rounded-lg ring-1 ring-inset ring-black/10">
+                  <img
+                    src={DEMO_IMAGES.kevinKupang}
+                    alt="Tur Daratan Timor Kupang"
+                    className="h-full w-full object-cover"
+                  />
                 </div>
               </div>
             </section>
 
-            <section className="mx-auto max-w-6xl px-4 sm:px-6 pb-12 border-t border-[#D7CEBA] pt-10">
-              <h2 className="font-playfair text-2xl sm:text-3xl font-bold mb-6">
-                Sorotan Destinasi NTT
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {TOUR_PKGS.map((pkg) => (
-                  <div
-                    key={pkg.id}
-                    className="rounded-2xl border border-[#D7CEBA] bg-white overflow-hidden flex flex-col justify-between"
-                  >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden ring-1 ring-inset ring-black/10">
-                      <img src={pkg.image} alt={pkg.title} className="h-full w-full object-cover" />
+            {/* Magazine Highlights */}
+            <section className="border-t border-[#0F2A38]/20 bg-[#E6DFCE]">
+              <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+                {PACKAGES.map((pkg) => (
+                  <article key={pkg.id} className="bg-[#EFE9DC] border border-[#0F2A38]/20 p-5 flex flex-col justify-between space-y-4">
+                    <div>
+                      <div className="text-xs font-bold text-[#C85A32]">{pkg.route} / {pkg.duration}</div>
+                      <h2 className="font-fraunces text-xl font-bold mt-1">{pkg.title}</h2>
+                      <p className="mt-2 text-sm text-[#0F2A38]/80">{pkg.spots}</p>
                     </div>
-                    <div className="p-5">
-                      <div className="text-xs font-semibold text-[#A2401E]">{pkg.duration}</div>
-                      <h3 className="font-playfair text-lg font-bold mt-1">{pkg.title}</h3>
-                      <p className="text-xs text-[#335262] mt-1">{pkg.route}</p>
-                      <div className="mt-4 pt-3 border-t border-[#ECE4D4] flex items-center justify-between">
-                        <span className="font-bold text-sm tabular-nums">
-                          Mulai {formatIDR(pkg.pricePerPax)}
-                        </span>
-                        <Link
-                          href="/demo/kevin-transport-tour/layanan"
-                          className="text-xs font-bold text-[#C85A32] hover:underline"
-                        >
-                          Hitung Paket
-                        </Link>
-                      </div>
+                    <div className="border-t border-[#0F2A38]/15 pt-3 flex items-center justify-between">
+                      <span className="font-mono text-base font-bold tabular-nums">
+                        Mulai {formatRp(pkg.basePerPax)}
+                      </span>
+                      <Link
+                        href={`/demo/${SLUG}/layanan`}
+                        onClick={() => setSelectedPkgId(pkg.id)}
+                        className="text-xs font-bold text-[#C85A32] underline underline-offset-4"
+                      >
+                        Atur Peserta &rarr;
+                      </Link>
                     </div>
-                  </div>
+                  </article>
                 ))}
               </div>
             </section>
           </>
         )}
 
+        {page === 'tentang' && (
+          <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-10">
+            <div className="border-b border-[#0F2A38]/20 pb-6 space-y-3">
+              <h1 className="font-fraunces text-3xl font-bold sm:text-4xl">
+                Mengenal Kevin Transport &amp; Tour Kupang
+              </h1>
+              <p className="text-base leading-relaxed text-[#0F2A38]/85 max-w-[65ch]">
+                Bermula dari layanan transportasi perjalanan dinas dan antar-jemput wisatawan di Kupang,
+                kami berkembang menghubungkan jalur wisata darat Timor dengan pelayaran Labuan Bajo secara langsung
+                tanpa perantara makelar.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+              <div className="bg-white/75 border border-[#0F2A38]/20 p-5 space-y-2">
+                <Ship className="h-5 w-5 text-[#C85A32]" />
+                <div className="font-bold text-sm">Kapal Terverifikasi Syahbandar</div>
+                <p className="text-xs text-[#0F2A38]/80">
+                  Seluruh armada laut mengantongi izin berlayar resmi KSOP Labuan Bajo lengkap dengan jaket pelampung dan sekoci.
+                </p>
+              </div>
+              <div className="bg-white/75 border border-[#0F2A38]/20 p-5 space-y-2">
+                <Users className="h-5 w-5 text-[#C85A32]" />
+                <div className="font-bold text-sm">Cocok untuk Rombongan Kantor</div>
+                <p className="text-xs text-[#0F2A38]/80">
+                  Bisa menerbitkan invoice tagihan resmi perusahaan dan menyesuaikan jadwal acara gathering Anda.
+                </p>
+              </div>
+              <div className="bg-white/75 border border-[#0F2A38]/20 p-5 space-y-2">
+                <MapPin className="h-5 w-5 text-[#C85A32]" />
+                <div className="font-bold text-sm">Kantor Operasional Nyata di NTT</div>
+                <p className="text-xs text-[#0F2A38]/80">
+                  Didukung tim darat langsung di Kota Kupang sehingga perubahan jadwal penerbangan cepat ditangani.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <h2 className="font-fraunces text-2xl font-bold">Pertanyaan Umum Calon Wisatawan</h2>
+              <div className="divide-y divide-[#0F2A38]/20 border border-[#0F2A38]/20 bg-white/80">
+                {FAQS.map((item, idx) => {
+                  const open = openFaq === idx;
+                  return (
+                    <div key={item.q}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(open ? -1 : idx)}
+                        className="flex min-h-[52px] w-full items-center justify-between gap-4 px-5 py-3 text-left text-sm font-bold hover:bg-white"
+                      >
+                        <span>{item.q}</span>
+                        <ChevronDown className={`h-4 w-4 shrink-0 ${open ? 'rotate-180 text-[#C85A32]' : ''}`} />
+                      </button>
+                      {open && (
+                        <div className="border-t border-[#0F2A38]/15 px-5 py-4 text-sm leading-relaxed text-[#0F2A38]/85">
+                          {item.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
+
         {page === 'layanan' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-10 space-y-10">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-[#0F2A38]/20 pb-5">
               <div>
-                <h1 className="font-playfair text-3xl sm:text-4xl font-bold">
-                  Katalog Rute & Kalkulator Biaya Wisata
+                <h1 className="font-fraunces text-3xl font-bold sm:text-4xl">
+                  Paket Tur &amp; Estimator Anggaran Grup
                 </h1>
-                <p className="text-sm text-[#335262] mt-1">
-                  Pilih destinasi, durasi, dan jumlah peserta, lalu klik Lanjut ke Jadwal Trip.
+                <p className="mt-1 text-sm text-[#0F2A38]/80">
+                  Pilih rute wisata dan atur jumlah peserta untuk melihat estimasi biaya perjalanan Anda.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                {[
-                  { id: 'all', label: 'Semua' },
-                  { id: 'bajo', label: 'Labuan Bajo' },
-                  { id: 'komodo', label: 'Komodo' },
-                  { id: 'kupang', label: 'Kupang & Timor' },
-                ].map((t) => (
+                {(['Semua', 'Labuan Bajo', 'Pulau Timor'] as const).map((r) => (
                   <button
-                    key={t.id}
+                    key={r}
                     type="button"
-                    onClick={() => setFilter(t.id as DestId)}
-                    className={`min-h-[44px] rounded-full px-4 text-sm font-semibold active:scale-[0.96] transition-transform duration-150 ease-out ${
-                      filter === t.id
-                        ? 'bg-[#0F2A38] text-[#EFE9DC]'
-                        : 'border border-[#B9AE97] bg-white text-[#0F2A38]'
+                    onClick={() => setRouteFilter(r)}
+                    className={`min-h-[44px] rounded-md px-4 text-xs font-bold border ${
+                      routeFilter === r
+                        ? 'border-[#0F2A38] bg-[#0F2A38] text-[#EFE9DC]'
+                        : 'border-[#0F2A38]/30 bg-white/70 text-[#0F2A38]'
                     }`}
                   >
-                    {t.label}
+                    {r}
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {visiblePackages.map((pkg) => (
-                <div
-                  key={pkg.id}
-                  className="rounded-2xl border border-[#D7CEBA] bg-white overflow-hidden flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="relative aspect-[16/10] w-full overflow-hidden ring-1 ring-inset ring-black/10">
-                      <img src={pkg.image} alt={pkg.title} className="h-full w-full object-cover" />
-                    </div>
-                    <div className="p-5">
-                      <div className="text-xs font-semibold text-[#A2401E]">{pkg.duration}</div>
-                      <h2 className="font-playfair text-xl font-bold mt-1">{pkg.title}</h2>
-                      <p className="text-xs text-[#335262] mt-1">{pkg.route}</p>
-                      <p className="text-sm text-[#264352] mt-3 leading-relaxed">{pkg.highlight}</p>
-                    </div>
-                  </div>
-                  <div className="p-5 pt-4 border-t border-[#ECE4D4] flex items-center justify-between">
-                    <span className="font-bold tabular-nums">{formatIDR(pkg.pricePerPax)}</span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedDest(pkg.dest);
-                        document.getElementById('trip-calc')?.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className="min-h-[44px] rounded-full bg-[#EFE9DC] px-4 text-xs font-bold text-[#0F2A38] hover:bg-[#C85A32] hover:text-white active:scale-[0.96] transition-transform duration-150 ease-out"
-                    >
-                      Pilih Rute Ini
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div
-              id="trip-calc"
-              className="rounded-3xl bg-[#0F2A38] text-[#EFE9DC] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8"
-            >
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
               <div className="lg:col-span-7 space-y-5">
-                <h2 className="font-playfair text-2xl sm:text-3xl font-bold">
-                  Estimator Anggaran Rombongan
-                </h2>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'bajo', label: 'Labuan Bajo' },
-                    { id: 'komodo', label: 'Pulau Komodo' },
-                    { id: 'kupang', label: 'Kupang & Timor' },
-                  ].map((d) => (
-                    <button
-                      key={d.id}
-                      type="button"
-                      onClick={() => setSelectedDest(d.id as 'bajo' | 'komodo' | 'kupang')}
-                      className={`min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold border ${
-                        selectedDest === d.id
-                          ? 'bg-[#C85A32] border-[#C85A32] text-white'
-                          : 'border-[#2E5468] bg-[#16384A] text-white'
+                {visiblePackages.map((pkg) => {
+                  const active = pkg.id === activePkg.id;
+                  return (
+                    <article
+                      key={pkg.id}
+                      className={`grid grid-cols-1 sm:grid-cols-12 border bg-white/85 ${
+                        active ? 'border-2 border-[#C85A32]' : 'border-[#0F2A38]/20'
                       }`}
                     >
-                      {d.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <span className="flex items-center gap-1.5 text-xs font-semibold text-[#E5C9A8] mb-2">
-                      <Calendar className="h-3.5 w-3.5" /> Durasi Paket
-                    </span>
-                    <div className="grid grid-cols-2 gap-2">
-                      {(['2D1N', '3D2N'] as const).map((dur) => (
-                        <button
-                          key={dur}
-                          type="button"
-                          onClick={() => setDuration(dur)}
-                          className={`min-h-[44px] rounded-xl text-sm font-semibold border ${
-                            duration === dur
-                              ? 'bg-[#EFE9DC] text-[#0F2A38] border-[#EFE9DC]'
-                              : 'border-[#2E5468] bg-[#16384A] text-white'
-                          }`}
-                        >
-                          {dur === '2D1N' ? '2H 1M' : '3H 2M'}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <span className="flex items-center gap-1.5 text-xs font-semibold text-[#E5C9A8] mb-2">
-                      <Anchor className="h-3.5 w-3.5" /> Layanan
-                    </span>
-                    <div className="grid grid-cols-2 gap-2">
-                      {[
-                        { id: 'standard', label: 'Sharing' },
-                        { id: 'private', label: 'Privat' },
-                      ].map((c) => (
-                        <button
-                          key={c.id}
-                          type="button"
-                          onClick={() => setBoatClass(c.id as 'standard' | 'private')}
-                          className={`min-h-[44px] rounded-xl text-sm font-semibold border ${
-                            boatClass === c.id
-                              ? 'bg-[#EFE9DC] text-[#0F2A38] border-[#EFE9DC]'
-                              : 'border-[#2E5468] bg-[#16384A] text-white'
-                          }`}
-                        >
-                          {c.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-xs font-semibold text-[#E5C9A8] mb-2">
-                    <label htmlFor="kevin-pax" className="flex items-center gap-1.5">
-                      <Users className="h-3.5 w-3.5" /> Jumlah Peserta
-                    </label>
-                    <span className="tabular-nums text-white">{participants} Orang</span>
-                  </div>
-                  <input
-                    id="kevin-pax"
-                    type="range"
-                    min={2}
-                    max={20}
-                    value={participants}
-                    onChange={(e) => setParticipants(Number(e.target.value))}
-                    className="w-full accent-[#C85A32] cursor-pointer"
-                  />
-                </div>
+                      <div className="sm:col-span-5 aspect-[16/10] sm:aspect-auto overflow-hidden ring-1 ring-inset ring-black/10">
+                        <img src={pkg.image} alt={pkg.title} className="h-full w-full object-cover" />
+                      </div>
+                      <div className="sm:col-span-7 p-5 flex flex-col justify-between space-y-3">
+                        <div>
+                          <div className="text-xs font-bold text-[#C85A32]">{pkg.duration}</div>
+                          <h2 className="font-fraunces text-xl font-bold mt-0.5">{pkg.title}</h2>
+                          <p className="mt-1.5 text-xs leading-relaxed text-[#0F2A38]/80">{pkg.spots}</p>
+                        </div>
+                        <div className="flex items-center justify-between border-t border-[#0F2A38]/15 pt-3">
+                          <span className="font-mono text-base font-bold tabular-nums">
+                            {formatRp(pkg.basePerPax)} / pax
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedPkgId(pkg.id)}
+                            className={`min-h-[40px] rounded-md px-4 text-xs font-bold active:scale-[0.96] transition-transform duration-150 ease-out ${
+                              active
+                                ? 'bg-[#C85A32] text-white'
+                                : 'bg-[#0F2A38] text-white hover:bg-[#C85A32]'
+                            }`}
+                          >
+                            {active ? 'Dipilih' : 'Hitung Paket'}
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
 
-              <div className="lg:col-span-5 rounded-2xl bg-[#16384A] border border-[#2E5468] p-6 flex flex-col justify-between">
-                <div className="space-y-3 text-sm">
-                  <div className="text-xs font-semibold text-[#E5C9A8]">Ringkasan Estimasi</div>
-                  <div className="flex justify-between border-b border-[#2E5468] pb-2">
-                    <span className="text-[#CBD5E1]">Per orang</span>
-                    <span className="font-semibold tabular-nums">{formatIDR(estimate.perPerson)}</span>
-                  </div>
-                  {estimate.hasDiscount && (
-                    <div className="text-xs text-emerald-300">
-                      Potongan grup aktif ({participants >= 10 ? '8%' : '5%'})
-                    </div>
-                  )}
-                  <div className="pt-2">
-                    <div className="text-xs text-[#CBD5E1]">Total ({participants} orang)</div>
-                    <div className="font-playfair text-3xl font-bold mt-1 tabular-nums">
-                      {formatIDR(estimate.total)}
-                    </div>
+              <aside className="lg:col-span-5 lg:sticky lg:top-24 border border-[#0F2A38]/25 bg-white p-6 space-y-5">
+                <div className="border-b border-[#0F2A38]/15 pb-3">
+                  <div className="text-xs font-bold text-[#C85A32]">Estimator Biaya Rombongan</div>
+                  <h2 className="font-fraunces text-xl font-bold mt-0.5">{activePkg.title}</h2>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="text-xs font-bold">Jenis Keberangkatan</div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(['Standar', 'Private'] as const).map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setTier(t)}
+                        className={`min-h-[44px] rounded-md border text-xs font-bold ${
+                          tier === t
+                            ? 'border-[#C85A32] bg-[#C85A32] text-white'
+                            : 'border-[#0F2A38]/25 bg-[#EFE9DC]/60 text-[#0F2A38]'
+                        }`}
+                      >
+                        {t === 'Standar' ? 'Open / Gabungan' : 'Private Charter'}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                <div className="mt-6">
+                <div className="flex items-center justify-between border border-[#0F2A38]/20 bg-[#EFE9DC]/60 p-3">
+                  <span className="text-xs font-bold">Jumlah Peserta</span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      aria-label="Kurangi peserta"
+                      onClick={() => setPax((p) => Math.max(2, p - 1))}
+                      className="flex h-10 w-10 items-center justify-center border border-[#0F2A38]/25 bg-white"
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <span className="w-16 text-center font-mono text-sm font-bold tabular-nums">
+                      {pax} Org
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Tambah peserta"
+                      onClick={() => setPax((p) => Math.min(24, p + 1))}
+                      className="flex h-10 w-10 items-center justify-center border border-[#0F2A38]/25 bg-white"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {pax >= 8 && (
+                  <div className="border border-emerald-700/30 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900">
+                    Potongan rombongan 10% otomatis aktif untuk grup 8 peserta ke atas.
+                  </div>
+                )}
+
+                <div className="space-y-2 border-t border-[#0F2A38]/15 pt-4 text-sm">
+                  <div className="flex justify-between">
+                    <span>Biaya per Peserta</span>
+                    <span className="font-mono font-semibold tabular-nums">{formatRp(perPax)}</span>
+                  </div>
+                  <div className="flex justify-between text-base font-bold">
+                    <span>Estimasi Total Grup ({pax} Org)</span>
+                    <span className="font-mono text-xl text-[#C85A32] tabular-nums">
+                      {formatRp(totalBudget)}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleBookTour}
+                  className="min-h-[48px] w-full rounded-md bg-[#C85A32] px-5 text-sm font-bold text-white hover:bg-[#A94724] active:scale-[0.96] transition-transform duration-150 ease-out"
+                >
+                  Ajukan Jadwal Tur Ini &rarr;
+                </button>
+              </aside>
+            </div>
+          </section>
+        )}
+
+        {page === 'galeri' && (
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
+            <div className="border-b border-[#0F2A38]/20 pb-5">
+              <h1 className="font-fraunces text-3xl font-bold sm:text-4xl">
+                Rincian Jadwal Harian (Itinerary Resmi)
+              </h1>
+              <p className="mt-1.5 text-sm text-[#0F2A38]/80 max-w-[65ch]">
+                Panduan jam dan titik singgah wisata agar rombongan dapat merencanakan penerbangan dengan tepat.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+              {ITINERARIES.map((it) => (
+                <article key={it.id} className="border border-[#0F2A38]/25 bg-white p-6 space-y-4">
+                  <div className="aspect-[16/9] overflow-hidden ring-1 ring-inset ring-black/10">
+                    <img src={it.image} alt={it.title} className="h-full w-full object-cover" />
+                  </div>
+                  <h2 className="font-fraunces text-xl font-bold">{it.title}</h2>
+                  <ol className="space-y-3 text-sm leading-relaxed text-[#0F2A38]/85 list-decimal pl-5">
+                    {it.days.map((d) => (
+                      <li key={d}>{d}</li>
+                    ))}
+                  </ol>
                   <button
                     type="button"
-                    onClick={handleSaveTrip}
-                    className="w-full min-h-[48px] rounded-xl bg-[#C85A32] font-semibold text-white hover:bg-[#D96A41] active:scale-[0.96] transition-transform duration-150 ease-out"
+                    onClick={() => {
+                      saveDraft(SLUG, {
+                        itemTitle: it.title,
+                        details: 'Permintaan itinerary sesuai jadwal harian resmi',
+                        estimatedTotal: 'Menyesuaikan jumlah peserta',
+                        updatedAt: new Date().toISOString(),
+                      });
+                      router.push(`/demo/${SLUG}/kontak`);
+                    }}
+                    className="min-h-[44px] w-full rounded-md bg-[#0F2A38] text-xs font-bold text-white hover:bg-[#C85A32] active:scale-[0.96] transition-transform duration-150 ease-out"
                   >
-                    Lanjut ke Jadwal Trip
+                    Pesan Rute Sesuai Jadwal Ini
                   </button>
-                </div>
-              </div>
+                </article>
+              ))}
             </div>
           </section>
         )}
 
         {page === 'kontak' && (
           <KontakBookingSection
-            slug="kevin-transport-tour"
-            brandName="Kevin Transport & Tour Kupang"
-            prefix="KTT"
+            slug={SLUG}
+            brandName={showcase.brandName}
+            prefix="KEVIN"
             theme="light"
-            accentBgClass="bg-[#0F2A38] hover:bg-[#C85A32]"
-            headingFontClass="font-playfair"
-            address="Kota Kupang & Labuan Bajo, Nusa Tenggara Timur"
+            accentBgClass="bg-[#C85A32] hover:bg-[#A94724]"
+            headingFontClass="font-fraunces"
+            address={showcase.address}
             hours="Setiap Hari, 07.00 - 21.00 WITA"
-            mapsQuery="Kevin+Transport+Kupang+NTT"
-            pageTitle="Lokasi Operasional & Pengajuan Rute"
-            pageIntro="Koordinasi jadwal perjalanan darat di Kupang maupun pelayaran Labuan Bajo ditangani langsung tim lapangan kami."
-            formTitle="Formulir Jadwal Perjalanan"
-            nameLabel="Nama Koordinator / Rombongan"
-            namePlaceholder="Contoh: Ibu Sinta / Rombongan Kantor"
-            dateLabel="Perkiraan Tanggal Keberangkatan"
-            notesPlaceholder="Tambahkan jam tiba pesawat di El Tari / Komodo atau kebutuhan khusus peserta"
-            submitLabel="Konfirmasi & Terbitkan Tiket Perjalanan"
-            defaultSummary="Paket Tur Kota Kupang & Timor (6 Orang · Privat)"
-            defaultTotal="Mulai Rp 950.000 / orang"
+            mapsQuery={showcase.mapsQuery}
+            pageTitle="Pemesanan Tur & Penjemputan Bandara"
+            pageIntro="Daftarkan tanggal keberangkatan dan perkiraan jumlah peserta untuk mengunci kuota kapal atau kendaraan wisata."
+            formTitle="Formulir Pengajuan Jadwal Wisata"
+            nameLabel="Nama Ketua Rombongan"
+            namePlaceholder="Contoh: Rika Nussy / Rombongan Kantor Kupang"
+            dateLabel="Tanggal Keberangkatan"
+            notesPlaceholder="Informasi jam kedatangan pesawat atau permintaan khusus menu makanan halal..."
+            submitLabel="Ajukan Jadwal Perjalanan"
+            defaultSummary="Sailing Trip Labuan Bajo & Komodo 3H2M (4 Peserta)"
+            defaultTotal="Rp 11.400.000"
             highlights={[
-              'Armada darat ber-AC dengan pengemudi berpengalaman di Timor dan Flores.',
-              'Mitra kapal berizin resmi Syahbandar untuk pelayaran Taman Nasional Komodo.',
+              'Tersedia koordinasi langsung di Kupang dan pelabuhan Labuan Bajo.',
+              'Dapat mengatur perjalanan khusus kantor atau keluarga besar.',
             ]}
           />
         )}
       </main>
 
-      <DemoFooter
-        slug="kevin-transport-tour"
-        brandName="Kevin Transport & Tour Kupang"
-        address="Kota Kupang & Labuan Bajo, Nusa Tenggara Timur"
-        hours="Setiap Hari, 07.00 - 21.00 WITA"
-        mapsQuery="Kevin+Transport+Kupang+NTT"
-        serviceTabLabel="Paket Wisata"
-        footerClassName="border-[#D7CEBA] bg-[#E5DEC9] text-[#0F2A38]"
-        linkClassName="text-[#A2401E] hover:text-[#0F2A38]"
-        mutedClassName="text-[#335262]"
-      />
+      <footer className="border-t border-[#0F2A38]/20 bg-[#0F2A38] text-[#EFE9DC]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs">
+          <div>
+            <div className="font-fraunces text-base font-bold">Kevin Transport &amp; Tour Kupang</div>
+            <div className="mt-1 text-[#EFE9DC]/75">Kota Kupang &amp; Labuan Bajo, Nusa Tenggara Timur</div>
+          </div>
+          <div className="flex flex-wrap gap-4">
+            {navItems.map((n) => (
+              <Link key={n.key} href={n.href} className="hover:text-white underline-offset-4 hover:underline">
+                {n.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

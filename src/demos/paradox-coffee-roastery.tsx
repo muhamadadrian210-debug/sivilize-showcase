@@ -1,401 +1,473 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Coffee, Flame, Minus, Plus, ShoppingBag, UtensilsCrossed } from 'lucide-react';
-import { DemoSubpage } from '@/data/showcases';
+import { ArrowRight, Coffee, Flame, Minus, Package, Plus, ShoppingBag, Wifi } from 'lucide-react';
+import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
-import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
 import { saveDraft } from '@/lib/booking-store';
 import { KontakBookingSection } from '@/components/KontakBookingSection';
 
-type MenuCategory = 'Semua' | 'Manual Brew Flores' | 'Espresso Bar' | 'Pastry & Roti';
+const SLUG = 'paradox-coffee-roastery';
 
 interface MenuItem {
   id: string;
+  cat: 'Espresso & Milk' | 'Manual Brew' | 'Makanan';
   name: string;
-  category: Exclude<MenuCategory, 'Semua'>;
-  notes: string;
   price: number;
+  desc: string;
 }
 
 const MENU: MenuItem[] = [
-  {
-    id: 'bajawa-v60',
-    name: 'Flores Bajawa V60 Pour Over',
-    category: 'Manual Brew Flores',
-    notes: 'Gula aren, cokelat hitam, keasaman jeruk bersih',
-    price: 30000,
-  },
-  {
-    id: 'manggarai-colol',
-    name: 'Manggarai Washed Filter',
-    category: 'Manual Brew Flores',
-    notes: 'Aroma teh melati dan madu hutan',
-    price: 32000,
-  },
-  {
-    id: 'iced-palm-latte',
-    name: 'Iced Paradox Aren Latte',
-    category: 'Espresso Bar',
-    notes: 'Double shot blend roastery dengan gula aren',
-    price: 28000,
-  },
-  {
-    id: 'flat-white',
-    name: 'Hot Flat White House Blend',
-    category: 'Espresso Bar',
-    notes: 'Tekstur susu lembut dan rasa kacang panggang',
-    price: 27000,
-  },
-  {
-    id: 'croissant-butter',
-    name: 'Butter Croissant Hangat',
-    category: 'Pastry & Roti',
-    notes: 'Lapisan renyah dipanggang harian di kedai',
-    price: 26000,
-  },
+  { id: 'flores-v60', cat: 'Manual Brew', name: 'V60 Flores Bajawa Washed', price: 32000, desc: 'Seduhan kertas hangat dengan karakter gula aren, cokelat hitam, dan aftertaste bersih.' },
+  { id: 'manggarai-tubruk', cat: 'Manual Brew', name: 'Japanese Iced Manggarai Honey', price: 35000, desc: 'Sajian dingin aromatik biji Manggarai proses madu yang segar untuk siang hari Kupang.' },
+  { id: 'es-kopi-lontar', cat: 'Espresso & Milk', name: 'Es Kopi Susu Gula Lontar Timor', price: 28000, desc: 'Espresso blend Paradox dengan susu segar dan sirup gula lontar asli Rote-Kupang.' },
+  { id: 'oat-latte', cat: 'Espresso & Milk', name: 'Hot / Iced Double Oat Latte', price: 38000, desc: 'Racikan double ristretto dengan susu gandum gurih rendah manis.' },
+  { id: 'se-toast', cat: 'Makanan', name: "Sourdough Toast Daging Se'i Asap", price: 48000, desc: "Roti panggang gandum tebal berisi irisan se'i sapi Kupang, telur orak-arik, dan sambal lu'at lembut." },
+  { id: 'pisang-goreng', cat: 'Makanan', name: 'Pisang Goreng Kayu Manis & Karamel', price: 29000, desc: 'Teman duduk sore dengan taburan kayu manis Timor dan saus karamel rumahan.' },
 ];
 
-function formatIDR(v: number) {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(v);
+const PACKAGED_BEANS = [
+  { id: 'bean-bajawa', name: 'Flores Bajawa Single Origin (250 gr)', roast: 'Medium Roast', notes: 'Dark Chocolate, Brown Sugar, Nutty', price: 95000 },
+  { id: 'bean-blend', name: 'Timor Espresso House Blend (500 gr)', roast: 'Medium-Dark', notes: 'Arabika Flores 70% + Robusta Lampung 30%', price: 165000 },
+  { id: 'bean-drip', name: 'Box Drip Bag Praktis (Isi 10 Sachet)', roast: 'Filter Roast', notes: 'Siap seduh air panas tanpa alat', price: 110000 },
+];
+
+function formatRp(n: number) {
+  return `Rp ${n.toLocaleString('id-ID')}`;
 }
 
 export function ParadoxCoffeeRoasteryDemo({ page }: { page: DemoSubpage }) {
   const router = useRouter();
-  const [category, setCategory] = useState<MenuCategory>('Semua');
-  const [cart, setCart] = useState<Record<string, number>>({ 'bajawa-v60': 1, 'croissant-butter': 1 });
-  const [reserveTable, setReserveTable] = useState(false);
-  const [tableTime, setTableTime] = useState('16.30 WITA');
+  const showcase = getShowcaseBySlug(SLUG)!;
 
-  const visibleMenu = useMemo(() => {
-    if (category === 'Semua') return MENU;
-    return MENU.filter((m) => m.category === category);
-  }, [category]);
+  const [catFilter, setCatFilter] = useState<'Semua' | MenuItem['cat']>('Semua');
+  const [cart, setCart] = useState<Record<string, number>>({ 'es-kopi-lontar': 1, 'se-toast': 1 });
+  const [tableZone, setTableZone] = useState<'Meja Kerja Colokan' | 'Sudut Sofa Santai' | 'Meja Meeting 6 Orang'>('Meja Kerja Colokan');
 
-  const updateQty = (id: string, delta: number) => {
+  const visibleMenu = catFilter === 'Semua' ? MENU : MENU.filter((m) => m.cat === catFilter);
+
+  const adjustQty = (id: string, delta: number) => {
     setCart((prev) => {
-      const next = (prev[id] ?? 0) + delta;
-      if (next <= 0) {
-        const copy = { ...prev };
-        delete copy[id];
-        return copy;
-      }
-      return { ...prev, [id]: next };
+      const next = Math.max(0, (prev[id] ?? 0) + delta);
+      const copy = { ...prev };
+      if (next === 0) delete copy[id];
+      else copy[id] = next;
+      return copy;
     });
   };
 
-  const cartItems = useMemo(
-    () =>
-      Object.entries(cart)
-        .map(([id, qty]) => {
-          const item = MENU.find((m) => m.id === id);
-          return item ? { ...item, qty } : null;
-        })
-        .filter(Boolean) as (MenuItem & { qty: number })[],
-    [cart]
-  );
+  const cartEntries = Object.entries(cart)
+    .map(([id, qty]) => {
+      const item = MENU.find((m) => m.id === id);
+      return item ? { item, qty } : null;
+    })
+    .filter(Boolean) as { item: MenuItem; qty: number }[];
 
-  const subtotal = useMemo(
-    () => cartItems.reduce((sum, item) => sum + item.price * item.qty, 0),
-    [cartItems]
-  );
+  const totalOrder = cartEntries.reduce((acc, row) => acc + row.item.price * row.qty, 0);
 
-  const handleCheckout = () => {
-    if (cartItems.length === 0) return;
-    const itemList = cartItems.map((i) => `${i.qty}x ${i.name}`).join(', ');
-    saveDraft('paradox-coffee-roastery', {
-      itemTitle: `Pesanan Menu Paradox (${cartItems.reduce((s, i) => s + i.qty, 0)} item)`,
-      details: `${itemList}${reserveTable ? ` · Reservasi Meja ${tableTime}` : ' · Takeaway / Dine-in'}`,
-      estimatedTotal: formatIDR(subtotal),
+  const handleCheckoutOrder = () => {
+    const itemsList =
+      cartEntries.length > 0
+        ? cartEntries.map((r) => `${r.qty}x ${r.item.name}`).join(', ')
+        : 'Reservasi Meja Tanpa Pre-Order';
+    saveDraft(SLUG, {
+      itemTitle: `Pesanan & Meja (${tableZone})`,
+      details: itemsList,
+      estimatedTotal: totalOrder > 0 ? formatRp(totalOrder) : 'Bayar di Kasir',
       updatedAt: new Date().toISOString(),
     });
-    router.push('/demo/paradox-coffee-roastery/kontak');
+    router.push(`/demo/${SLUG}/kontak`);
   };
 
-  return (
-    <div className="min-h-screen bg-[#1A1411] text-[#F3ECE1] flex flex-col">
-      <DemoHeader
-        slug="paradox-coffee-roastery"
-        brandName="Paradox Coffee & Roastery"
-        subtitle="Jl. W.J. Lalamentik, Oebobo, Kota Kupang"
-        serviceTabLabel="Menu & Roastery"
-        ctaLabel="Pesan Meja"
-        page={page}
-        logo={
-          <div className="h-9 w-9 shrink-0 rounded-full bg-[#C67B30] text-[#1A1411] flex items-center justify-center">
-            <Coffee className="h-5 w-5" />
-          </div>
-        }
-        headerClassName="border-[#382C25] bg-[#1A1411]/95"
-        titleClassName="font-fraunces text-base sm:text-lg font-bold text-[#F3ECE1]"
-        subtitleClassName="text-[#D7C4AE]"
-        activeTabClassName="bg-[#C67B30] text-[#1A1411]"
-        inactiveTabClassName="text-[#F3ECE1] hover:bg-[#2A201B]"
-        ctaClassName="bg-[#F3ECE1] text-[#1A1411] hover:bg-[#E0D4C2]"
-      />
+  const navItems: { key: DemoSubpage; label: string; href: string }[] = [
+    { key: 'beranda', label: 'Beranda', href: `/demo/${SLUG}` },
+    { key: 'tentang', label: showcase.navLabels.tentang, href: `/demo/${SLUG}/tentang` },
+    { key: 'layanan', label: showcase.navLabels.layanan, href: `/demo/${SLUG}/layanan` },
+    { key: 'galeri', label: showcase.navLabels.galeri, href: `/demo/${SLUG}/galeri` },
+    { key: 'kontak', label: showcase.navLabels.kontak, href: `/demo/${SLUG}/kontak` },
+  ];
 
-      <main className="flex-1">
+  return (
+    <div className="min-h-screen bg-[#1A1411] text-[#F3ECE1]">
+      {/* Warm Espresso Craft Roastery Header */}
+      <header className="sticky top-0 z-40 border-b border-[#C67B30]/30 bg-[#1A1411]/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center border border-[#C67B30] text-[#C67B30]">
+              <Coffee className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="font-playfair text-xl font-bold leading-tight text-[#F3ECE1]">
+                PARADOX COFFEE
+              </div>
+              <div className="text-xs text-[#C67B30]">Roastery &amp; Slow Bar | Lalamentik, Kupang</div>
+            </div>
+          </Link>
+
+          <nav aria-label="Navigasi Paradox Coffee" className="flex flex-wrap items-center gap-1 sm:gap-2">
+            {navItems.map((item) => {
+              const active = page === item.key;
+              return (
+                <Link
+                  key={item.key}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`inline-flex min-h-[44px] items-center px-3 text-sm font-semibold transition-colors duration-150 ${
+                    active
+                      ? 'bg-[#C67B30] text-[#1A1411]'
+                      : 'text-[#F3ECE1]/85 hover:text-[#C67B30]'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      <main>
         {page === 'beranda' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-6">
-                <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#E69E52] mb-3">
-                  <Flame className="h-4 w-4" />
-                  <span>In-House Coffee Roastery di Kota Kupang</span>
+          <>
+            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+              <div className="lg:col-span-6 space-y-5">
+                <div className="text-xs font-bold text-[#C67B30]">
+                  Jl. W.J. Lalamentik, Oebobo, Kota Kupang
                 </div>
-                <h1 className="font-fraunces text-4xl sm:text-6xl font-bold leading-[1.08] text-balance break-words min-w-0">
-                  Sangrai biji pilihan Nusantara, diseduh tenang di Jalan W.J. Lalamentik.
+                <h1 className="font-playfair text-4xl font-bold leading-tight text-[#F3ECE1] sm:text-5xl text-balance">
+                  Disangrai mingguan di Kupang untuk cangkir kopi pagi dan meja kerja tanpa riuh.
                 </h1>
-                <p className="mt-4 text-base text-[#D7C4AE] leading-relaxed max-w-[65ch] text-pretty">
-                  Paradox Coffee & Roastery menyangrai biji kopi secara langsung di tempat dengan
-                  pilihan minuman berbasis espresso, manual brew, serta roti dan pastry hangat untuk
-                  kerja maupun pertemuan santai.
+                <p className="text-base leading-relaxed text-[#F3ECE1]/80 max-w-[54ch]">
+                  Kami menyangrai sendiri biji Flores Bajawa dan Manggarai dalam batch kecil, menyajikan
+                  menu seduh manual hingga es kopi gula lontar khas Timor.
                 </p>
-                <div className="mt-6 flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-3 pt-2">
                   <Link
-                    href="/demo/paradox-coffee-roastery/layanan"
-                    className="inline-flex min-h-[44px] items-center rounded-full bg-[#C67B30] px-6 text-sm font-bold text-[#1A1411] hover:bg-[#DA8D40] active:scale-[0.96] transition-transform duration-150 ease-out"
+                    href={`/demo/${SLUG}/layanan`}
+                    className="inline-flex min-h-[48px] items-center gap-2 bg-[#C67B30] px-6 text-sm font-bold text-[#1A1411] hover:bg-[#DF9447] active:scale-[0.96] transition-transform duration-150 ease-out"
                   >
-                    Buka Menu & Pesan Meja
+                    <span>Pesan Menu &amp; Kunci Meja</span>
+                    <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
-                    href="/demo/paradox-coffee-roastery/kontak"
-                    className="inline-flex min-h-[44px] items-center rounded-full border border-[#544136] px-6 text-sm font-semibold text-[#F3ECE1] hover:bg-[#2A201B] active:scale-[0.96] transition-transform duration-150 ease-out"
+                    href={`/demo/${SLUG}/galeri`}
+                    className="inline-flex min-h-[48px] items-center border border-[#F3ECE1]/40 px-5 text-sm font-semibold text-[#F3ECE1] hover:border-[#C67B30] active:scale-[0.96] transition-transform duration-150 ease-out"
                   >
-                    Supply Biji Kopi & Alamat
+                    Beli Biji Sangrai (250g)
                   </Link>
                 </div>
               </div>
 
-              <div className="lg:col-span-6 space-y-4">
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-white/10 shadow-lg">
+              <div className="lg:col-span-6 grid grid-cols-12 gap-3">
+                <div className="col-span-7 aspect-[4/5] overflow-hidden border border-[#C67B30]/30 ring-1 ring-inset ring-white/10">
                   <img
                     src={DEMO_IMAGES.paradoxHero}
-                    alt="Barista Paradox Coffee & Roastery menuangkan susu ke cangkir espresso"
+                    alt="Ruang Roastery dan Bar Kopi Paradox Kupang"
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <div className="rounded-2xl bg-[#261D18] border border-[#3E3028] p-5 grid grid-cols-3 gap-3 text-center text-xs">
-                  <div>
-                    <div className="text-[#B8A48F]">Roastery</div>
-                    <div className="font-bold text-sm mt-0.5">In-House</div>
-                  </div>
-                  <div>
-                    <div className="text-[#B8A48F]">Koneksi Kerja</div>
-                    <div className="font-bold text-sm mt-0.5">Wi-Fi & Colokan</div>
-                  </div>
-                  <div>
-                    <div className="text-[#B8A48F]">Menu Pendamping</div>
-                    <div className="font-bold text-sm mt-0.5">Pastry Segar</div>
-                  </div>
+                <div className="col-span-5 aspect-[4/5] overflow-hidden border border-[#C67B30]/30 ring-1 ring-inset ring-white/10">
+                  <img
+                    src={DEMO_IMAGES.paradoxDrink}
+                    alt="Sajian Es Kopi Gula Lontar Paradox Coffee"
+                    className="h-full w-full object-cover"
+                  />
                 </div>
+              </div>
+            </section>
+
+            {/* Zine Dotted-Leader Menu Preview */}
+            <section className="border-t border-[#C67B30]/25 bg-[#F3ECE1] text-[#1A1411]">
+              <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-6">
+                <div className="flex items-end justify-between border-b-2 border-[#1A1411] pb-3">
+                  <h2 className="font-playfair text-3xl font-bold">Pilihan Papan Menu Hari Ini</h2>
+                  <Link href={`/demo/${SLUG}/layanan`} className="text-xs font-bold text-[#9A5518] underline underline-offset-4">
+                    Pesan &amp; Tambah ke Keranjang &rarr;
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-2">
+                  {MENU.map((item) => (
+                    <div key={item.id} className="border-b border-stone-400/70 pb-3">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="font-playfair text-lg font-bold">{item.name}</span>
+                        <span className="font-mono text-sm font-bold tabular-nums text-[#9A5518]">
+                          {formatRp(item.price)}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-stone-700">{item.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+
+        {page === 'tentang' && (
+          <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-10">
+            <div className="border-b border-[#C67B30]/30 pb-6 space-y-3">
+              <h1 className="font-playfair text-3xl font-bold sm:text-4xl">
+                Dapur Sangrai &amp; Ruang Kerja Tenang di Oebobo
+              </h1>
+              <p className="text-base leading-relaxed text-[#F3ECE1]/80 max-w-[65ch]">
+                Berbeda dengan kedai kopi berisik pada umumnya, lantai dua Paradox di Jalan W.J.
+                Lalamentik disiapkan khusus bagi pekerja lepas, dosen, dan tim kecil yang membutuhkan
+                colokan di tiap meja, pencahayaan hangat, serta kopi yang diseduh jujur.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+              <div className="border border-[#C67B30]/30 bg-[#231B17] p-5 space-y-2">
+                <Flame className="h-5 w-5 text-[#C67B30]" />
+                <div className="font-bold text-sm">Sangrai Tiap Senin &amp; Kamis</div>
+                <p className="text-xs text-[#F3ECE1]/75">
+                  Profil sangrai dipantau digital sehingga rasa biji Flores konsisten manis di setiap minggu.
+                </p>
+              </div>
+              <div className="border border-[#C67B30]/30 bg-[#231B17] p-5 space-y-2">
+                <Wifi className="h-5 w-5 text-[#C67B30]" />
+                <div className="font-bold text-sm">Wi-Fi Terpisah Ruang Kerja</div>
+                <p className="text-xs text-[#F3ECE1]/75">
+                  Jalur internet khusus di zona kerja memastikan panggilan video dan unggah berkas lancar.
+                </p>
+              </div>
+              <div className="border border-[#C67B30]/30 bg-[#231B17] p-5 space-y-2">
+                <Package className="h-5 w-5 text-[#C67B30]" />
+                <div className="font-bold text-sm">Pasokan Kafe &amp; Kantor Kupang</div>
+                <p className="text-xs text-[#F3ECE1]/75">
+                  Menyuplai biji kopi segar kemasan 1 kg untuk hotel dan pantry kantor pemerintahan di Kupang.
+                </p>
               </div>
             </div>
           </section>
         )}
 
         {page === 'layanan' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
-            <h1 className="font-fraunces text-3xl sm:text-4xl font-bold mb-6">
-              Katalog Menu Kedai & Keranjang Pesanan
-            </h1>
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
+            <div className="flex flex-col gap-4 border-b border-[#C67B30]/30 pb-5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 className="font-playfair text-3xl font-bold sm:text-4xl">
+                  Menu Bar &amp; Keranjang Reservasi Meja
+                </h1>
+                <p className="mt-1 text-sm text-[#F3ECE1]/75">
+                  Tambahkan minuman atau makanan ke pesanan lalu pilih area duduk sebelum tiba.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {(['Semua', 'Espresso & Milk', 'Manual Brew', 'Makanan'] as const).map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setCatFilter(cat)}
+                    className={`min-h-[44px] border px-4 text-xs font-bold ${
+                      catFilter === cat
+                        ? 'border-[#C67B30] bg-[#C67B30] text-[#1A1411]'
+                        : 'border-[#C67B30]/30 bg-[#231B17] text-[#F3ECE1]'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-7">
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {(['Semua', 'Manual Brew Flores', 'Espresso Bar', 'Pastry & Roti'] as MenuCategory[]).map(
-                    (cat) => (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setCategory(cat)}
-                        className={`min-h-[44px] rounded-full px-4 text-sm font-medium active:scale-[0.96] transition-transform duration-150 ease-out ${
-                          category === cat
-                            ? 'bg-[#C67B30] text-[#1A1411] font-bold'
-                            : 'bg-[#261D18] text-[#F3ECE1] border border-[#45362E]'
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    )
-                  )}
-                </div>
-
-                <div className="space-y-3">
-                  {visibleMenu.map((item) => {
-                    const qty = cart[item.id] ?? 0;
-                    return (
-                      <div
-                        key={item.id}
-                        className="rounded-2xl bg-[#261D18] border border-[#3E3028] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                      >
-                        <div>
-                          <span className="text-xs font-medium text-[#E69E52]">{item.category}</span>
-                          <h2 className="font-fraunces text-lg font-bold text-[#F3ECE1]">
-                            {item.name}
-                          </h2>
-                          <p className="text-xs text-[#D7C4AE] mt-1">{item.notes}</p>
-                        </div>
-
-                        <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
-                          <span className="font-mono font-bold text-sm tabular-nums">
-                            {formatIDR(item.price)}
-                          </span>
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              aria-label={`Kurangi ${item.name}`}
-                              onClick={() => updateQty(item.id, -1)}
-                              className="h-11 w-11 rounded-xl border border-[#4D3D34] bg-[#1A1411] flex items-center justify-center hover:bg-[#382C25]"
-                            >
-                              <Minus className="h-4 w-4" />
-                            </button>
-                            <span className="w-7 text-center font-mono text-sm font-bold tabular-nums">
-                              {qty}
-                            </span>
-                            <button
-                              type="button"
-                              aria-label={`Tambah ${item.name}`}
-                              onClick={() => updateQty(item.id, 1)}
-                              className="h-11 w-11 rounded-xl bg-[#C67B30] text-[#1A1411] flex items-center justify-center font-bold hover:bg-[#D88C40]"
-                            >
-                              <Plus className="h-4 w-4" />
-                            </button>
-                          </div>
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+              <div className="lg:col-span-7 divide-y divide-[#C67B30]/20 border border-[#C67B30]/30 bg-[#231B17]">
+                {visibleMenu.map((item) => {
+                  const qty = cart[item.id] ?? 0;
+                  return (
+                    <div key={item.id} className="p-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="space-y-1">
+                        <div className="text-xs font-semibold text-[#C67B30]">{item.cat}</div>
+                        <h2 className="font-playfair text-lg font-bold">{item.name}</h2>
+                        <p className="text-xs text-[#F3ECE1]/75 max-w-[45ch]">{item.desc}</p>
+                        <div className="font-mono text-sm font-bold tabular-nums text-[#DF9447] pt-1">
+                          {formatRp(item.price)}
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          aria-label={`Kurangi ${item.name}`}
+                          onClick={() => adjustQty(item.id, -1)}
+                          className="flex h-10 w-10 items-center justify-center border border-[#C67B30]/40 bg-[#1A1411] hover:bg-[#C67B30] hover:text-[#1A1411]"
+                        >
+                          <Minus className="h-4 w-4" />
+                        </button>
+                        <span className="w-8 text-center font-mono text-sm font-bold tabular-nums">
+                          {qty}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Tambah ${item.name}`}
+                          onClick={() => adjustQty(item.id, 1)}
+                          className="flex h-10 w-10 items-center justify-center border border-[#C67B30]/40 bg-[#1A1411] hover:bg-[#C67B30] hover:text-[#1A1411]"
+                        >
+                          <Plus className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
 
-              <div className="lg:col-span-5 rounded-3xl bg-[#F3ECE1] text-[#1A1411] overflow-hidden">
-                <div className="relative aspect-[16/9] w-full overflow-hidden ring-1 ring-inset ring-black/10">
-                  <img
-                    src={DEMO_IMAGES.paradoxDrink}
-                    alt="Es kopi susu gula aren sajian Paradox Coffee & Roastery"
-                    className="h-full w-full object-cover"
-                  />
+              <aside className="lg:col-span-5 lg:sticky lg:top-24 border border-[#C67B30]/40 bg-[#F3ECE1] text-[#1A1411] p-6 space-y-5">
+                <div className="flex items-center gap-2 border-b border-stone-300 pb-3">
+                  <ShoppingBag className="h-5 w-5 text-[#9A5518]" />
+                  <h2 className="font-playfair text-xl font-bold">Ringkasan Pesanan &amp; Meja</h2>
                 </div>
-                <div className="p-6 space-y-5">
-                  <div className="flex items-center justify-between border-b border-[#D7CBB8] pb-3">
-                    <div className="flex items-center gap-2 font-fraunces text-xl font-bold">
-                      <ShoppingBag className="h-5 w-5 text-[#9C5718]" />
-                      <span>Ringkasan Pesanan</span>
-                    </div>
-                  </div>
 
-                  {cartItems.length === 0 ? (
-                    <p className="text-sm text-[#5C4938]">Pilih item menu terlebih dahulu.</p>
-                  ) : (
-                    <ul className="space-y-2 text-sm">
-                      {cartItems.map((item) => (
-                        <li key={item.id} className="flex justify-between gap-2">
-                          <span>
-                            {item.qty}x {item.name}
-                          </span>
-                          <span className="font-mono font-semibold tabular-nums">
-                            {formatIDR(item.price * item.qty)}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-
-                  <div className="border-t border-[#D7CBB8] pt-4 space-y-3">
-                    <label className="flex min-h-[44px] items-center gap-2 cursor-pointer text-sm font-medium">
-                      <input
-                        type="checkbox"
-                        checked={reserveTable}
-                        onChange={(e) => setReserveTable(e.target.checked)}
-                        className="h-4 w-4 accent-[#9C5718]"
-                      />
-                      <UtensilsCrossed className="h-4 w-4 text-[#9C5718]" />
-                      <span>Pesan Meja Kerja Indoor</span>
-                    </label>
-
-                    {reserveTable && (
-                      <select
-                        aria-label="Jam kedatangan"
-                        value={tableTime}
-                        onChange={(e) => setTableTime(e.target.value)}
-                        className="min-h-[44px] w-full rounded-xl border border-[#C6B8A1] bg-white px-3 text-base sm:text-sm"
+                <div className="space-y-2">
+                  <div className="text-xs font-bold text-stone-700">Pilih Area Duduk</div>
+                  <div className="grid grid-cols-1 gap-2">
+                    {(
+                      ['Meja Kerja Colokan', 'Sudut Sofa Santai', 'Meja Meeting 6 Orang'] as const
+                    ).map((z) => (
+                      <button
+                        key={z}
+                        type="button"
+                        onClick={() => setTableZone(z)}
+                        className={`min-h-[42px] border px-3 text-left text-xs font-bold ${
+                          tableZone === z
+                            ? 'border-[#1A1411] bg-[#1A1411] text-[#F3ECE1]'
+                            : 'border-stone-300 bg-white text-[#1A1411]'
+                        }`}
                       >
-                        <option>09.00 WITA</option>
-                        <option>13.00 WITA</option>
-                        <option>16.30 WITA</option>
-                        <option>19.30 WITA</option>
-                      </select>
-                    )}
+                        {z}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-                    <div className="flex justify-between items-baseline pt-2">
-                      <span className="font-semibold text-sm">Subtotal</span>
-                      <span className="font-fraunces text-2xl font-bold tabular-nums">
-                        {formatIDR(subtotal)}
-                      </span>
-                    </div>
+                <div className="space-y-2 border-t border-stone-300 pt-3 text-xs">
+                  {cartEntries.length === 0 ? (
+                    <div className="text-stone-600">Belum ada menu dipilih (bisa pesan meja saja).</div>
+                  ) : (
+                    cartEntries.map(({ item, qty }) => (
+                      <div key={item.id} className="flex justify-between gap-2">
+                        <span>
+                          {qty}x {item.name}
+                        </span>
+                        <span className="font-mono font-bold tabular-nums">
+                          {formatRp(item.price * qty)}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
 
+                <div className="flex items-baseline justify-between border-t border-stone-300 pt-3">
+                  <span className="text-sm font-bold">Total Estimasi</span>
+                  <span className="font-mono text-xl font-bold tabular-nums text-[#9A5518]">
+                    {totalOrder > 0 ? formatRp(totalOrder) : 'Rp 0'}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleCheckoutOrder}
+                  className="min-h-[48px] w-full bg-[#C67B30] px-5 text-sm font-bold text-[#1A1411] hover:bg-[#B26B25] active:scale-[0.96] transition-transform duration-150 ease-out"
+                >
+                  Konfirmasi Pesanan &amp; Jam Kedatangan &rarr;
+                </button>
+              </aside>
+            </div>
+          </section>
+        )}
+
+        {page === 'galeri' && (
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
+            <div className="border-b border-[#C67B30]/30 pb-5">
+              <h1 className="font-playfair text-3xl font-bold sm:text-4xl">
+                Biji Kopi Sangrai Kemasan &amp; Oleh-Oleh
+              </h1>
+              <p className="mt-1.5 text-sm text-[#F3ECE1]/75 max-w-[65ch]">
+                Bisa digiling gratis sesuai alat seduh Anda di rumah (halus espresso, sedang V60, atau kasar tubruk).
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              {PACKAGED_BEANS.map((b) => (
+                <article key={b.id} className="border border-[#C67B30]/30 bg-[#231B17] p-6 flex flex-col justify-between space-y-4">
+                  <div className="space-y-2">
+                    <div className="text-xs font-bold text-[#C67B30]">{b.roast}</div>
+                    <h2 className="font-playfair text-xl font-bold">{b.name}</h2>
+                    <p className="text-sm text-[#F3ECE1]/80">{b.notes}</p>
+                  </div>
+                  <div className="border-t border-[#C67B30]/20 pt-4 flex items-center justify-between">
+                    <span className="font-mono text-base font-bold tabular-nums text-[#DF9447]">
+                      {formatRp(b.price)}
+                    </span>
                     <button
                       type="button"
-                      disabled={cartItems.length === 0}
-                      onClick={handleCheckout}
-                      className="w-full min-h-[48px] rounded-xl bg-[#1A1411] text-sm font-bold text-[#F3ECE1] hover:bg-[#9C5718] disabled:opacity-40 active:scale-[0.96] transition-transform duration-150 ease-out"
+                      onClick={() => {
+                        saveDraft(SLUG, {
+                          itemTitle: `Beli Biji Sangrai: ${b.name}`,
+                          details: `${b.roast} | Karakter rasa: ${b.notes}`,
+                          estimatedTotal: formatRp(b.price),
+                          updatedAt: new Date().toISOString(),
+                        });
+                        router.push(`/demo/${SLUG}/kontak`);
+                      }}
+                      className="min-h-[42px] bg-[#C67B30] px-4 text-xs font-bold text-[#1A1411] hover:bg-[#DF9447] active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
-                      Lanjutkan ke Pemesanan
+                      Pesan Biji Ini
                     </button>
                   </div>
-                </div>
-              </div>
+                </article>
+              ))}
             </div>
           </section>
         )}
 
         {page === 'kontak' && (
           <KontakBookingSection
-            slug="paradox-coffee-roastery"
-            brandName="Paradox Coffee & Roastery"
-            prefix="PCR"
+            slug={SLUG}
+            brandName={showcase.brandName}
+            prefix="PRDX"
             theme="dark"
-            accentBgClass="bg-[#C67B30] hover:bg-[#DA8D40]"
-            headingFontClass="font-fraunces"
-            address="Jl. W.J. Lalamentik, Kec. Oebobo, Kota Kupang, NTT"
-            hours="Setiap Hari, 07.00 - 22.30 WITA"
-            mapsQuery="Paradox+Coffee+Roastery+Kupang"
-            pageTitle="Lokasi Kedai & Pemesanan Meja / Biji Sangrai"
-            pageIntro="Temukan kedai kami di Jalan W.J. Lalamentik untuk nongkrong, bekerja, reservasi meja pertemuan, atau suplai biji kopi sangrai."
-            formTitle="Formulir Pesanan & Reservasi Meja"
-            nameLabel="Nama Pemesan / Kedai Mitra"
-            namePlaceholder="Contoh: Rivan / Tim Kerja Kupang"
-            dateLabel="Tanggal Kedatangan / Pengambilan"
-            notesPlaceholder="Jumlah kursi, permintaan biji kopi giling/whole bean, atau jam tiba"
-            submitLabel="Konfirmasi & Terbitkan Nomor Order"
-            defaultSummary="Reservasi Meja & Pesanan Kopi Paradox Roastery"
-            defaultTotal="Sesuai Pesanan"
+            radiusClass="rounded-none"
+            accentBgClass="bg-[#C67B30] text-[#1A1411] hover:bg-[#DF9447]"
+            headingFontClass="font-playfair"
+            address={showcase.address}
+            hours="Setiap Hari, 08.00 - 23.00 WITA"
+            mapsQuery={showcase.mapsQuery}
+            pageTitle="Lokasi Barista & Reservasi Meja"
+            pageIntro="Kirimkan daftar pesanan minuman, pembelian biji kopi sangrai, atau kunci meja rapat Anda di Jl. W.J. Lalamentik."
+            formTitle="Tiket Pesanan & Reservasi Meja"
+            nameLabel="Nama Pemesan"
+            namePlaceholder="Contoh: Kevin / Tim Kreatif Kupang"
+            dateLabel="Tanggal Kunjungan"
+            notesPlaceholder="Tuliskan jam tiba, ukuran gilingan biji kopi (V60/Tubruk/Espresso), atau permintaan tanpa es..."
+            submitLabel="Kunci Pesanan Sekarang"
+            defaultSummary="Reservasi Meja Kerja Colokan + Es Kopi Gula Lontar"
+            defaultTotal="Rp 28.000"
             highlights={[
-              'Menyediakan kemasan 250g, 500g, dan 1kg untuk kafe maupun kantor di Kupang.',
-              'Tersedia area indoor ber-AC dan ruang terbuka santai.',
+              'Tersedia tempat parkir kendaraan roda dua dan empat di halaman depan.',
+              'Gratis penggilingan biji kopi sesuai metode seduh Anda.',
             ]}
           />
         )}
       </main>
 
-      <DemoFooter
-        slug="paradox-coffee-roastery"
-        brandName="Paradox Coffee & Roastery"
-        address="Jl. W.J. Lalamentik, Kec. Oebobo, Kota Kupang, NTT"
-        hours="Setiap Hari, 07.00 - 22.30 WITA"
-        mapsQuery="Paradox+Coffee+Roastery+Kupang"
-        serviceTabLabel="Menu & Roastery"
-        footerClassName="border-[#382C25] bg-[#130E0C] text-[#F3ECE1]"
-        linkClassName="text-[#E69E52] hover:text-white"
-        mutedClassName="text-[#D7C4AE]"
-      />
+      <footer className="border-t border-[#C67B30]/25 bg-[#120D0B] text-[#F3ECE1]/80">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs">
+          <div>
+            <div className="font-playfair text-base font-bold text-[#F3ECE1]">Paradox Coffee &amp; Roastery</div>
+            <div className="mt-1">{showcase.address}</div>
+          </div>
+          <div className="flex flex-wrap gap-4">
+            {navItems.map((n) => (
+              <Link key={n.key} href={n.href} className="hover:text-[#C67B30] underline-offset-4 hover:underline">
+                {n.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

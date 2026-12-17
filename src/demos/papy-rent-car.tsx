@@ -1,402 +1,731 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Car, Fuel, Minus, Plus, ShieldCheck, Users } from 'lucide-react';
-import { DemoSubpage } from '@/data/showcases';
+import { ArrowRight, Car, Check, ChevronDown, Clock, MapPin, Minus, Phone, Plus, ShieldCheck, Users } from 'lucide-react';
+import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
-import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
 import { saveDraft } from '@/lib/booking-store';
 import { KontakBookingSection } from '@/components/KontakBookingSection';
 
-type FleetCat = 'Semua' | 'MPV' | 'SUV 4x4' | 'Minibus Wisata';
+const SLUG = 'papy-rent-car';
 
-interface CarUnit {
+interface FleetItem {
   id: string;
   name: string;
-  category: Exclude<FleetCat, 'Semua'>;
+  category: 'MPV' | 'SUV Premium' | 'Minibus';
   seats: number;
   transmission: string;
-  selfDriveRate: number;
-  withDriverRate: number;
+  year: number;
+  priceSelfDrive: number;
+  priceWithDriver: number;
   image: string;
+  notes: string;
 }
 
-const FLEET: CarUnit[] = [
+const FLEET: FleetItem[] = [
   {
-    id: 'zenix-v',
+    id: 'avanza',
+    name: 'Toyota All New Avanza',
+    category: 'MPV',
+    seats: 7,
+    transmission: 'Manual / Matic',
+    year: 2024,
+    priceSelfDrive: 350000,
+    priceWithDriver: 550000,
+    image: DEMO_IMAGES.papyAvanza,
+    notes: 'Cocok untuk mobilitas kerja di Kota Kupang, irit BBM, kabin bersih bebas asap rokok.',
+  },
+  {
+    id: 'innova',
     name: 'Toyota Kijang Innova Zenix',
     category: 'MPV',
     seats: 7,
-    transmission: 'Otomatis CVT',
-    selfDriveRate: 650000,
-    withDriverRate: 850000,
+    transmission: 'Automatic',
+    year: 2025,
+    priceSelfDrive: 700000,
+    priceWithDriver: 950000,
     image: DEMO_IMAGES.papyHero,
+    notes: 'Unit favorit tamu kementerian, kedinasan provinsi, dan perjalanan keluar kota.',
   },
   {
-    id: 'avanza-g',
-    name: 'Toyota Avanza 1.5 G',
-    category: 'MPV',
+    id: 'fortuner',
+    name: 'Toyota Fortuner VRZ 4x2',
+    category: 'SUV Premium',
     seats: 7,
-    transmission: 'Manual / CVT',
-    selfDriveRate: 375000,
-    withDriverRate: 575000,
-    image: DEMO_IMAGES.papyAvanza,
-  },
-  {
-    id: 'fortuner-vrz',
-    name: 'Toyota Fortuner 4x4',
-    category: 'SUV 4x4',
-    seats: 7,
-    transmission: '4WD Otomatis',
-    selfDriveRate: 1250000,
-    withDriverRate: 1450000,
+    transmission: 'Automatic',
+    year: 2024,
+    priceSelfDrive: 1200000,
+    priceWithDriver: 1500000,
     image: DEMO_IMAGES.papyFortuner,
+    notes: 'Ground clearance tinggi untuk rute perbukitan Soe, Kefa, Atambua, dan proyek lapangan.',
   },
   {
-    id: 'hiace-premio',
-    name: 'Toyota HiAce Rombongan',
-    category: 'Minibus Wisata',
+    id: 'hiace',
+    name: 'Toyota HiAce Commuter',
+    category: 'Minibus',
     seats: 14,
-    transmission: 'Manual (Dengan Sopir)',
-    selfDriveRate: 1350000,
-    withDriverRate: 1350000,
+    transmission: 'Manual',
+    year: 2024,
+    priceSelfDrive: 0,
+    priceWithDriver: 1350000,
     image: DEMO_IMAGES.papyHiace,
+    notes: 'Khusus sewa dengan sopir berlisensi untuk rombongan kantor, gereja, dan wisata keluarga.',
   },
 ];
 
-function formatIDR(v: number) {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(v);
+const TOUR_PACKAGES = [
+  {
+    id: 'kupang-city',
+    title: 'City Tour Kupang & Gua Kristal (12 Jam)',
+    vehicle: 'Toyota Avanza + Sopir',
+    price: 750000,
+    image: DEMO_IMAGES.papyAvanza,
+    spots: 'Pantai Lasiana, Air Terjun Oenesu, Gua Kristal Bolok, Pasar Malam Kampung Solor',
+  },
+  {
+    id: 'kolbano-soe',
+    title: 'Jelajah Pesisir Pantai Kolbano & Fatumnasi',
+    vehicle: 'Toyota Innova Zenix + Sopir',
+    price: 1250000,
+    image: DEMO_IMAGES.papyHero,
+    spots: 'Pantai Batu Warna Kolbano, Cagar Alam Mutis Fatumnasi, Kebun Jeruk Soe',
+  },
+  {
+    id: 'atambua-dinas',
+    title: 'Rute Kunjungan Kerja Kupang - Soe - Atambua (3 Hari)',
+    vehicle: 'Toyota Fortuner + Sopir',
+    price: 4200000,
+    image: DEMO_IMAGES.papyFortuner,
+    spots: 'Kefamenanu, PLBN Motaain, Bukit Fulan Fehan, fleksibel jadwal rapat',
+  },
+];
+
+const FAQ_LIST = [
+  {
+    q: 'Apa syarat menyewa mobil lepas kunci di Papy Rent Car Kupang?',
+    a: 'Penyewa wajib melampirkan foto e-KTP asli, SIM A yang masih aktif, tiket pesawat pulang-pergi atau identitas kantor bagi tamu dinas, serta deposit jaminan yang dikembalikan penuh saat serah terima unit.',
+  },
+  {
+    q: 'Apakah unit bisa diantar langsung ke Bandara El Tari Kupang?',
+    a: 'Ya, tim kami melayani antar-jemput gratis di area kedatangan Bandara El Tari maupun hotel sekitar Oebobo dan Kelapa Lima untuk pemesanan minimal 2 hari.',
+  },
+  {
+    q: 'Bagaimana ketentuan pemakaian BBM dan jam lembur sopir?',
+    a: 'Tarif dengan sopir belum termasuk BBM dan konsumsi sopir untuk perjalanan luar kota. Pemakaian dalam kota maksimal pukul 22.00 WITA; kelebihan jam dihitung Rp 50.000 per jam.',
+  },
+];
+
+function formatRp(n: number) {
+  return `Rp ${n.toLocaleString('id-ID')}`;
 }
 
 export function PapyRentCarDemo({ page }: { page: DemoSubpage }) {
   const router = useRouter();
-  const [category, setCategory] = useState<FleetCat>('Semua');
-  const [withDriver, setWithDriver] = useState(true);
-  const [days, setDays] = useState(3);
+  const showcase = getShowcaseBySlug(SLUG)!;
 
-  const visibleFleet = useMemo(() => {
-    if (category === 'Semua') return FLEET;
-    return FLEET.filter((c) => c.category === category);
-  }, [category]);
+  const [category, setCategory] = useState<'Semua' | FleetItem['category']>('Semua');
+  const [selectedId, setSelectedId] = useState<string>('avanza');
+  const [withDriver, setWithDriver] = useState<boolean>(true);
+  const [days, setDays] = useState<number>(2);
+  const [openFaq, setOpenFaq] = useState<number>(0);
 
-  const handleBookUnit = (car: CarUnit) => {
-    const daily = withDriver ? car.withDriverRate : car.selfDriveRate;
-    const total = daily * days;
-    saveDraft('papy-rent-car', {
-      itemTitle: car.name,
-      details: `${days} hari · ${withDriver ? 'Dengan Sopir' : 'Lepas Kunci'} · ${car.transmission}`,
-      estimatedTotal: formatIDR(total),
+  const visibleFleet =
+    category === 'Semua' ? FLEET : FLEET.filter((f) => f.category === category);
+  const selectedCar = FLEET.find((f) => f.id === selectedId) ?? FLEET[0];
+  const effectiveDriver = selectedCar.priceSelfDrive === 0 ? true : withDriver;
+  const dailyRate = effectiveDriver ? selectedCar.priceWithDriver : selectedCar.priceSelfDrive;
+  const estimatedTotal = dailyRate * days;
+
+  const handleBookUnit = () => {
+    saveDraft(SLUG, {
+      itemTitle: `${selectedCar.name} (${effectiveDriver ? 'Dengan Sopir' : 'Lepas Kunci'})`,
+      details: `${days} hari sewa, transmisi ${selectedCar.transmission}, kapasitas ${selectedCar.seats} kursi`,
+      estimatedTotal: formatRp(estimatedTotal),
       updatedAt: new Date().toISOString(),
     });
-    router.push('/demo/papy-rent-car/kontak');
+    router.push(`/demo/${SLUG}/kontak`);
   };
 
-  return (
-    <div className="min-h-screen bg-[#111315] text-[#F4F4F5] flex flex-col">
-      <DemoHeader
-        slug="papy-rent-car"
-        brandName="Papy Rent Car Kupang"
-        subtitle="Rental Mobil Harian, Dinas & Wisata Kupang"
-        serviceTabLabel="Armada & Tarif"
-        ctaLabel="Pesan Unit"
-        page={page}
-        logo={
-          <div className="h-9 w-9 shrink-0 rounded-lg bg-[#DC2626] text-white flex items-center justify-center">
-            <Car className="h-5 w-5" />
-          </div>
-        }
-        headerClassName="border-zinc-800 bg-[#111315]/95"
-        titleClassName="font-space font-bold text-base text-white"
-        subtitleClassName="text-zinc-400"
-        activeTabClassName="bg-[#DC2626] text-white"
-        inactiveTabClassName="text-zinc-300 hover:bg-zinc-800"
-        ctaClassName="bg-white text-zinc-950 hover:bg-zinc-200"
-      />
+  const handleBookTour = (pkg: (typeof TOUR_PACKAGES)[number]) => {
+    saveDraft(SLUG, {
+      itemTitle: pkg.title,
+      details: `Unit: ${pkg.vehicle} | Destinasi: ${pkg.spots}`,
+      estimatedTotal: formatRp(pkg.price),
+      updatedAt: new Date().toISOString(),
+    });
+    router.push(`/demo/${SLUG}/kontak`);
+  };
 
-      <main className="flex-1">
+  const navItems: { key: DemoSubpage; label: string; href: string }[] = [
+    { key: 'beranda', label: 'Beranda', href: `/demo/${SLUG}` },
+    { key: 'tentang', label: showcase.navLabels.tentang, href: `/demo/${SLUG}/tentang` },
+    { key: 'layanan', label: showcase.navLabels.layanan, href: `/demo/${SLUG}/layanan` },
+    { key: 'galeri', label: showcase.navLabels.galeri, href: `/demo/${SLUG}/galeri` },
+    { key: 'kontak', label: showcase.navLabels.kontak, href: `/demo/${SLUG}/kontak` },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#F4F4F5] text-[#111315]">
+      {/* Top Utility Bar */}
+      <div className="bg-[#111315] text-zinc-300 text-xs">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-red-500" />
+              Antar Jemput Gratis Bandara El Tari Kupang
+            </span>
+            <span className="hidden sm:inline-flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5 text-red-500" />
+              Buka Setiap Hari 06.00 - 22.00 WITA
+            </span>
+          </div>
+          <a
+            href="https://wa.me/6281338219957"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-white hover:text-red-400"
+          >
+            <Phone className="h-3 w-3 text-red-500" />
+            <span>Hotline +62 813-3821-9957</span>
+          </a>
+        </div>
+      </div>
+
+      {/* Bespoke Automotive White Header */}
+      <header className="sticky top-0 z-40 border-b border-zinc-300 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center bg-[#DC2626] text-white">
+              <Car className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="font-space text-base font-bold tracking-tight text-[#111315]">
+                PAPY RENT CAR
+              </div>
+              <div className="text-xs text-zinc-600">Rental Mobil Resmi Kota Kupang</div>
+            </div>
+          </Link>
+
+          <nav aria-label="Navigasi Papy Rent Car" className="flex flex-wrap items-center gap-1 sm:gap-2">
+            {navItems.map((item) => {
+              const active = page === item.key;
+              return (
+                <Link
+                  key={item.key}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`inline-flex min-h-[44px] items-center px-3 text-sm font-semibold transition-colors duration-150 ${
+                    active
+                      ? 'bg-[#DC2626] text-white'
+                      : 'text-zinc-800 hover:bg-zinc-100 hover:text-[#DC2626]'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      <main>
         {page === 'beranda' && (
           <>
-            <section className="border-b border-zinc-800 bg-gradient-to-br from-[#0B0C0E] via-[#111315] to-[#1D1214]">
-              <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                <div className="lg:col-span-5">
-                  <span className="inline-flex items-center gap-2 rounded bg-[#DC2626] px-3 py-1 text-xs font-bold text-white mb-4">
-                    <ShieldCheck className="h-4 w-4" />
-                    <span>Sewa mobil Kupang siap 24 jam</span>
-                  </span>
-                  <h1 className="font-space text-4xl sm:text-5xl font-bold leading-[1.08] text-balance break-words min-w-0">
-                    Armada bersih dan terawat untuk dinas, proyek, dan keluarga di Timor.
+            {/* High-Contrast Dark Automotive Hero */}
+            <section className="bg-[#111315] text-white">
+              <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-16">
+                <div className="lg:col-span-6 space-y-5">
+                  <div className="inline-flex items-center gap-2 border-l-4 border-[#DC2626] pl-3 text-xs font-semibold text-zinc-300">
+                    Kota Kupang, Pulau Timor, dan Rute Bandara El Tari
+                  </div>
+                  <h1 className="font-space text-4xl font-bold leading-tight sm:text-5xl text-balance">
+                    Armada bersih terawat untuk perjalanan dinas dan keluarga di Kupang.
                   </h1>
-                  <p className="mt-4 text-base text-zinc-300 leading-relaxed max-w-[65ch] text-pretty">
-                    Papy Rent Car Kupang melayani penyewaan lepas kunci bersyarat maupun paket
-                    dengan sopir lokal berpengalaman rute Kota Kupang, Soe, Kefa, hingga Atambua.
+                  <p className="max-w-[58ch] text-base leading-relaxed text-zinc-300">
+                    Pilih layanan lepas kunci dengan verifikasi cepat atau gunakan sopir lokal
+                    berpengalaman ke seluruh daratan Timor hingga Soe, Kefamenanu, dan Atambua.
                   </p>
-                  <div className="mt-6 flex flex-wrap gap-3">
+                  <div className="flex flex-wrap items-center gap-3 pt-2">
                     <Link
-                      href="/demo/papy-rent-car/layanan"
-                      className="inline-flex min-h-[44px] items-center rounded-xl bg-[#DC2626] px-5 text-sm font-bold text-white hover:bg-red-500 active:scale-[0.96] transition-transform duration-150 ease-out"
+                      href={`/demo/${SLUG}/layanan`}
+                      className="inline-flex min-h-[48px] items-center gap-2 bg-[#DC2626] px-6 text-sm font-bold text-white hover:bg-red-700 active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
-                      Lihat Semua Armada & Tarif
+                      <span>Hitung Tarif &amp; Pilih Mobil</span>
+                      <ArrowRight className="h-4 w-4" />
                     </Link>
                     <Link
-                      href="/demo/papy-rent-car/kontak"
-                      className="inline-flex min-h-[44px] items-center rounded-xl border border-zinc-700 px-5 text-sm font-semibold text-white hover:bg-zinc-800 active:scale-[0.96] transition-transform duration-150 ease-out"
+                      href={`/demo/${SLUG}/galeri`}
+                      className="inline-flex min-h-[48px] items-center border border-zinc-600 px-5 text-sm font-semibold text-white hover:border-white active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
-                      Syarat Lepas Kunci & Lokasi
+                      Lihat Paket Wisata Timor
                     </Link>
                   </div>
                 </div>
 
-                <div className="lg:col-span-7">
-                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-white/10 shadow-xl">
+                <div className="lg:col-span-6">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-900 ring-1 ring-inset ring-white/10">
                     <img
                       src={DEMO_IMAGES.papyHero}
-                      alt="Toyota Innova Zenix armada andalan Papy Rent Car Kupang"
+                      alt="Armada Toyota Kijang Innova Papy Rent Car Kupang"
                       className="h-full w-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/75 via-transparent to-transparent" />
-                    <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs font-mono text-zinc-100">
-                      <span>Toyota Innova Zenix, Avanza, Fortuner & HiAce</span>
-                      <span className="rounded bg-[#DC2626] px-2 py-0.5 font-bold">Kota Kupang</span>
-                    </div>
                   </div>
                 </div>
               </div>
             </section>
 
-            <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
-              <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+            {/* Quick Unit Showcase Grid */}
+            <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 space-y-6">
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-300 pb-4">
                 <div>
-                  <h2 className="font-space text-2xl sm:text-3xl font-bold">Unit Siap Pakai</h2>
-                  <p className="text-sm text-zinc-400 mt-1">
-                    Seluruh kendaraan diperiksa kondisi mesin, AC, dan ban sebelum penyerahan.
+                  <h2 className="font-space text-2xl font-bold text-[#111315] sm:text-3xl">
+                    Unit Paling Sering Disewa Minggu Ini
+                  </h2>
+                  <p className="mt-1 text-sm text-zinc-600">
+                    Tarif transparan dalam rupiah tanpa biaya siluman saat serah terima kunci.
                   </p>
                 </div>
                 <Link
-                  href="/demo/papy-rent-car/layanan"
-                  className="inline-flex min-h-[44px] items-center rounded-lg border border-zinc-700 px-4 text-sm font-semibold text-white hover:bg-zinc-800"
+                  href={`/demo/${SLUG}/layanan`}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-[#DC2626] hover:underline underline-offset-4"
                 >
-                  Hitung Tarif Lengkap
+                  <span>Buka Semua Armada</span>
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {FLEET.slice(1).map((car) => (
-                  <div
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {FLEET.map((car) => (
+                  <article
                     key={car.id}
-                    className="rounded-2xl border border-zinc-800 bg-zinc-900/70 overflow-hidden flex flex-col justify-between"
+                    className="flex flex-col border border-zinc-300 bg-white"
                   >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden ring-1 ring-inset ring-white/10">
-                      <img src={car.image} alt={car.name} className="h-full w-full object-cover" />
+                    <div className="aspect-[16/10] w-full overflow-hidden bg-zinc-200 ring-1 ring-inset ring-black/10">
+                      <img
+                        src={car.image}
+                        alt={car.name}
+                        className="h-full w-full object-cover"
+                      />
                     </div>
-                    <div className="p-5 flex-1 flex flex-col justify-between">
-                      <div>
-                        <div className="text-xs font-mono text-red-400">{car.category}</div>
-                        <h3 className="font-space text-lg font-bold mt-1">{car.name}</h3>
-                        <p className="text-xs text-zinc-400 mt-1">
-                          {car.seats} Kursi | {car.transmission}
-                        </p>
+                    <div className="flex flex-1 flex-col p-4 space-y-3">
+                      <div className="text-xs font-semibold text-[#DC2626]">
+                        {car.category} / {car.year}
                       </div>
-                      <div className="mt-4 pt-3 border-t border-zinc-800 flex items-center justify-between">
-                        <span className="font-mono text-sm font-bold tabular-nums">
-                          {formatIDR(car.selfDriveRate)} / hari
+                      <h3 className="font-space text-lg font-bold text-[#111315]">{car.name}</h3>
+                      <div className="text-xs text-zinc-600">
+                        {car.seats} Penumpang | {car.transmission}
+                      </div>
+                      <div className="mt-auto border-t border-zinc-200 pt-3 flex items-baseline justify-between">
+                        <span className="text-xs text-zinc-600">Dengan Sopir</span>
+                        <span className="font-mono text-base font-bold tabular-nums text-[#111315]">
+                          {formatRp(car.priceWithDriver)}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => handleBookUnit(car)}
-                          className="min-h-[40px] rounded-lg bg-[#DC2626] px-3 text-xs font-semibold text-white hover:bg-red-500 active:scale-[0.96] transition-transform duration-150 ease-out"
-                        >
-                          Pesan Unit
-                        </button>
                       </div>
+                      <Link
+                        href={`/demo/${SLUG}/layanan`}
+                        onClick={() => setSelectedId(car.id)}
+                        className="inline-flex min-h-[44px] w-full items-center justify-center bg-[#111315] text-xs font-bold text-white hover:bg-[#DC2626] active:scale-[0.96] transition-transform duration-150 ease-out"
+                      >
+                        Hitung &amp; Pesan Unit
+                      </Link>
                     </div>
-                  </div>
+                  </article>
                 ))}
               </div>
             </section>
           </>
         )}
 
-        {page === 'layanan' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
-            <div className="max-w-2xl mb-8">
-              <h1 className="font-space text-3xl sm:text-4xl font-bold text-balance">
-                Daftar Armada & Kalkulator Sewa Harian
-              </h1>
-              <p className="mt-2 text-sm text-zinc-300 text-pretty">
-                Pilih kelas kendaraan, layanan lepas kunci atau sopir, dan jumlah hari, lalu klik
-                Pesan Unit untuk mengisi jadwal pengambilan.
-              </p>
+        {page === 'tentang' && (
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-10">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center border-b border-zinc-300 pb-10">
+              <div className="lg:col-span-7 space-y-4">
+                <h1 className="font-space text-3xl font-bold sm:text-4xl text-balance">
+                  Berdiri untuk melayani mobilitas dinas dan wisata keluarga di Kota Kupang.
+                </h1>
+                <p className="text-base leading-relaxed text-zinc-700">
+                  Papy Rent Car Kupang mengoperasikan unit kendaraan pribadi tahun muda dengan jadwal
+                  perawatan rutin di bengkel resmi sebelum setiap penyerahan kunci kepada pelanggan.
+                </p>
+                <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
+                  <div className="border border-zinc-300 bg-white p-4 space-y-1">
+                    <ShieldCheck className="h-5 w-5 text-[#DC2626]" />
+                    <div className="font-bold text-sm">Unit Terasuransi All-Risk</div>
+                    <p className="text-xs text-zinc-600">
+                      Seluruh armada terdaftar dalam perlindungan asuransi aktif serta pengecekan rem dan ban mingguan.
+                    </p>
+                  </div>
+                  <div className="border border-zinc-300 bg-white p-4 space-y-1">
+                    <Users className="h-5 w-5 text-[#DC2626]" />
+                    <div className="font-bold text-sm">Sopir Lokal Paham Medan Timor</div>
+                    <p className="text-xs text-zinc-600">
+                      Menguasai jalan lintas Timor dari Kupang menuju Camplong, Soe, Kolbano, Kefa, dan Atambua.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="lg:col-span-5">
+                <div className="aspect-[4/3] w-full overflow-hidden border border-zinc-300 ring-1 ring-inset ring-black/10">
+                  <img
+                    src={DEMO_IMAGES.papyFortuner}
+                    alt="Unit SUV Papy Rent Car Kupang siap perjalanan dinas"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className="rounded-2xl bg-zinc-900 border border-zinc-800 p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 mb-8">
+            {/* Syarat Rental Table */}
+            <div className="space-y-4">
+              <h2 className="font-space text-2xl font-bold">Syarat &amp; Ketentuan Sewa Unit</h2>
+              <div className="overflow-x-auto border border-zinc-300 bg-white">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-zinc-300 bg-zinc-100 text-xs font-bold text-zinc-800">
+                    <tr>
+                      <th className="px-4 py-3">Mode Layanan</th>
+                      <th className="px-4 py-3">Dokumen Wajib</th>
+                      <th className="px-4 py-3">Area Pemakaian</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-200">
+                    <tr>
+                      <td className="px-4 py-3.5 font-semibold">Lepas Kunci (Pribadi / Dinas)</td>
+                      <td className="px-4 py-3.5 text-zinc-700">
+                        e-KTP Asli, SIM A Aktif, ID Pegawai / Tiket PP Pesawat, Deposit Rp 500.000
+                      </td>
+                      <td className="px-4 py-3.5 text-zinc-700">Dalam Kota Kupang &amp; Kab. Kupang</td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-3.5 font-semibold">Dengan Sopir Papy Rent Car</td>
+                      <td className="px-4 py-3.5 text-zinc-700">
+                        Foto e-KTP pemesan &amp; jadwal penjemputan
+                      </td>
+                      <td className="px-4 py-3.5 text-zinc-700">Seluruh Daratan Pulau Timor (Kupang - Atambua)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Interactive FAQ Accordion */}
+            <div className="space-y-3">
+              <h2 className="font-space text-2xl font-bold">Pertanyaan yang Sering Diajukan</h2>
+              <div className="divide-y divide-zinc-300 border border-zinc-300 bg-white">
+                {FAQ_LIST.map((item, idx) => {
+                  const isOpen = openFaq === idx;
+                  return (
+                    <div key={item.q}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                        aria-expanded={isOpen}
+                        className="flex min-h-[52px] w-full items-center justify-between gap-4 px-5 py-3 text-left font-semibold text-sm text-[#111315] hover:bg-zinc-50"
+                      >
+                        <span>{item.q}</span>
+                        <ChevronDown
+                          className={`h-4 w-4 shrink-0 transition-transform duration-150 ${
+                            isOpen ? 'rotate-180 text-[#DC2626]' : ''
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <div className="border-t border-zinc-200 bg-zinc-50 px-5 py-4 text-sm leading-relaxed text-zinc-700">
+                          {item.a}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {page === 'layanan' && (
+          <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 space-y-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-zinc-300 pb-5">
+              <div>
+                <h1 className="font-space text-3xl font-bold sm:text-4xl">
+                  Katalog Armada &amp; Kalkulator Tarif
+                </h1>
+                <p className="mt-1 text-sm text-zinc-600">
+                  Pilih unit di kiri, lalu sesuaikan durasi dan layanan sopir untuk melihat total biaya.
+                </p>
+              </div>
               <div className="flex flex-wrap gap-2">
-                {(['Semua', 'MPV', 'SUV 4x4', 'Minibus Wisata'] as FleetCat[]).map((cat) => (
+                {(['Semua', 'MPV', 'SUV Premium', 'Minibus'] as const).map((cat) => (
                   <button
                     key={cat}
                     type="button"
                     onClick={() => setCategory(cat)}
-                    className={`min-h-[44px] rounded-lg px-4 text-sm font-semibold active:scale-[0.96] transition-transform duration-150 ease-out ${
+                    className={`min-h-[44px] px-4 text-xs font-bold border transition-colors duration-150 active:scale-[0.96] ${
                       category === cat
-                        ? 'bg-[#DC2626] text-white'
-                        : 'bg-zinc-800 text-zinc-200 hover:bg-zinc-700'
+                        ? 'border-[#DC2626] bg-[#DC2626] text-white'
+                        : 'border-zinc-300 bg-white text-zinc-800 hover:border-[#111315]'
                     }`}
                   >
                     {cat}
                   </button>
                 ))}
               </div>
-
-              <div className="flex flex-wrap items-center gap-4">
-                <div className="inline-flex rounded-lg bg-zinc-950 p-1 border border-zinc-800">
-                  <button
-                    type="button"
-                    onClick={() => setWithDriver(false)}
-                    className={`min-h-[40px] rounded-md px-3 text-xs font-bold ${
-                      !withDriver ? 'bg-white text-zinc-950' : 'text-zinc-300'
-                    }`}
-                  >
-                    Lepas Kunci
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setWithDriver(true)}
-                    className={`min-h-[40px] rounded-md px-3 text-xs font-bold ${
-                      withDriver ? 'bg-white text-zinc-950' : 'text-zinc-300'
-                    }`}
-                  >
-                    Dengan Sopir
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-2 bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-1">
-                  <span className="text-xs text-zinc-400 pl-1">Durasi:</span>
-                  <button
-                    type="button"
-                    aria-label="Kurangi jumlah hari"
-                    onClick={() => setDays((d) => Math.max(1, d - 1))}
-                    className="h-10 w-10 rounded bg-zinc-800 flex items-center justify-center hover:bg-zinc-700"
-                  >
-                    <Minus className="h-4 w-4" />
-                  </button>
-                  <span className="font-mono text-sm font-bold px-2 tabular-nums">
-                    {days} Hari
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Tambah jumlah hari"
-                    onClick={() => setDays((d) => Math.min(30, d + 1))}
-                    className="h-10 w-10 rounded bg-zinc-800 flex items-center justify-center hover:bg-zinc-700"
-                  >
-                    <Plus className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {visibleFleet.map((car) => {
-                const daily = withDriver ? car.withDriverRate : car.selfDriveRate;
-                const total = daily * days;
-
-                return (
-                  <div
-                    key={car.id}
-                    className="rounded-2xl border border-zinc-800 bg-zinc-900/70 overflow-hidden flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="relative aspect-[16/10] w-full overflow-hidden ring-1 ring-inset ring-white/10">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+              {/* Fleet Selection Grid */}
+              <div className="lg:col-span-7 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                {visibleFleet.map((car) => {
+                  const active = car.id === selectedCar.id;
+                  return (
+                    <article
+                      key={car.id}
+                      className={`border bg-white transition-colors duration-150 ${
+                        active ? 'border-2 border-[#DC2626]' : 'border-zinc-300'
+                      }`}
+                    >
+                      <div className="aspect-[16/10] w-full overflow-hidden bg-zinc-200 ring-1 ring-inset ring-black/10">
                         <img src={car.image} alt={car.name} className="h-full w-full object-cover" />
                       </div>
-                      <div className="p-6 pb-0">
-                        <div className="text-xs font-mono text-red-400">{car.category}</div>
-                        <h2 className="font-space text-xl font-bold text-white mt-1">{car.name}</h2>
-                        <div className="mt-2 flex items-center gap-4 text-xs text-zinc-300">
-                          <span className="inline-flex items-center gap-1">
-                            <Users className="h-3.5 w-3.5 text-zinc-400" /> {car.seats} Kursi
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <Fuel className="h-3.5 w-3.5 text-zinc-400" /> {car.transmission}
+                      <div className="p-4 space-y-2.5">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-bold text-[#DC2626]">{car.category}</span>
+                          <span className="text-zinc-600">{car.year}</span>
+                        </div>
+                        <h2 className="font-space text-lg font-bold">{car.name}</h2>
+                        <p className="text-xs leading-relaxed text-zinc-600">{car.notes}</p>
+                        <div className="pt-2 border-t border-zinc-200 flex items-center justify-between text-xs">
+                          <span>Lepas Kunci</span>
+                          <span className="font-mono font-bold tabular-nums">
+                            {car.priceSelfDrive > 0 ? formatRp(car.priceSelfDrive) : 'Khusus Sopir'}
                           </span>
                         </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span>Dengan Sopir</span>
+                          <span className="font-mono font-bold tabular-nums">
+                            {formatRp(car.priceWithDriver)}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedId(car.id)}
+                          className={`mt-2 min-h-[44px] w-full text-xs font-bold active:scale-[0.96] transition-transform duration-150 ease-out ${
+                            active
+                              ? 'bg-[#DC2626] text-white'
+                              : 'bg-[#111315] text-white hover:bg-[#DC2626]'
+                          }`}
+                        >
+                          {active ? 'Unit Dipilih' : 'Pilih Unit Ini'}
+                        </button>
                       </div>
-                    </div>
+                    </article>
+                  );
+                })}
+              </div>
 
-                    <div className="p-6 pt-4 mt-5 border-t border-zinc-800 space-y-3">
-                      <div className="flex items-baseline justify-between">
-                        <span className="text-xs text-zinc-400">
-                          Tarif / hari ({withDriver ? 'Dengan Sopir' : 'Lepas Kunci'})
-                        </span>
-                        <span className="font-mono text-sm font-semibold tabular-nums">
-                          {formatIDR(daily)}
-                        </span>
-                      </div>
-                      <div className="flex items-baseline justify-between">
-                        <span className="text-xs text-zinc-300">Total {days} Hari</span>
-                        <span className="font-space text-xl font-bold text-white tabular-nums">
-                          {formatIDR(total)}
-                        </span>
+              {/* Sticky Rate Calculator */}
+              <aside className="lg:col-span-5 lg:sticky lg:top-24 border border-zinc-300 bg-white p-6 space-y-5">
+                <div className="border-b border-zinc-200 pb-3">
+                  <div className="text-xs font-semibold text-[#DC2626]">Ringkasan Tarif</div>
+                  <h2 className="font-space text-2xl font-bold mt-0.5">{selectedCar.name}</h2>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="text-xs font-bold text-zinc-700">Layanan Pengemudi</div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      disabled={selectedCar.priceSelfDrive === 0}
+                      onClick={() => setWithDriver(false)}
+                      className={`min-h-[44px] border px-3 text-xs font-bold disabled:opacity-40 active:scale-[0.96] transition-transform duration-150 ease-out ${
+                        !effectiveDriver
+                          ? 'border-[#DC2626] bg-[#DC2626] text-white'
+                          : 'border-zinc-300 bg-zinc-50 text-zinc-800'
+                      }`}
+                    >
+                      Lepas Kunci
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setWithDriver(true)}
+                      className={`min-h-[44px] border px-3 text-xs font-bold active:scale-[0.96] transition-transform duration-150 ease-out ${
+                        effectiveDriver
+                          ? 'border-[#DC2626] bg-[#DC2626] text-white'
+                          : 'border-zinc-300 bg-zinc-50 text-zinc-800'
+                      }`}
+                    >
+                      Dengan Sopir
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between border border-zinc-300 bg-zinc-50 p-3">
+                  <span className="text-xs font-bold text-zinc-700">Durasi Sewa (Hari)</span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      aria-label="Kurangi jumlah hari"
+                      onClick={() => setDays((d) => Math.max(1, d - 1))}
+                      className="flex h-10 w-10 items-center justify-center border border-zinc-300 bg-white hover:bg-zinc-100 active:scale-[0.96] transition-transform duration-150 ease-out"
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <span className="w-10 text-center font-mono text-base font-bold tabular-nums">
+                      {days}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Tambah jumlah hari"
+                      onClick={() => setDays((d) => Math.min(30, d + 1))}
+                      className="flex h-10 w-10 items-center justify-center border border-zinc-300 bg-white hover:bg-zinc-100 active:scale-[0.96] transition-transform duration-150 ease-out"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-2 border-t border-zinc-200 pt-4 text-sm">
+                  <div className="flex justify-between text-zinc-600">
+                    <span>Tarif Harian</span>
+                    <span className="font-mono font-semibold tabular-nums">
+                      {formatRp(dailyRate)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-base font-bold text-[#111315]">
+                    <span>Estimasi Total ({days} Hari)</span>
+                    <span className="font-mono text-xl text-[#DC2626] tabular-nums">
+                      {formatRp(estimatedTotal)}
+                    </span>
+                  </div>
+                </div>
+
+                <ul className="space-y-1.5 text-xs text-zinc-700 border-t border-zinc-200 pt-3">
+                  <li className="flex items-center gap-2">
+                    <Check className="h-3.5 w-3.5 text-[#DC2626]" />
+                    <span>Kabin sudah dicuci dan disterilisasi sebelum serah terima</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="h-3.5 w-3.5 text-[#DC2626]" />
+                    <span>Antar ke hotel atau Bandara El Tari Kupang</span>
+                  </li>
+                </ul>
+
+                <button
+                  type="button"
+                  onClick={handleBookUnit}
+                  className="min-h-[48px] w-full bg-[#DC2626] px-5 text-sm font-bold text-white hover:bg-red-700 active:scale-[0.96] transition-transform duration-150 ease-out"
+                >
+                  Pesan Unit Ini &rarr; Lanjut ke Konfirmasi
+                </button>
+              </aside>
+            </div>
+          </section>
+        )}
+
+        {page === 'galeri' && (
+          <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 space-y-8">
+            <div className="border-b border-zinc-300 pb-5">
+              <h1 className="font-space text-3xl font-bold sm:text-4xl">
+                Paket Wisata Daratan Pulau Timor &amp; Kunjungan Dinas
+              </h1>
+              <p className="mt-1.5 text-sm text-zinc-600 max-w-[65ch]">
+                Rute siap jalan dengan armada bersih dan sopir berpengalaman di Nusa Tenggara Timur.
+                Klik salah satu paket untuk melampirkan rincian ke formulir pemesanan.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+              {TOUR_PACKAGES.map((pkg) => (
+                <article key={pkg.id} className="flex flex-col border border-zinc-300 bg-white">
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-zinc-200 ring-1 ring-inset ring-black/10">
+                    <img src={pkg.image} alt={pkg.title} className="h-full w-full object-cover" />
+                  </div>
+                  <div className="flex flex-1 flex-col p-5 space-y-3">
+                    <div className="text-xs font-bold text-[#DC2626]">{pkg.vehicle}</div>
+                    <h2 className="font-space text-xl font-bold text-[#111315]">{pkg.title}</h2>
+                    <p className="text-sm leading-relaxed text-zinc-700">
+                      Tujuan: {pkg.spots}
+                    </p>
+                    <div className="mt-auto border-t border-zinc-200 pt-4 flex items-center justify-between gap-4">
+                      <div>
+                        <div className="text-xs text-zinc-500">Harga Paket</div>
+                        <div className="font-mono text-lg font-bold tabular-nums text-[#111315]">
+                          {formatRp(pkg.price)}
+                        </div>
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleBookUnit(car)}
-                        className="w-full min-h-[44px] rounded-xl bg-[#DC2626] text-sm font-bold text-white hover:bg-red-500 active:scale-[0.96] transition-transform duration-150 ease-out"
+                        onClick={() => handleBookTour(pkg)}
+                        className="min-h-[44px] bg-[#111315] px-4 text-xs font-bold text-white hover:bg-[#DC2626] active:scale-[0.96] transition-transform duration-150 ease-out"
                       >
-                        Pesan Unit Ini
+                        Pilih Paket Ini
                       </button>
                     </div>
                   </div>
-                );
-              })}
+                </article>
+              ))}
             </div>
           </section>
         )}
 
         {page === 'kontak' && (
           <KontakBookingSection
-            slug="papy-rent-car"
-            brandName="Papy Rent Car Kupang"
-            prefix="PRC"
-            theme="dark"
-            accentBgClass="bg-[#DC2626] hover:bg-red-500"
+            slug={SLUG}
+            brandName={showcase.brandName}
+            prefix="PAPY"
+            theme="light"
+            radiusClass="rounded-none"
+            accentBgClass="bg-[#DC2626] hover:bg-red-700"
             headingFontClass="font-space"
-            address="Kota Kupang, Nusa Tenggara Timur"
-            hours="Buka 24 Jam (Antar-Jemput Bandara El Tari)"
-            mapsQuery="Papy+Rent+Car+Kupang+NTT"
-            pageTitle="Lokasi Penjemputan & Konfirmasi Booking"
-            pageIntro="Serah terima armada tersedia langsung di garasi Kota Kupang, Bandara El Tari, maupun hotel tempat Anda menginap."
-            formTitle="Formulir Pemesanan Armada"
-            nameLabel="Nama Lengkap Pemesan / Instansi"
-            namePlaceholder="Contoh: Bpk. Andre / Dinas PUPR"
+            address="Kota Kupang, Nusa Tenggara Timur (Layanan Antar Jemput El Tari & Hotel)"
+            hours="Setiap Hari, 06.00 - 22.00 WITA"
+            mapsQuery={showcase.mapsQuery}
+            pageTitle="Konfirmasi Sewa & Penjemputan"
+            pageIntro="Selesaikan pemesanan unit armada atau paket perjalanan darat Pulau Timor untuk menerbitkan tanda terima pemesanan resmi."
+            formTitle="Formulir Booking Armada Papy Rent Car"
+            nameLabel="Nama Pemesan / Instansi"
+            namePlaceholder="Contoh: Yohanes Taek / Sekretariat Daerah"
             dateLabel="Tanggal Mulai Sewa"
-            notesPlaceholder="Titik jemput (misal: Bandara El Tari jam 09.30) atau rute luar kota"
-            submitLabel="Konfirmasi & Terbitkan Kode Booking"
-            defaultSummary="Sewa Mobil Harian Papy Rent Car Kupang (3 Hari · Dengan Sopir)"
-            defaultTotal="Mulai Rp 375.000 / hari"
+            notesPlaceholder="Sebutkan nomor penerbangan jika minta dijemput di Bandara El Tari atau alamat hotel..."
+            submitLabel="Terbitkan Tiket Booking Mobil"
+            defaultSummary="Toyota All New Avanza (Dengan Sopir) - 1 Hari"
+            defaultTotal="Rp 550.000"
             highlights={[
-              'Syarat lepas kunci: KTP aktif, SIM A berlaku, dan verifikasi jadwal tinggal.',
-              'Layanan sopir menguasai rute Kota Kupang, Soe, Kefa, dan Atambua.',
+              'Unit disterilkan sebelum penyerahan kunci.',
+              'Gratis jemput Bandara El Tari untuk sewa >= 2 hari.',
             ]}
           />
         )}
       </main>
 
-      <DemoFooter
-        slug="papy-rent-car"
-        brandName="Papy Rent Car Kupang"
-        address="Kota Kupang, Nusa Tenggara Timur"
-        hours="Buka 24 Jam · Antar-Jemput Bandara El Tari"
-        mapsQuery="Papy+Rent+Car+Kupang+NTT"
-        serviceTabLabel="Armada & Tarif"
-        footerClassName="border-zinc-800 bg-[#0B0C0E] text-zinc-200"
-        linkClassName="text-red-400 hover:text-red-300"
-        mutedClassName="text-zinc-400"
-      />
+      {/* Automotive Bespoke Footer */}
+      <footer className="border-t border-zinc-800 bg-[#111315] text-zinc-300">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6 text-sm">
+          <div>
+            <div className="font-space text-base font-bold text-white">PAPY RENT CAR KUPANG</div>
+            <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+              Sewa mobil harian, mingguan, dan kendaraan proyek di Kota Kupang, NTT.
+            </p>
+          </div>
+          <div>
+            <div className="font-bold text-white text-xs">Halaman</div>
+            <ul className="mt-2 space-y-1.5 text-xs">
+              {navItems.map((n) => (
+                <li key={n.key}>
+                  <Link href={n.href} className="hover:text-white underline-offset-4 hover:underline">
+                    {n.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <div className="font-bold text-white text-xs">Kontak &amp; Operasional</div>
+            <p className="mt-2 text-xs text-zinc-400">Kota Kupang, Nusa Tenggara Timur</p>
+            <p className="mt-1 text-xs text-zinc-400">Buka Setiap Hari 06.00 - 22.00 WITA</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

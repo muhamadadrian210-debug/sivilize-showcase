@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { SHOWCASES, getShowcaseBySlug } from '@/data/showcases';
+import { DemoSubpage as DemoSubpageType, SHOWCASES, getShowcaseBySlug } from '@/data/showcases';
 import { ShowcaseBar } from '@/components/ShowcaseBar';
 import { renderKupangDemo } from '@/demos/registry';
 
@@ -8,7 +8,12 @@ type SubpageProps = {
   params: Promise<{ slug: string; subpage: string }>;
 };
 
-const VALID_SUBPAGES = ['layanan', 'kontak'] as const;
+const VALID_SUBPAGES = ['tentang', 'layanan', 'galeri', 'kontak'] as const;
+type ValidSubpage = (typeof VALID_SUBPAGES)[number];
+
+function isValidSubpage(value: string): value is ValidSubpage {
+  return (VALID_SUBPAGES as readonly string[]).includes(value);
+}
 
 export function generateStaticParams() {
   const paths: { slug: string; subpage: string }[] = [];
@@ -23,12 +28,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: SubpageProps): Promise<Metadata> {
   const { slug, subpage } = await params;
   const item = getShowcaseBySlug(slug);
-  if (!item || (subpage !== 'layanan' && subpage !== 'kontak')) {
+  if (!item || !isValidSubpage(subpage)) {
     return {
       title: 'Halaman Tidak Ditemukan | PT Sivilize Corp Indonesia',
     };
   }
-  const pageTitle = subpage === 'layanan' ? item.serviceTabLabel : 'Lokasi & Pemesanan';
+  const pageTitle = item.navLabels[subpage];
   return {
     title: `${pageTitle} | ${item.brandName}`,
     description: `${item.summary}`,
@@ -38,11 +43,11 @@ export async function generateMetadata({ params }: SubpageProps): Promise<Metada
 export default async function DemoSubpage({ params }: SubpageProps) {
   const { slug, subpage } = await params;
   const item = getShowcaseBySlug(slug);
-  if (!item || (subpage !== 'layanan' && subpage !== 'kontak')) {
+  if (!item || !isValidSubpage(subpage)) {
     notFound();
   }
 
-  const content = renderKupangDemo(slug, subpage);
+  const content = renderKupangDemo(slug, subpage as DemoSubpageType);
   if (!content) {
     notFound();
   }

@@ -1,351 +1,459 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Compass, Layers, Ruler } from 'lucide-react';
-import { DemoSubpage } from '@/data/showcases';
+import { ArrowRight, Compass, Layers, Minus, Plus, Ruler } from 'lucide-react';
+import { DemoSubpage, getShowcaseBySlug } from '@/data/showcases';
 import { DEMO_IMAGES } from '@/data/demo-images';
-import { DemoFooter, DemoHeader } from '@/components/DemoChrome';
 import { saveDraft } from '@/lib/booking-store';
 import { KontakBookingSection } from '@/components/KontakBookingSection';
 
-interface ArchWork {
-  id: string;
-  title: string;
-  location: string;
-  area: string;
-  type: string;
-  concept: string;
-  materials: string[];
-  image: string;
-}
+const SLUG = 'studio-gio-architect';
 
-const ARCH_WORKS: ArchWork[] = [
+const WORKFLOW_STEPS = [
   {
-    id: 'hunian-kupang',
-    title: 'Rumah Tinggal Bukaan Silang Kupang',
-    location: 'Kota Kupang, NTT',
-    area: '240 m2',
-    type: 'Hunian Tropis',
-    concept: 'Mengoptimalkan orientasi bukaan terhadap angin laut sambil meredam paparan matahari barat.',
-    materials: ['Dinding bata ringan plaster halus', 'Kusen kayu tahan panas', 'Pelindung teras lebar'],
-    image: DEMO_IMAGES.gioHero,
+    step: '01',
+    title: 'Survei Lahan & Briefing Kebutuhan Ruang',
+    desc: 'Pengukuran kontur tapak di Kupang, orientasi angin timur dan cahaya matahari sore, serta penetapan batas anggaran klien.',
   },
   {
-    id: 'interior-oebobo',
-    title: 'Tata Ruang Interior Ruang Keluarga',
-    location: 'Oebobo, Kupang',
-    area: '185 m2',
-    type: 'Desain Interior',
-    concept: 'Bukaan jendela tinggi untuk cahaya alami di pagi hari dengan palet kayu hangat dan dinding terang.',
-    materials: ['Parket kayu hangat', 'Kabinet minimalis tanpa sekat berat', 'Pencahayaan tidak langsung'],
-    image: DEMO_IMAGES.gioInterior,
+    step: '02',
+    title: 'Konsep Denah & Visualisasi 3D Eksterior-Interior',
+    desc: 'Penyusunan sirkulasi udara silang tropis, tata letak ruang, dan tampilan material nyata yang dapat dikoreksi.',
   },
   {
-    id: 'komersial-fasad',
-    title: 'Gedung Usaha & Kantor Wilayah',
-    location: 'Kelapa Lima, Kupang',
-    area: '410 m2',
-    type: 'Komersial',
-    concept: 'Tata letak area layanan publik di lantai dasar dan ruang rapat tenang di lantai atas.',
-    materials: ['Struktur beton ekspos terukur', 'Kisi peneduh eksterior', 'Area parkir terpadu'],
-    image: DEMO_IMAGES.ezaHero,
+    step: '03',
+    title: 'Gambar Kerja Teknis (DED) & Rencana Anggaran Biaya (RAB)',
+    desc: 'Detail struktur beton/baja, titik instalasi plumbing & kelistrikan lengkap siap dipakai tukang di lapangan.',
+  },
+  {
+    step: '04',
+    title: 'Pengawasan Berkala atau Kontrak Rancang Bangun',
+    desc: 'Pendampingan pengecekan besi, pasangan bata, hingga serah terima akhir bangunan.',
   },
 ];
 
-function formatIDR(v: number) {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(v);
+const MATERIAL_PLATES = [
+  {
+    id: 'tropis-hunian',
+    category: 'Hunian Tropis',
+    title: 'Villa Kayu & Beton Ekspos Oesapa',
+    area: '240 m2',
+    materials: 'Batu alam karang Timor, kayu jati lokal finition doff, plafon gypsum lembap.',
+    image: DEMO_IMAGES.gioHero,
+  },
+  {
+    id: 'interior-komersial',
+    category: 'Interior & Kantor',
+    title: 'Kantor & Ruang Tunggu Minimalis Fatululi',
+    area: '180 m2',
+    materials: 'Panel akustik kisi kayu, teraso cor lantai matte, pencahayaan linear indirect.',
+    image: DEMO_IMAGES.gioInterior,
+  },
+  {
+    id: 'fasad-klinik',
+    category: 'Hunian Tropis',
+    title: 'Paviliun Tamu & Teras Teduh Liliba',
+    area: '150 m2',
+    materials: 'Bata ekspose kerawang angin, lantai semen aci halus, bukaan jendela penuh.',
+    image: DEMO_IMAGES.gioHero,
+  },
+];
+
+const DESIGN_PACKAGES = [
+  { id: 'desain', label: 'Paket Gambar Kerja & 3D Saja', ratePerM2: 185000 },
+  { id: 'bangun-standar', label: 'Rancang & Bangun Spesifikasi Standar', ratePerM2: 4600000 },
+  { id: 'bangun-premium', label: 'Rancang & Bangun Spesifikasi Arsitektural', ratePerM2: 6400000 },
+];
+
+function formatRp(n: number) {
+  return `Rp ${n.toLocaleString('id-ID')}`;
 }
 
 export function StudioGioArchitectDemo({ page }: { page: DemoSubpage }) {
   const router = useRouter();
-  const [showSpecs, setShowSpecs] = useState(false);
+  const showcase = getShowcaseBySlug(SLUG)!;
+
+  const [galleryCat, setGalleryCat] = useState<'Semua' | 'Hunian Tropis' | 'Interior & Kantor'>('Semua');
+  const [pkgId, setPkgId] = useState('desain');
   const [areaM2, setAreaM2] = useState(140);
-  const [pkg, setPkg] = useState<'arsitektur' | 'desain-interior' | 'design-build'>('desain-interior');
 
-  const estimate = useMemo(() => {
-    const minRate = pkg === 'arsitektur' ? 180000 : pkg === 'desain-interior' ? 320000 : 5200000;
-    const maxRate = pkg === 'arsitektur' ? 250000 : pkg === 'desain-interior' ? 450000 : 6800000;
-    return { min: areaM2 * minRate, max: areaM2 * maxRate };
-  }, [areaM2, pkg]);
+  const visiblePlates =
+    galleryCat === 'Semua'
+      ? MATERIAL_PLATES
+      : MATERIAL_PLATES.filter((m) => m.category === galleryCat);
 
-  const handleSaveBrief = () => {
-    const pkgLabel =
-      pkg === 'arsitektur'
-        ? 'Gambar Arsitektur'
-        : pkg === 'desain-interior'
-          ? 'Arsitektur + Interior'
-          : 'Design & Build';
+  const activePkg = DESIGN_PACKAGES.find((p) => p.id === pkgId) ?? DESIGN_PACKAGES[0];
+  const estimatedCost = activePkg.ratePerM2 * areaM2;
 
-    saveDraft('studio-gio-architect', {
-      itemTitle: `Konsultasi Desain: ${pkgLabel} (${areaM2} m2)`,
-      details: `Estimasi biaya: ${formatIDR(estimate.min)} s/d ${formatIDR(estimate.max)}`,
-      estimatedTotal: `${formatIDR(estimate.min)} - ${formatIDR(estimate.max)}`,
+  const handleBookArch = () => {
+    saveDraft(SLUG, {
+      itemTitle: `${activePkg.label} (${areaM2} m2)`,
+      details: `Tarif acuan ${formatRp(activePkg.ratePerM2)}/m2 | Lokasi Kupang & NTT`,
+      estimatedTotal: formatRp(estimatedCost),
       updatedAt: new Date().toISOString(),
     });
-    router.push('/demo/studio-gio-architect/kontak');
+    router.push(`/demo/${SLUG}/kontak`);
   };
 
-  return (
-    <div className="min-h-screen bg-white text-[#18181B] flex flex-col">
-      <DemoHeader
-        slug="studio-gio-architect"
-        brandName="Studio Gio Architect Kupang"
-        subtitle="Arsitektur Gedung, Hunian Tropis & Lanskap NTT"
-        serviceTabLabel="Karya & Estimasi"
-        ctaLabel="Kirim Brief"
-        page={page}
-        logo={
-          <div className="h-8 w-8 shrink-0 border border-zinc-900 grid grid-cols-2 gap-0.5 p-1">
-            <span className="bg-zinc-900 block" />
-            <span className="bg-[#B45309] block" />
-            <span className="bg-stone-300 block" />
-            <span className="bg-zinc-900 block" />
-          </div>
-        }
-        headerClassName="border-stone-200 bg-white/95"
-        titleClassName="font-space font-bold text-base text-[#18181B]"
-        subtitleClassName="text-zinc-600"
-        activeTabClassName="bg-[#18181B] text-white"
-        inactiveTabClassName="text-zinc-800 hover:bg-stone-100"
-        ctaClassName="bg-[#B45309] text-white hover:bg-[#9A4206]"
-      />
+  const navItems: { key: DemoSubpage; label: string; href: string }[] = [
+    { key: 'beranda', label: 'Beranda', href: `/demo/${SLUG}` },
+    { key: 'tentang', label: showcase.navLabels.tentang, href: `/demo/${SLUG}/tentang` },
+    { key: 'layanan', label: showcase.navLabels.layanan, href: `/demo/${SLUG}/layanan` },
+    { key: 'galeri', label: showcase.navLabels.galeri, href: `/demo/${SLUG}/galeri` },
+    { key: 'kontak', label: showcase.navLabels.kontak, href: `/demo/${SLUG}/kontak` },
+  ];
 
-      <main className="flex-1">
+  return (
+    <div className="min-h-screen bg-white text-[#1C1917]">
+      {/* ArchDaily Crisp Pure White Monograph Header (0px) */}
+      <header className="sticky top-0 z-40 border-b border-stone-300 bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+          <Link href={`/demo/${SLUG}`} className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center border border-[#1C1917] text-[#B45309]">
+              <Compass className="h-4 w-4" />
+            </div>
+            <div>
+              <div className="font-cormorant text-2xl font-bold leading-none text-[#1C1917]">
+                Studio Gio Architect
+              </div>
+              <div className="text-[11px] text-stone-600 mt-1">Arsitektur &amp; Desain Interior | Kota Kupang</div>
+            </div>
+          </Link>
+
+          <nav aria-label="Navigasi Studio Gio" className="flex flex-wrap items-center gap-1 sm:gap-3">
+            {navItems.map((item) => {
+              const active = page === item.key;
+              return (
+                <Link
+                  key={item.key}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`inline-flex min-h-[44px] items-center border-b-2 px-2.5 text-sm font-medium transition-colors duration-150 ${
+                    active
+                      ? 'border-[#B45309] text-[#B45309] font-bold'
+                      : 'border-transparent text-stone-700 hover:text-[#1C1917]'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      <main>
         {page === 'beranda' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border-b border-stone-200 pb-12">
-              <div className="lg:col-span-6">
-                <p className="text-sm font-space font-semibold text-[#9A4206] mb-3">
-                  Praktik Perancangan Arsitektur & Lanskap Kupang
-                </p>
-                <h1 className="font-cormorant text-4xl sm:text-6xl font-semibold leading-[1.06] text-balance break-words min-w-0">
-                  Arsitektur kontekstual untuk iklim panas pesisir dan tapak lokal NTT.
+          <>
+            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center border-b border-stone-300">
+              <div className="lg:col-span-6 space-y-5">
+                <div className="text-xs font-semibold text-[#B45309]">
+                  Praktik Arsitektur Tropis &amp; Iklim Kering Kupang
+                </div>
+                <h1 className="font-cormorant text-4xl font-bold leading-[1.08] text-[#1C1917] sm:text-6xl text-balance">
+                  Ruang sejuk yang merespons angin timur dan terik matahari Nusa Tenggara Timur.
                 </h1>
-                <p className="mt-4 text-base text-zinc-600 leading-relaxed max-w-[65ch] text-pretty">
-                  Studio Gio Architect Kupang menangani perancangan gedung, fasilitas komersial,
-                  hunian tinggal, hingga tata lanskap dengan gambar kerja DED siap bangun.
+                <p className="text-base leading-relaxed text-stone-700 max-w-[54ch]">
+                  Kami merancang hunian tinggal, klinik, kafe, dan bangunan kantor dengan bukaan
+                  silang alami, material tahan panas, dan dokumen gambar kerja siap tender atau bangun.
                 </p>
-                <div className="mt-6 flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-3 pt-2">
                   <Link
-                    href="/demo/studio-gio-architect/layanan"
-                    className="inline-flex min-h-[44px] items-center rounded-full bg-[#18181B] px-6 text-sm font-semibold text-white hover:bg-[#B45309] active:scale-[0.96] transition-transform duration-150 ease-out"
+                    href={`/demo/${SLUG}/layanan`}
+                    className="inline-flex min-h-[48px] items-center gap-2 bg-[#1C1917] px-6 text-sm font-semibold text-white hover:bg-[#B45309] active:scale-[0.96] transition-transform duration-150 ease-out"
                   >
-                    Lihat Karya & Hitung Estimasi m2
+                    <span>Kalkulator Biaya per m2</span>
+                    <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
-                    href="/demo/studio-gio-architect/kontak"
-                    className="inline-flex min-h-[44px] items-center rounded-full border border-zinc-900 px-6 text-sm font-semibold text-zinc-900 hover:bg-stone-100 active:scale-[0.96] transition-transform duration-150 ease-out"
+                    href={`/demo/${SLUG}/galeri`}
+                    className="inline-flex min-h-[48px] items-center border border-stone-400 px-5 text-sm font-medium text-[#1C1917] hover:border-[#1C1917] active:scale-[0.96] transition-transform duration-150 ease-out"
                   >
-                    Kirim Brief Tapak
+                    Galeri Material Proyek
                   </Link>
                 </div>
               </div>
 
-              <div className="lg:col-span-6">
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-black/10 shadow-sm">
+              <div className="lg:col-span-6 grid grid-cols-12 gap-3">
+                <div className="col-span-12 aspect-[16/10] overflow-hidden ring-1 ring-inset ring-black/10">
                   <img
                     src={DEMO_IMAGES.gioHero}
-                    alt="Eksterior arsitektur modern Studio Gio Architect Kupang"
+                    alt="Karya Hunian Tropis Studio Gio Architect Kupang"
                     className="h-full w-full object-cover"
                   />
                 </div>
               </div>
+            </section>
+
+            {/* Minimal Editorial Plates */}
+            <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+              <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+                {MATERIAL_PLATES.slice(0, 2).map((plate) => (
+                  <article key={plate.id} className="space-y-3 border-t border-stone-300 pt-4">
+                    <div className="flex items-center justify-between text-xs text-stone-600">
+                      <span>{plate.category}</span>
+                      <span className="font-mono">{plate.area}</span>
+                    </div>
+                    <div className="aspect-[16/10] overflow-hidden ring-1 ring-inset ring-black/10">
+                      <img src={plate.image} alt={plate.title} className="h-full w-full object-cover" />
+                    </div>
+                    <h2 className="font-cormorant text-2xl font-bold">{plate.title}</h2>
+                    <p className="text-sm text-stone-700">{plate.materials}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+          </>
+        )}
+
+        {page === 'tentang' && (
+          <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-10">
+            <div className="border-b border-stone-300 pb-6 space-y-3">
+              <h1 className="font-cormorant text-4xl font-bold">
+                Alur Kerja Transparan dari Sketsa hingga Pembangunan
+              </h1>
+              <p className="text-base leading-relaxed text-stone-700 max-w-[65ch]">
+                Setiap proyek dibagi dalam empat tahapan jelas sehingga klien mengetahui hak gambar dan
+                rencana anggaran sebelum satu batu pun diletakkan di lokasi.
+              </p>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-black/10">
-                <img
-                  src={DEMO_IMAGES.gioInterior}
-                  alt="Desain interior terang dan hangat karya arsitektur"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div className="space-y-3">
-                <h2 className="font-space text-2xl font-bold">Dari Konsep Hingga Gambar Kerja (DED)</h2>
-                <p className="text-sm text-zinc-700 leading-relaxed max-w-[65ch]">
-                  Perancangan mencakup kajian tapak, pemodelan 3D tata ruang, rencana struktur dan
-                  utilitas agar mudah dieksekusi oleh kontraktor pelaksana di Kota Kupang.
-                </p>
-              </div>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {WORKFLOW_STEPS.map((w) => (
+                <article key={w.step} className="border border-stone-300 p-6 space-y-2">
+                  <div className="font-mono text-sm font-bold text-[#B45309]">Tahap {w.step}</div>
+                  <h2 className="font-cormorant text-2xl font-bold">{w.title}</h2>
+                  <p className="text-sm leading-relaxed text-stone-700">{w.desc}</p>
+                </article>
+              ))}
             </div>
           </section>
         )}
 
         {page === 'layanan' && (
-          <section className="mx-auto max-w-6xl px-4 sm:px-6 py-10 space-y-12">
-            <div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <div>
-                  <h1 className="font-space text-3xl font-bold">Karya Terpilih & Spesifikasi</h1>
-                  <p className="text-sm text-zinc-600 mt-1">
-                    Aktifkan toggle di samping untuk memeriksa catatan material utama tiap proyek.
-                  </p>
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
+            <div className="border-b border-stone-300 pb-5">
+              <h1 className="font-cormorant text-4xl font-bold">
+                Kalkulator Estimasi Jasa Desain &amp; Bangun per m2
+              </h1>
+              <p className="mt-1.5 text-sm text-stone-700">
+                Pilih paket layanan dan tentukan rencana luas bangunan untuk menyusun estimasi awal investasi proyek.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+              <div className="lg:col-span-7 space-y-4">
+                {DESIGN_PACKAGES.map((pkg) => {
+                  const active = pkg.id === activePkg.id;
+                  return (
+                    <button
+                      key={pkg.id}
+                      type="button"
+                      onClick={() => setPkgId(pkg.id)}
+                      className={`w-full border p-5 text-left transition-colors duration-150 ${
+                        active
+                          ? 'border-2 border-[#B45309] bg-stone-50'
+                          : 'border-stone-300 bg-white hover:border-[#1C1917]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="font-cormorant text-xl font-bold">{pkg.label}</span>
+                        <span className="font-mono text-sm font-bold tabular-nums text-[#B45309]">
+                          {formatRp(pkg.ratePerM2)} / m2
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+
+                <div className="border border-stone-300 bg-stone-50 p-5 flex items-center justify-between">
+                  <div>
+                    <div className="text-xs font-bold text-stone-800 flex items-center gap-1.5">
+                      <Ruler className="h-4 w-4 text-[#B45309]" />
+                      <span>Luas Rencana Bangunan (m2)</span>
+                    </div>
+                    <div className="text-xs text-stone-600 mt-0.5">Klik tombol + / - kelipatan 20 m2</div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      aria-label="Kurangi luas 20 m2"
+                      onClick={() => setAreaM2((a) => Math.max(40, a - 20))}
+                      className="flex h-10 w-10 items-center justify-center border border-stone-400 bg-white"
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <span className="w-20 text-center font-mono text-base font-bold tabular-nums">
+                      {areaM2} m2
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Tambah luas 20 m2"
+                      onClick={() => setAreaM2((a) => Math.min(2000, a + 20))}
+                      className="flex h-10 w-10 items-center justify-center border border-stone-400 bg-white"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setShowSpecs((prev) => !prev)}
-                  className={`min-h-[44px] inline-flex items-center gap-2 rounded-full px-4 text-sm font-semibold border active:scale-[0.96] transition-transform duration-150 ease-out ${
-                    showSpecs
-                      ? 'bg-[#B45309] text-white border-[#B45309]'
-                      : 'bg-stone-100 text-zinc-900 border-stone-300'
-                  }`}
-                >
-                  <Layers className="h-4 w-4" />
-                  <span>{showSpecs ? 'Tutup Detail Material' : 'Tampilkan Detail Material'}</span>
-                </button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {ARCH_WORKS.map((work, idx) => (
-                  <article
-                    key={work.id}
-                    className="rounded-2xl border border-stone-200 bg-stone-50 overflow-hidden"
+              <aside className="lg:col-span-5 border border-[#1C1917] bg-white p-6 space-y-5">
+                <div className="border-b border-stone-200 pb-3">
+                  <div className="text-xs font-bold text-[#B45309]">Estimasi Anggaran Proyek</div>
+                  <h2 className="font-cormorant text-2xl font-bold mt-0.5">{activePkg.label}</h2>
+                </div>
+
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between text-stone-700">
+                    <span>Luas Bangunan</span>
+                    <span className="font-mono font-bold tabular-nums">{areaM2} m2</span>
+                  </div>
+                  <div className="flex justify-between text-stone-700">
+                    <span>Harga Satuan</span>
+                    <span className="font-mono font-bold tabular-nums">{formatRp(activePkg.ratePerM2)}</span>
+                  </div>
+                  <div className="flex justify-between border-t border-stone-200 pt-3 text-base font-bold">
+                    <span>Total Estimasi</span>
+                    <span className="font-mono text-xl text-[#B45309] tabular-nums">
+                      {formatRp(estimatedCost)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="border-t border-stone-200 pt-3 text-xs text-stone-600 space-y-1">
+                  <div className="font-bold text-[#1C1917]">Pembayaran Termin Desain:</div>
+                  <div>30% DP Konsep | 40% Acc 3D | 30% Serah Terima Gambar Kerja &amp; RAB</div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleBookArch}
+                  className="min-h-[48px] w-full bg-[#1C1917] text-sm font-bold text-white hover:bg-[#B45309] active:scale-[0.96] transition-transform duration-150 ease-out"
+                >
+                  Konsultasikan Anggaran &amp; Tapak &rarr;
+                </button>
+              </aside>
+            </div>
+          </section>
+        )}
+
+        {page === 'galeri' && (
+          <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-8">
+            <div className="flex flex-col gap-4 border-b border-stone-300 pb-5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 className="font-cormorant text-4xl font-bold">
+                  Arsip Karya &amp; Spesifikasi Material Bangunan
+                </h1>
+                <p className="mt-1 text-sm text-stone-700">
+                  Telusuri palet material tahan iklim NTT pada karya hunian dan interior Studio Gio.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {(['Semua', 'Hunian Tropis', 'Interior & Kantor'] as const).map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setGalleryCat(cat)}
+                    className={`min-h-[44px] border px-4 text-xs font-bold ${
+                      galleryCat === cat
+                        ? 'border-[#1C1917] bg-[#1C1917] text-white'
+                        : 'border-stone-300 bg-white text-[#1C1917]'
+                    }`}
                   >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden ring-1 ring-inset ring-black/10">
-                      <img src={work.image} alt={work.title} className="h-full w-full object-cover" />
-                    </div>
-                    <div className="p-6">
-                      <div className="flex justify-between text-xs font-space text-zinc-500 mb-2">
-                        <span>0{idx + 1} | {work.area}</span>
-                        <span className="text-[#9A4206] font-semibold">{work.type}</span>
-                      </div>
-                      <h2 className="font-cormorant text-2xl font-semibold">{work.title}</h2>
-                      <p className="text-xs text-zinc-500 mt-0.5">{work.location}</p>
-                      <p className="mt-3 text-sm text-zinc-700 leading-relaxed">{work.concept}</p>
-                      {showSpecs && (
-                        <ul className="mt-4 pt-3 border-t border-stone-200 space-y-1 text-xs text-zinc-700">
-                          {work.materials.map((m) => (
-                            <li key={m}>- {m}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  </article>
+                    {cat}
+                  </button>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-3xl bg-stone-100 border border-stone-200 p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
-              <div className="lg:col-span-7 space-y-6">
-                <div className="flex items-center gap-2 text-xs font-space font-bold text-[#9A4206]">
-                  <Ruler className="h-4 w-4" />
-                  <span>Kalkulator Estimasi Jasa Desain & Bangun</span>
-                </div>
-
-                <div>
-                  <div className="flex justify-between text-sm font-semibold mb-2">
-                    <label htmlFor="gio-area">Luas Bangunan Rencana</label>
-                    <span className="font-space tabular-nums">{areaM2} m2</span>
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+              {visiblePlates.map((plate) => (
+                <article key={plate.id} className="border border-stone-300 bg-white flex flex-col">
+                  <div className="aspect-[16/10] overflow-hidden ring-1 ring-inset ring-black/10">
+                    <img src={plate.image} alt={plate.title} className="h-full w-full object-cover" />
                   </div>
-                  <input
-                    id="gio-area"
-                    type="range"
-                    min={45}
-                    max={600}
-                    step={5}
-                    value={areaM2}
-                    onChange={(e) => setAreaM2(Number(e.target.value))}
-                    className="w-full accent-[#B45309] cursor-pointer"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {[
-                    { id: 'arsitektur', label: 'Gambar Arsitektur' },
-                    { id: 'desain-interior', label: 'Arsitektur + Interior' },
-                    { id: 'design-build', label: 'Design & Build' },
-                  ].map((opt) => (
+                  <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                    <div>
+                      <div className="flex items-center justify-between text-xs text-[#B45309] font-semibold">
+                        <span>{plate.category}</span>
+                        <span className="font-mono">{plate.area}</span>
+                      </div>
+                      <h2 className="font-cormorant text-2xl font-bold mt-1">{plate.title}</h2>
+                      <p className="mt-2 text-xs leading-relaxed text-stone-700 flex items-start gap-1.5">
+                        <Layers className="h-3.5 w-3.5 shrink-0 mt-0.5 text-stone-500" />
+                        <span>{plate.materials}</span>
+                      </p>
+                    </div>
                     <button
-                      key={opt.id}
                       type="button"
-                      onClick={() => setPkg(opt.id as typeof pkg)}
-                      className={`min-h-[48px] rounded-xl px-3 text-xs font-semibold border ${
-                        pkg === opt.id
-                          ? 'bg-[#18181B] text-white border-[#18181B]'
-                          : 'bg-white text-zinc-800 border-stone-300'
-                      }`}
+                      onClick={() => {
+                        saveDraft(SLUG, {
+                          itemTitle: `Referensi Gaya: ${plate.title}`,
+                          details: `Material acuan: ${plate.materials}`,
+                          estimatedTotal: 'Menyesuaikan luas lahan & RAB',
+                          updatedAt: new Date().toISOString(),
+                        });
+                        router.push(`/demo/${SLUG}/kontak`);
+                      }}
+                      className="min-h-[42px] w-full border border-[#1C1917] text-xs font-bold hover:bg-[#1C1917] hover:text-white active:scale-[0.96] transition-transform duration-150 ease-out"
                     >
-                      {opt.label}
+                      Konsultasi Gaya Ini
                     </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="lg:col-span-5 rounded-2xl bg-[#18181B] text-white p-6 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center gap-2 text-xs text-stone-400">
-                    <Compass className="h-4 w-4 text-[#F59E0B]" />
-                    <span>Rentang Estimasi Biaya</span>
                   </div>
-                  <div className="mt-4 font-space text-2xl sm:text-3xl font-bold text-[#FBBF24] tabular-nums">
-                    {formatIDR(estimate.min)}
-                  </div>
-                  <div className="text-xs text-stone-400 my-1">hingga</div>
-                  <div className="font-space text-xl font-bold text-white tabular-nums">
-                    {formatIDR(estimate.max)}
-                  </div>
-                </div>
-
-                <div className="mt-6">
-                  <button
-                    type="button"
-                    onClick={handleSaveBrief}
-                    className="w-full min-h-[48px] rounded-xl bg-[#B45309] font-semibold text-sm text-white hover:bg-[#9A4206] active:scale-[0.96] transition-transform duration-150 ease-out"
-                  >
-                    Lanjut ke Konsultasi Desain
-                  </button>
-                </div>
-              </div>
+                </article>
+              ))}
             </div>
           </section>
         )}
 
         {page === 'kontak' && (
           <KontakBookingSection
-            slug="studio-gio-architect"
-            brandName="Studio Gio Architect Kupang"
-            prefix="SGA"
+            slug={SLUG}
+            brandName={showcase.brandName}
+            prefix="GIO"
             theme="light"
-            accentBgClass="bg-[#B45309] hover:bg-[#9A4206]"
-            headingFontClass="font-space"
-            address="Kota Kupang, Nusa Tenggara Timur"
-            hours="Senin - Sabtu, 09.00 - 17.00 WITA"
-            mapsQuery="Studio+Gio+Architect+Kupang"
-            pageTitle="Studio & Pengiriman Brief Tapak Proyek"
-            pageIntro="Kirimkan dimensi lahan, lokasi proyek di Kupang/NTT, serta kebutuhan ruang untuk penjadwalan pertemuan awal dengan arsitek."
-            formTitle="Formulir Brief Proyek Arsitektur"
-            nameLabel="Nama Pemilik Proyek / Instansi"
-            namePlaceholder="Contoh: Bpk. Yosep / Lahan Oebobo"
-            dateLabel="Usulan Tanggal Konsultasi"
-            notesPlaceholder="Ukuran lahan (m2), jumlah lantai, atau referensi gaya bangunan"
-            submitLabel="Kirim Brief & Terbitkan Nomor Registrasi"
-            defaultSummary="Konsultasi Perancangan Arsitektur & DED"
-            defaultTotal="Estimasi Per m2"
+            radiusClass="rounded-none"
+            accentBgClass="bg-[#B45309] hover:bg-[#92400E]"
+            headingFontClass="font-cormorant"
+            address={showcase.address}
+            hours="Senin - Sabtu, 09.00 - 17.30 WITA"
+            mapsQuery={showcase.mapsQuery}
+            pageTitle="Konsultasi Tapak & Pengajuan Desain"
+            pageIntro="Jadwalkan pertemuan bersama arsitek utama kami di Kota Kupang atau kirimkan ukuran lahan Anda."
+            formTitle="Formulir Konsultasi Awal Arsitektur"
+            nameLabel="Nama Pemilik Lahan / Proyek"
+            namePlaceholder="Contoh: Bpk. Andre / Klinik Kesehatan Kupang"
+            dateLabel="Usulan Tanggal Pertemuan"
+            notesPlaceholder="Tuliskan ukuran panjang x lebar tanah (misal 15m x 20m), jumlah lantai yang diinginkan, dan perkiraan lokasi di Kupang..."
+            submitLabel="Daftarkan Jadwal Konsultasi Arsitek"
+            defaultSummary="Paket Gambar Kerja & 3D (140 m2)"
+            defaultTotal="Rp 25.900.000"
             highlights={[
-              'Layanan mencakup konsep 3D, gambar kerja DED lengkap, serta supervisi berkala.',
-              'Pengalaman menangani bangunan gedung, fasilitas komersial, dan hunian di NTT.',
+              'Bawa fotokopi gambar situasi/sertifikat tanah saat pertemuan pertama.',
+              'Konsultasi awal mengenai arah matahari dan sirkulasi udara tropis tidak dikenakan biaya.',
             ]}
           />
         )}
       </main>
 
-      <DemoFooter
-        slug="studio-gio-architect"
-        brandName="Studio Gio Architect Kupang"
-        address="Kota Kupang, Nusa Tenggara Timur"
-        hours="Senin - Sabtu, 09.00 - 17.00 WITA"
-        mapsQuery="Studio+Gio+Architect+Kupang"
-        serviceTabLabel="Karya & Estimasi"
-        footerClassName="border-stone-200 bg-stone-100 text-[#18181B]"
-        linkClassName="text-[#9A4206] hover:text-[#18181B]"
-        mutedClassName="text-zinc-600"
-      />
+      <footer className="border-t border-stone-300 bg-[#F5F5F4] text-stone-800">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 text-xs">
+          <div>
+            <div className="font-cormorant text-lg font-bold text-[#1C1917]">Studio Gio Architect Kupang</div>
+            <div className="mt-1 text-stone-600">{showcase.address}</div>
+          </div>
+          <div className="flex flex-wrap gap-4">
+            {navItems.map((n) => (
+              <Link key={n.key} href={n.href} className="hover:text-[#B45309] underline-offset-4 hover:underline">
+                {n.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
